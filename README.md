@@ -2,5 +2,5 @@
 
 Padel-Americano-App einer Spielergruppe, keine offizielle Seite von Vamos Pádel.
 
-App: https://lucamilanzander-pixel.github.io/vamos-americano/
-Fernseher: https://lucamilanzander-pixel.github.io/vamos-americano/tv/
+App: https://vamosamericano.github.io/
+Fernseher: https://vamosamericano.github.io/tv/
