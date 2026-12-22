@@ -525,7 +525,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 </div></div></nav>
 <main class="views wrap" id="views" data-tab="round">
   <div class="cn lvonly" id="lv-bar"><span><b id="lv-st">Live-Ansicht</b><small id="lv-sub">Du schaust zu, die Ergebnisse kommen von selbst.</small></span><a class="btn sm" id="lv-own" href="./">Eigenes Americano starten</a></div>
-  <div class="cn" id="c-note" hidden><span>Hast du einen Team-Code? Ohne Code bleibt alles auf diesem Handy.</span><button type="button" class="btn sm" id="c-open">Code eingeben</button><button type="button" class="btn sm" id="c-skip">Ohne Code weiter</button></div>
+  <div class="cn" id="c-note" hidden><span>Hast du einen Team-Code? Ohne Code bleibt alles auf diesem Handy, außer du gehst live.</span><button type="button" class="btn sm" id="c-open">Code eingeben</button><button type="button" class="btn sm" id="c-skip">Ohne Code weiter</button></div>
   <section class="view" id="v-round">
     <div class="rnav"><button class="ib" id="r-prev" aria-label="Vorige Runde">‹</button><h2 id="r-title">Runde 1</h2><button class="ib" id="r-next" aria-label="Nächste Runde">›</button></div>
     <div class="courts" id="courts"></div><div class="tvw" id="tv-win" hidden></div>
@@ -606,7 +606,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
     </div>
     <div class="panel">
       <h3>Team-Speicher</h3>
-      <div id="c-off"><label for="c-code">Team-Code</label><div class="addrow"><input id="c-code" placeholder="Euer Code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="btn pri" id="c-go">Verbinden</button></div><p class="help">Nur für Teams mit Code: einmal pro Handy eingeben, danach sind Kader und ewige Tabelle online gespeichert und auf allen Handys gleich. Ohne Code bleibt alles auf diesem Handy.</p></div>
+      <div id="c-off"><label for="c-code">Team-Code</label><div class="addrow"><input id="c-code" placeholder="Euer Code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="btn pri" id="c-go">Verbinden</button></div><p class="help">Nur für Teams mit Code: einmal pro Handy eingeben, danach sind Kader und ewige Tabelle online gespeichert und auf allen Handys gleich. Ohne Code bleibt alles auf diesem Handy, außer du gehst live.</p></div>
       <div id="c-on" hidden><p style="margin:0" id="c-st" role="status"></p><div class="tact"><button type="button" class="btn sm" id="c-sync">Jetzt abgleichen</button><button type="button" class="btn sm" id="c-copy">Code kopieren</button><button type="button" class="btn sm" id="c-leave">Team verlassen</button></div><div id="c-live" hidden><p class="help" style="margin-top:16px">Euer Team ist gerade live, auf dem Fernseher und hinter dem QR-Code sichtbar.</p><div class="tact"><button type="button" class="btn sm" id="c-lend">Live beenden</button></div></div></div>
     </div>
     <div class="panel">
@@ -977,7 +977,7 @@ let E={code:'',t:{},pend:[]},busy=false,again=false,syT=0,syAt=0,syErr='',tMode=
 const mkid=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10).padEnd(8,'0');
 const eSave=()=>{if(LV)return;try{localStorage.setItem(EK,JSON.stringify(E,(k,v)=>k==='fly'?undefined:v))}catch(e){}};
 const okT=p=>p&&Array.isArray(p.m)&&p.m.every(m=>Array.isArray(m)&&Array.isArray(m[1])&&Array.isArray(m[2])&&Number.isFinite(m[3])&&Number.isFinite(m[4]));
-function eLoad(){try{const j=JSON.parse(localStorage.getItem(EK)||'null');if(j)E={team:j.team||0,on:!!j.on,lid:/^[A-Z0-9]{6}$/.test(j.lid)?j.lid:'',lh:j.lh||'',skip:!!j.skip,code:j.code||'',t:j.t||{},pend:Array.isArray(j.pend)?j.pend:[]}}catch(e){}}
+function eLoad(){try{const j=JSON.parse(localStorage.getItem(EK)||'null');if(j)E={team:j.team||0,on:!!j.on,lid:/^[A-Z0-9]{6}$/.test(j.lid)?j.lid:'',lh:j.lh||'',skip:!!j.skip,code:j.code||'',gk:/^[a-f0-9]{32}$/.test(j.gk)?j.gk:'',t:j.t||{},pend:Array.isArray(j.pend)?j.pend:[]}}catch(e){}}
 function op(o){
   if(!E.code)return;
   if(o.t==='save')E.pend=E.pend.filter(x=>x.fly||x.t!=='save'||x.id!==o.id);
@@ -1044,13 +1044,13 @@ async function leaveTeam(){
   if(E.pend.length&&!/Code/.test(syErr)){toast('Noch nicht alles übertragen. Verlass das Team, sobald du Internet hast');return}
   if(E.on)await liveStop();
   clearTimeout(syT);clearTimeout(liveT);tReset();S=base();S.tid=mkid();view.ri=0;view.story={kind:'winner',theme:'night',pid:null};
-  E={code:'',t:{},pend:[],skip:false,on:false,lid:'',lh:'',team:0};K={names:[],here:[]};kEdit=false;syErr='';syAt=0;tMode='heute';eKind='';
+  E={code:'',t:{},pend:[],skip:false,on:false,lid:'',lh:'',team:0,gk:E.gk||''};K={names:[],here:[]};kEdit=false;syErr='';syAt=0;tMode='heute';eKind='';
   eSave();kSave();save();fillSetup();render();cDraw();toast('Du hast das Team verlassen. Auf diesem Gerät ist jetzt alles leer');
 }
 async function connect(){
   const code=$('#c-code').value.trim(),b=$('#c-go');if(!code)return;b.disabled=true;
   try{
-    const r0=await rpc('team_laden',{p_code:code});
+    const r0=await rpc('team_laden',{p_code:code});if(E.on&&!E.code)await liveStop();
     E.team=r0&&r0.team||0;if(S.left){if(S.left===E.team){S.noEw=false;delete S.left}save()}
     E.code=code.toUpperCase();E.pend=[];if(K.names.length)E.pend.push({t:'add',n:K.names.slice()});
     Object.keys(E.t).forEach(id=>E.pend.push({t:'save',id}));eSave();$('#c-code').value='';toast('Verbunden');await sync();
@@ -1063,11 +1063,15 @@ function cDraw(){
 }
 /* Live-Ansicht: das fuehrende Handy schickt den Stand, Zuschauer fragen ihn ab */
 let liveT=0,liveLast='',liveBusy=false,liveErr=false,lvU='',lvT=0;
+// Mit Team-Code laeuft Live ueber das Team, ohne Code ueber einen geheimen Schluessel nur auf diesem Geraet
+const gKey=()=>{if(!E.gk){const a=new Uint8Array(16);crypto.getRandomValues(a);E.gk=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}return E.gk};
+const lvOut=(code,d)=>code?rpc('live_senden',{p_code:code,p_data:d}):rpc('gast_live_senden',{p_schluessel:gKey(),p_data:d});
+const lvEnd=code=>code?rpc('live_ende',{p_code:code}):rpc('gast_live_ende',{p_schluessel:gKey()});
 const liveUrl=id=>location.origin+location.pathname+'#live='+id;
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR-Code zur Live-Ansicht" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16253a"/></svg>`}
 function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
 function liveQ(){
-  if(LV||!E.on||!E.code||!S||!S.list.length)return;
+  if(LV||!E.on||!S||!S.list.length)return;
   clearTimeout(liveT);liveT=setTimeout(liveSend,400);
 }
 async function liveSend(){
@@ -1075,7 +1079,8 @@ async function liveSend(){
   const h=[...JSON.stringify({...d,tm:0})].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7).toString(36);
   if(!liveLast&&E.lh===h){liveLast=j;return true} // nach dem Neustart nichts Altes erneut senden
   liveBusy=true;let ok=false;
-  try{const id=await rpc('live_senden',{p_code:E.code,p_data:d});if(!E.on){rpc('live_ende',{p_code:E.code}).catch(()=>{})}else{ok=true;liveLast=j;liveErr=false;E.lv=true;E.lh=h;E.lid=String(id);eSave()}}catch(e){liveErr=true}
+  const code=E.code;
+  try{const id=await lvOut(code,d);if(!E.on||E.code!==code){lvEnd(code).catch(()=>{})}else{ok=true;liveLast=j;liveErr=false;E.lv=true;E.lh=h;E.lid=String(id);eSave()}}catch(e){liveErr=true}
   liveBusy=false;liveDraw();if(ok)liveQ();return ok;
 }
 async function liveStart(){
@@ -1084,13 +1089,13 @@ async function liveStart(){
 }
 async function liveStop(){
   const code=E.code;E.on=false;liveLast='';clearTimeout(liveT);eSave();liveDraw();
-  try{await rpc('live_ende',{p_code:code});E.lv=false;toast('Live beendet')}catch(e){toast('Kein Internet. Versuch es gleich nochmal')}
+  try{await lvEnd(code);E.lv=false;toast('Live beendet')}catch(e){toast('Kein Internet. Versuch es gleich nochmal')}
   cDraw();
 }
 function liveDraw(){
   const on=E.on&&!!E.lid,b=$('#r-live');b.hidden=!S.list.length;b.classList.toggle('on',on);b.querySelector('span').textContent=on?(liveErr?'Live, wartet auf Internet':'Live an'):'Live teilen';
-  $('#live-on').hidden=!on;$('#live-go').hidden=on||!E.code;$('#live-sh').hidden=$('#live-end').hidden=!on;
-  $('#live-p').textContent=!E.code?'Dafür brauchst du euren Team-Code. Gib ihn zuerst im Setup unter „Team-Speicher“ ein.':on?'Wer den Code scannt, sieht Spielplan und Tabelle live, kann aber nichts ändern. Der QR-Code bleibt gleich und zeigt immer euer laufendes Turnier, bis du Live beendest.':'Jeder mit dem QR-Code oder Link sieht dann Namen, Spielplan und Tabelle dieses Turniers. Kader und ewige Tabelle bleiben privat.';
+  $('#live-on').hidden=!on;$('#live-go').hidden=on;$('#live-sh').hidden=$('#live-end').hidden=!on;
+  $('#live-p').textContent=on?'Wer den Code scannt, sieht Spielplan und Tabelle live, kann aber nichts ändern. Der QR-Code bleibt gleich und zeigt immer euer laufendes Turnier, bis du Live beendest.':'Jeder mit dem QR-Code oder Link sieht dann Namen, Spielplan und Tabelle dieses Turniers. '+(E.code?'Kader und ewige Tabelle bleiben privat.':'Einen Team-Code brauchst du dafür nicht. Einen Tag nach der letzten Änderung ist es nicht mehr sichtbar.');
   if(on&&$('#live-u').textContent!==liveUrl(E.lid)){$('#live-u').textContent=liveUrl(E.lid);$('#live-qr').innerHTML=qrSvg(liveUrl(E.lid));$('#live-tv').innerHTML=`<b>Fernseher:</b> Dort im Browser <b>${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv</b> öffnen und den Code <b>${esc(E.lid)}</b> eingeben. Jedes neue Turnier erscheint dann von selbst.`}
 }
 function lvClean(d){
@@ -1121,7 +1126,7 @@ async function lvPoll(){
 }
 let tvPg=0;
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER=25;
+const VER=26;
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
