@@ -669,9 +669,11 @@ const view={tab:'round',ri:0,story:{kind:'winner',theme:'night',pid:null}};
 const tm={left:0,run:false,end:0,id:0};
 const nm=id=>{const p=S.players.find(p=>p.id===id);return p?p.name:'?'};
 const N=id=>esc(nm(id));
-const ini=n=>{const w=String(n).trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:String(n).slice(0,2)).toUpperCase()};
+// Unsichtbare Zeichen raus, die beim Kopieren aus WhatsApp mitkommen
+const rein=n=>String(n).replace(/[\u00AD\u200B\u200C\u200E\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'').replace(/[^\S\n]+/g,' ').trim();
+const ini=n=>{n=rein(n);const w=n.split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:String(n).slice(0,2)).toUpperCase()};
 // Kuerzel: normal die Initialen, bei doppelten bekommt jeder ein eigenes
-const kzOpt=n=>{const w=String(n).trim().split(/\s+/),l=w[w.length-1],a=l[0]||'?',o=[ini(n)],r=[...l.slice(1)],v=x=>/[aeiouyäöü]/i.test(x),e=r[r.length-1];
+const kzOpt=n=>{const w=rein(n).split(/\s+/),l=w[w.length-1],a=l[0]||'?',o=[ini(n)],r=[...l.slice(1)],v=x=>/[aeiouyäöü]/i.test(x),e=r[r.length-1];
   if(w.length>1)o.push(l.slice(0,2));else if(e&&!v(e))o.push(a+e);
   r.filter(x=>!v(x)).concat(r.filter(v)).forEach(x=>o.push((w.length>1?w[0][0]:a)+x));for(let k=2;k<10;k++)o.push(a+k);return o.map(x=>x.toUpperCase())};
 let kzC={k:null,m:{}};
@@ -1102,7 +1104,7 @@ function liveDraw(){
 function lvClean(d){
   const id=x=>{x=String(x);if(!/^[\w-]{1,40}$/.test(x))throw 0;return x},int=(x,a,b)=>{x=Math.round(+x);if(!(x>=a&&x<=b))throw 0;return x},pts=x=>x==null?null:int(x,0,99);
   const S2=Object.assign(base(),{tid:String(d.tid||''),name:String(d.name||'').slice(0,60),club:String(d.club||'').slice(0,40),rounds:int(d.rounds,1,40),courts:int(d.courts,1,8),timer:int(d.timer,0,90),pts:int(d.pts,1,99),set:!!d.set,race:!!d.race,fixed:!!d.fixed,comp:!!d.comp,mode:d.mode==='mexicano'?'mexicano':'americano',created:+d.created||Date.now()});
-  S2.players=d.players.slice(0,60).map(p=>({id:id(p.id),name:String(p.name).slice(0,30),off:!!p.off,c:p.c==null?undefined:int(p.c,0,999),k:p.k?String(p.k).slice(0,3):''}));
+  S2.players=d.players.slice(0,60).map(p=>({id:id(p.id),name:(rein(p.name)||'?').slice(0,30),off:!!p.off,c:p.c==null?undefined:int(p.c,0,999),k:p.k?String(p.k).slice(0,3):''}));
   S2.list=d.list.slice(0,60).map(r=>({m:r.m.map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])],sa:pts(m.sa),sb:pts(m.sb)})),s:r.s.map(id)}));
   return S2;
 }
@@ -1127,7 +1129,7 @@ async function lvPoll(){
 }
 let tvPg=0;
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER=27;
+const VER=28;
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
@@ -1200,7 +1202,7 @@ function kLoad(){
 }
 function kAdd(text){
   const add=[];
-  String(text).split(/[\n,;]+/).map(t=>t.replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim().slice(0,30)).filter(Boolean).forEach(n=>{
+  String(text).split(/[\n,;]+/).map(t=>rein(t).replace(/^\s*(\d+[.)]|[-•*])\s*/,'').trim().slice(0,30)).filter(Boolean).forEach(n=>{
     const old=K.names.find(x=>same(x,n)),nn=old||n;if(!old){K.names.push(n);add.push(n)}
     if(!K.here.includes(nn))K.here.push(nn)});
   if(add.length)op({t:'add',n:add});
@@ -1211,7 +1213,7 @@ let rn='';
 function openRen(n){rn=n;$('#ren-i').value=n;$('#ren-m').className='';$('#ren-m').textContent='Der neue Name gilt überall, auch in alten Turnieren.';$('#ren').classList.add('show');$('#ren-i').focus()}
 const closeRen=()=>$('#ren').classList.remove('show');
 function saveRen(){
-  const a=rn,n=$('#ren-i').value.replace(/[,;\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,30),bad=t=>{$('#ren-m').className='err';$('#ren-m').textContent=t};
+  const a=rn,n=rein($('#ren-i').value).replace(/[,;\n]/g,' ').replace(/\s+/g,' ').trim().slice(0,30),bad=t=>{$('#ren-m').className='err';$('#ren-m').textContent=t};
   if(!n)return bad('Bitte einen Namen eingeben.');
   if(n===a)return closeRen();
   if(!same(a,n)){
@@ -1365,7 +1367,7 @@ $('#f-new').addEventListener('click',()=>{
     const R=genRound();if(R)S.list.push(R);view.ri=0;tReset();setTab('round');render();window.scrollTo(0,0);wipe('Runde 1');deal();rollNames();
   });
 });
-const addLate=n=>{const v=(typeof n==='string'?n:$('#f-add').value).trim().slice(0,30);if(!v)return;if(S.players.some(p=>same(p.name,v))){toast(`${v} ist schon dabei`);return}const np={id:'p'+Date.now().toString(36),name:v,off:false,c:K.names.findIndex(n=>same(n,v))},fin=finished();if(np.c<0)np.c=Math.max(K.names.length,...S.players.map(p=>pCol(p)+1));S.players.push(np);const rt=fin?'':replan(np);$('#f-add').value='';if(!S.sample)kAdd(v.replace(/[,;]/g,' '));chips();render();toast(`${v} spielt ab der nächsten Runde mit${rt?'. '+rt:''}`)};
+const addLate=n=>{const v=rein(typeof n==='string'?n:$('#f-add').value).slice(0,30);if(!v)return;if(S.players.some(p=>same(p.name,v))){toast(`${v} ist schon dabei`);return}const np={id:'p'+Date.now().toString(36),name:v,off:false,c:K.names.findIndex(n=>same(n,v))},fin=finished();if(np.c<0)np.c=Math.max(K.names.length,...S.players.map(p=>pCol(p)+1));S.players.push(np);const rt=fin?'':replan(np);$('#f-add').value='';if(!S.sample)kAdd(v.replace(/[,;]/g,' '));chips();render();toast(`${v} spielt ab der nächsten Runde mit${rt?'. '+rt:''}`)};
 $('#f-addb').addEventListener('click',()=>addLate());
 $('#k-late').addEventListener('click',e=>{const b=e.target.closest('.kc');if(b)addLate(b.dataset.n)});
 $('#f-add').addEventListener('keydown',e=>{if(e.key==='Enter')addLate()});
@@ -1569,6 +1571,7 @@ function start(d){
   document.body.classList.add('boot');setTimeout(()=>document.body.classList.remove('boot'),1800);
   if(!S.sample&&!S.tid)S.tid=mkid();
   eLoad();if(S.left&&!E.code){S=base();S.tid=mkid();view.ri=0;tm.left=0;K={names:[],here:[]};kSave();save()}else kLoad();
+  if(!E.code){const u=a=>[...new Set(a.map(rein))].filter(Boolean);S.players.forEach(p=>p.name=rein(p.name)||'?');K={names:u(K.names),here:u(K.here)};kSave();save()}
   fillSetup();cDraw();if(!view.story)view.story={kind:'winner',theme:'night',pid:null};
   setTab(['table','setup','story'].includes(view.tab)?view.tab:'round');render();deal();tabBall(false);sync();liveDraw();
 }
