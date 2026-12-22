@@ -512,6 +512,15 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .tv .half .pl:first-child{margin-bottom:0;transform:translateY(-10%)}.tv .half .pl:last-child{margin-top:0;transform:translateY(10%)}.tv .stapel .half .pl{flex-direction:column;gap:.22em;text-align:center}.tv .stapel .half .pl>span:last-child{white-space:nowrap}
 @media(min-width:1000px){.half .pl{max-width:calc(100% - 8px)}}
 @supports(width:1cqw){body:not(.tv) .court{container-type:inline-size}body:not(.tv) .half{--pf:5.6cqw;--pa:12.8cqw;--sf:12.2cqw}}
+/* Nur Fernseher mit altem Browser (bis ca. Baujahr 2022): Klassen werden in tvStart gesetzt, alle anderen Geraete unveraendert */
+.altb .rc,.altb .cage,.altb .half.flash::after,.altb .scene,.altb .top::after,.altb .wt,.altb .wipe>i::after,.altb .av.nv svg,.altb .tball::after{top:0;right:0;bottom:0;left:0}
+.altb .wipe{top:0;right:0;bottom:0;left:0}.altb .turf{top:8.333%;bottom:8.333%;left:4.545%;right:4.545%}
+.altb .court{height:var(--ch)}.altb .logo{height:118px}
+.nogap .hero .timer{margin-left:32px}.nogap .hero>*+*{margin-left:32px}.nogap .chips2 .mc{margin-right:12px}.nogap .tl{margin-right:14px}.nogap .seg2 i+i{margin-left:4px}
+.nogap .st i{margin-right:8px}.nogap .tk-l i{margin-right:8px}.nogap .sit>*{margin-right:24px}.nogap .sit .who .av{margin-right:8px}
+.nogap .tvq .qr{margin-right:22px}.nogap .tvq{margin-right:44px}.nogap .tvi .btn{margin-left:16px}
+.nogap .half .pl .av{margin-right:.42em}.nogap .stapel .half .pl .av{margin-right:0;margin-bottom:.22em}
+.nogap .rat b{margin-right:12px}.nogap .logo{margin-right:32px}.nogap .net{background:linear-gradient(90deg,transparent 0,transparent 1.5px,#fff 1.5px,#fff 3.5px,transparent 3.5px)}.nogap .st.ok svg{margin-right:7px}
 </style>
 </head>
 <body>
@@ -946,7 +955,7 @@ function setTab(t){const jump=view.tab!==t;view.tab=t;if(jump){const v=$('#views
 function showTable(){if(finished())setTimeout(confetti,250);if(matchMedia('(min-width:1000px)').matches){setTab('round');$('#v-table').scrollIntoView({behavior:'smooth',block:'start'})}else{setTab('table');window.scrollTo(0,0)}}
 function setScore(mi,t,v){
   const m=S.list[view.ri].m[mi],max=S.fixed?S.pts:99,was=isDone(m),wasFin=finished();
-  if(S.set){const o=t==='a'?'sb':'sa',ov=m[o]??0;if(v<0)return;if((was&&v>m['s'+t])||!setOk(v,ov)){toast((S.race?'Spiel':'Satz')+' ist entschieden. Zum Ändern Ergebnis antippen');return}m['s'+t]=v;m[o]=ov}
+  if(S.set){const o=t==='a'?'sb':'sa',ov=m[o]==null?0:m[o];if(v<0)return;if((was&&v>m['s'+t])||!setOk(v,ov)){toast((S.race?'Spiel':'Satz')+' ist entschieden. Zum Ändern Ergebnis antippen');return}m['s'+t]=v;m[o]=ov}
   else{v=Math.max(0,Math.min(max,v));m['s'+t]=v;
   if(S.fixed)m[t==='a'?'sb':'sa']=S.pts-v}
   popAt={m:mi,t};render();
@@ -1146,12 +1155,15 @@ async function lvPoll(){
 }
 let tvPg=0;
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER=30;
+const VER='30.1';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
+// Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
+function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
+  const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));document.body.appendChild(d);if(d.scrollHeight!==1)b.add('nogap');d.remove()}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
   const n=r.m.length,c=n<2?1:n===3?3:n<5?2:n<7?3:4,rows=Math.ceil(n/c),W=1120,H=590,g=20,rh=(H-g*(rows-1))/rows,cw=Math.min((W-g*(c-1))/c,820),iw=cw-28,st=n===3||n>4,ih=Math.min(rh-78,iw/(st?.86:1.3)),qh=ih*.417,qw=iw*.4545,f=st?Math.min(qh*.19,qw*.165):Math.min(qh*.27,qw*.135);
-  $('#courts').style.cssText=`grid-template-columns:repeat(${c},${Math.floor(cw)}px);gap:${g}px;--ar:${iw/ih};--pf:${f}px;--pa:${f*(st?2.3:2.05)}px;--sf:${Math.min(qh*.46,qw*.36)}px`;$('#courts').classList.toggle('stapel',st);document.body.classList.toggle('tvbig',cw>470);
+  $('#courts').style.cssText=`grid-template-columns:repeat(${c},${Math.floor(cw)}px);gap:${g}px;--ar:${iw/ih};--ch:${ih}px;--pf:${f}px;--pa:${f*(st?2.3:2.05)}px;--sf:${Math.min(qh*.46,qw*.36)}px`;$('#courts').classList.toggle('stapel',st);document.body.classList.toggle('tvbig',cw>470);
   const R=ranked(stats()).filter(x=>x.g),fin=finished()&&R[0];$('#tv-win').hidden=!fin;$('#courts').hidden=!!fin;
   if(fin)$('#tv-win').innerHTML=`${AV(R[0].id)}<span>Turniersieg</span><b>${esc(R[0].name)}</b><em>${R[0].total} ${S.set?tot(R[0].total):'Punkte'}${S.set?` · ${R[0].rat} (${sg(R[0].diff)})`:''}</em>`;
   if(fin){$('#r-title').innerHTML='Endstand';$('#sitrow').hidden=true}
@@ -1162,7 +1174,7 @@ function tvRows(){
   if(tvPg>=pages)tvPg=0;const from=Math.min(tvPg*per,Math.max(0,L.length-per));L.forEach((e,i)=>e.classList.toggle('pgx',i<from||i>=from+per));
 }
 async function tvStart(){
-  document.documentElement.classList.add('tvh');document.body.classList.add('tv');$('#tv-logo').src=$('#logo').src;$('#tvl').append($('#sitrow'),$('.ticker'));$('#tv-qr').innerHTML=LV==='------'?'':qrSvg(liveUrl(LV));
+  document.documentElement.classList.add('tvh');document.body.classList.add('tv');tvAlt();$('#tv-logo').src=$('#logo').src;$('#tvl').append($('#sitrow'),$('.ticker'));$('#tv-qr').innerHTML=LV==='------'?'':qrSvg(liveUrl(LV));
   const mv=document.querySelector('meta[name=viewport]');if(mv)mv.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1';
   tvFit();addEventListener('resize',tvFit);if(window.visualViewport)['resize','scroll'].forEach(e=>visualViewport.addEventListener(e,tvFit));[100,600,2000].forEach(t=>setTimeout(tvFit,t));setInterval(tvFit,5000);setInterval(()=>{tvPg++;if(S.list.length)tvRows()},9000);
   // Code: verbindet von selbst nach dem 6. Zeichen, der Knopf ist nur Ersatz (Fernbedienungen loesen ihn nicht immer aus)
@@ -1294,7 +1306,7 @@ $('#trs').addEventListener('click',tReset);
 $('#courts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const mi=+b.dataset.m;
   if(b.classList.contains('sc'))openSheet(mi,b.dataset.t);
-  else if(b.dataset.s){const m=S.list[view.ri].m[mi],cur=m['s'+b.dataset.s];setScore(mi,b.dataset.s,(cur??(!S.set&&S.fixed?Math.floor(S.pts/2):0))+Number(b.dataset.d))}
+  else if(b.dataset.s){const m=S.list[view.ri].m[mi],cur=m['s'+b.dataset.s];setScore(mi,b.dataset.s,(cur!=null?cur:(!S.set&&S.fixed?Math.floor(S.pts/2):0))+Number(b.dataset.d))}
 });
 $('#sh-n').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sh)return;if(b.dataset.r!=null)setResult(sh.mi,b.dataset.r);else setScore(sh.mi,sh.t,+b.dataset.v);closeSheet()});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('#sh-x'))closeSheet()});
