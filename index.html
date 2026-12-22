@@ -512,6 +512,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .tv .half .pl:first-child{margin-bottom:0;transform:translateY(-10%)}.tv .half .pl:last-child{margin-top:0;transform:translateY(10%)}.tv .stapel .half .pl{flex-direction:column;gap:.22em;text-align:center}.tv .stapel .half .pl>span:last-child{white-space:nowrap}
 @media(min-width:1000px){.half .pl{max-width:calc(100% - 8px)}}
 @supports(width:1cqw){body:not(.tv) .court{container-type:inline-size}body:not(.tv) .half{--pf:5.6cqw;--pa:12.8cqw;--sf:12.2cqw}}
+.ksuch{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -558,7 +559,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
     <div class="panel">
       <div class="thead"><h3>Tabelle</h3><span class="mut" id="t-sub"></span></div>
       <div class="seg" id="t-mode" style="margin-bottom:14px"><button type="button" data-v="heute" aria-pressed="true">Heute</button><button type="button" data-v="ewig" aria-pressed="false">Ewige Tabelle</button></div>
-      <div id="t-ew" hidden><div class="seg" id="e-kind" style="margin-bottom:14px"><button type="button" data-v="set">Satz bis 6</button><button type="button" data-v="race">Bis 21 Punkte</button></div><div class="podium" id="e-pod" hidden></div><ol class="lb" id="e-body"></ol><p class="help" id="e-rule"></p><div class="tact"><button class="btn" id="e-copy">Für WhatsApp kopieren</button></div>
+      <div id="t-ew" hidden><div class="seg" id="e-kind" style="margin-bottom:14px"><button type="button" data-v="set">Satz bis 6</button><button type="button" data-v="race">Bis 21 Punkte</button></div><select id="e-zeit" hidden aria-label="Zeitraum" style="margin-bottom:14px"></select><div class="podium" id="e-pod" hidden></div><ol class="lb" id="e-body"></ol><p class="help" id="e-rule"></p><div class="tact"><button class="btn pri" id="e-teil" hidden>Rangliste zeigen und teilen</button><button class="btn" id="e-copy">Für WhatsApp kopieren</button></div>
         <h3 id="e-h" style="margin:26px 0 12px">Alle Turniere</h3><div id="e-list"></div></div>
       <div id="t-heute">
       <div class="champ" id="champ" hidden><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#f3e6d9"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" fill="none" stroke="#f3e6d9" stroke-width="1.8"/><path d="M12 13v4M8.5 20h7" stroke="#f3e6d9" stroke-width="2" stroke-linecap="round"/></svg><div><b id="champ-t"></b><span>Glückwunsch zum Turniersieg</span></div></div>
@@ -596,7 +597,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
       <h3>Kader</h3>
       <div><label for="f-name">Turniername</label><input id="f-name" maxlength="60"></div>
       <div><div class="khead"><b>Wer ist heute da?</b><span class="mut" id="k-n"></span></div>
-        <div class="chips" id="k-chips"></div><p class="help" id="f-hint"></p>
+        <div class="ksuch" id="k-sw" hidden><input id="k-such" type="search" placeholder="Name suchen" autocomplete="off" aria-label="Im Kader suchen"></div><div class="chips" id="k-chips"></div><p class="help" id="f-hint"></p>
         <div class="tact" id="k-act"><button type="button" class="btn sm" id="k-all">Alle da</button><button type="button" class="btn sm" id="k-none">Keiner</button><button type="button" class="btn sm" id="k-edit" aria-pressed="false">Kader bearbeiten</button></div></div>
       <div><label for="k-add">Neu in den Kader</label><div class="addrow"><input id="k-add" placeholder="Name" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" id="k-addb">Hinzufügen</button></div><p class="help">Mehrere auf einmal: mit Komma trennen oder eine Liste einfügen. Über „Kader bearbeiten“ änderst oder löschst du Namen.</p></div>
     </div>
@@ -655,6 +656,15 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
   <div style="margin-top:16px"><label for="ren-i">Name</label><input id="ren-i" maxlength="30" autocomplete="off" enterkeyhint="done"></div>
   <p id="ren-m" style="margin:10px 0 0">Der neue Name gilt überall, auch in alten Turnieren.</p>
   <div class="act"><button class="btn pri" id="ren-ok">Speichern</button><button class="btn" id="ren-no">Abbrechen</button><button class="btn" id="ren-del" style="border-color:var(--red)">Aus dem Kader löschen</button></div>
+</div></div>
+<div class="back mid" id="rang"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rang-h">
+  <h3 id="rang-h">Rangliste</h3>
+  <div style="margin-top:14px"><label for="rg-s">Saison</label><select id="rg-s"><option value="alle">Keine, alles zählt zusammen</option><option value="monat">Jeden Monat neu</option><option value="quartal">Jedes Quartal neu</option><option value="jahr">Jedes Jahr neu</option></select></div>
+  <div style="margin-top:14px"><label for="rg-b">Punkte</label><select id="rg-b"><option value="einfach">Einfach: 1 pro Sieg</option><option value="club">Club: Sieg, Mitspielen, Top 3</option></select><p class="help" id="rg-w"></p></div>
+  <label class="chk" style="margin-top:16px"><input type="checkbox" id="rg-a"><span>Öffentlich zeigen: Jeder mit dem Link sieht Namen, Ergebnisse und Rangliste, kann aber nichts ändern</span></label>
+  <div id="rg-on" hidden><div class="qr" id="rg-qr" style="margin-top:16px"></div><p class="help" id="rg-u" style="margin:10px 0 0;overflow-wrap:anywhere;text-align:center"></p></div>
+  <p class="help" id="rg-m" role="status"></p>
+  <div class="tact"><button class="btn pri" id="rg-sh" hidden>Link teilen</button><button class="btn" id="rg-x">Schließen</button></div>
 </div></div>
 <div class="back mid" id="live"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="live-h">
   <h3 id="live-h">Live mitschauen</h3><p id="live-p"></p>
@@ -1039,7 +1049,7 @@ async function sync(){
     }
     const r=await rpc('team_laden',{p_code:code});
     if(r&&!E.pend.length&&E.code===code)merge(r);
-    syAt=Date.now();
+    syAt=Date.now();rgLoad();
   }catch(e){syErr=e.message==='CODE_FALSCH'?'Der Team-Code stimmt nicht mehr.':'Gerade keine Verbindung. Alles ist auf diesem Gerät gesichert und wird später übertragen.'}
   busy=false;cDraw();if(again){again=false;sync()}
 }
@@ -1065,6 +1075,7 @@ async function leaveTeam(){
   if(E.on)await liveStop();
   clearTimeout(syT);clearTimeout(liveT);tReset();S=base();S.tid=mkid();view.ri=0;view.story={kind:'winner',theme:'night',pid:null};
   E={code:'',t:{},pend:[],skip:false,on:false,lid:'',lh:'',team:0,gk:E.gk||''};K={names:[],here:[]};kEdit=false;syErr='';syAt=0;tMode='heute';eKind='';
+  G={wertung:'einfach',saison:'alle',an:false,id:'',name:''};eZeit='';gSave();$('#k-such').value='';
   eSave();kSave();save();fillSetup();render();cDraw();toast('Du hast das Team verlassen. Auf diesem Gerät ist jetzt alles leer');
 }
 async function connect(){
@@ -1146,7 +1157,7 @@ async function lvPoll(){
 }
 let tvPg=0;
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER=30;
+const VER=31;
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
@@ -1181,6 +1192,13 @@ function tvIdle(r){const no=LV==='------'||!!(r&&r.falsch),h=$('#tv-h'),p=$('#tv
   else{h.textContent='Hier läuft gleich euer Americano';p.innerHTML=`Der Fernseher wartet auf Code <b>${esc(lvNum())}</b>. Steht in der App ein anderer Code? Dann hier eingeben:`}}
 // Klick oder OK waehrend ein Turnier laeuft: Code wechseln, nach einer Minute zurueck
 function tvWechsel(){if(document.body.classList.contains('lvoff'))return;clearTimeout(tvPick);tvPick=setTimeout(()=>{tvPick=0;$('#tv-c').value='';if(S.list.length)document.body.classList.remove('lvoff');tvIdle()},60000);document.body.classList.add('lvoff');tvIdle()}
+const rgUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'rangliste/?'+G.id;
+function rgDraw(){$('#rg-s').value=G.saison;$('#rg-b').value=G.wertung;$('#rg-w').textContent=wText(G.wertung==='club')+'.';$('#rg-a').checked=G.an;const on=G.an&&!!G.id;$('#rg-on').hidden=$('#rg-sh').hidden=!on;if(on){$('#rg-u').textContent=rgUrl();$('#rg-qr').innerHTML=qrSvg(rgUrl())}}
+async function rgLoad(){if(!E.code)return;const c=E.code;try{const r=await rpc('rang_info',{p_code:c});if(E.code!==c)return;gSet(r);gSave();rgDraw();renderEwig()}catch(e){}}
+async function rgSend(){
+  const c=E.code,b={p_code:c,p_an:$('#rg-a').checked,p_wertung:$('#rg-b').value,p_saison:$('#rg-s').value};if(!c)return;$('#rg-m').textContent='Wird gespeichert …';$$('#rang select,#rang input').forEach(x=>x.disabled=true);
+  try{const r=await rpc('rang_setzen',b);if(E.code===c){gSet(r);eZeit='';gSave();$('#rg-m').textContent='Gespeichert, gilt für alle im Team.'}}catch(e){$('#rg-m').textContent='Keine Verbindung, nichts geändert.'}
+  $$('#rang select,#rang input').forEach(x=>x.disabled=false);rgDraw();renderEwig()}
 function lvStart(){
   S=base();tm.left=0;view.ri=0;view.tab='round';document.body.classList.add('lv','lvoff');document.title='Live: Vamos Americano';
   $('#lv-st').textContent='Verbinde …';$('#lv-own').href=location.pathname;$('#lv-qr').hidden=false;$('#lv-qr .qr').innerHTML=qrSvg(liveUrl(LV));
@@ -1192,20 +1210,33 @@ function tally(ts){
     const k=String(n).toLocaleLowerCase('de'),q=o[k]=o[k]||{k,n:String(n),p:0,gf:0,ga:0,g:0,t:0,w:0};q.g++;q.gf+=f;q.ga+=g;if(f>g)q.p++;if(!seen.has(k)){seen.add(k);q.t++}})))});
   return o;
 }
+// Rangliste: Saison, Bonus und oeffentlicher Link. Standard ist wie bisher: alles zusammen, kein Bonus
+let G={wertung:'einfach',saison:'alle',an:false,id:'',name:''},eZeit='';
+const GK='americano-rang-v1',gSave=()=>{if(LV)return;try{localStorage.setItem(GK,JSON.stringify(G))}catch(e){}};
+const gSet=j=>{if(j)G={wertung:j.wertung==='club'?'club':'einfach',saison:['monat','quartal','jahr'].includes(j.saison)?j.saison:'alle',an:!!j.an,id:/^\d{6}$/.test(j.id)?j.id:'',name:String(j.name||'').slice(0,60)}};
+const zKey=(d,s)=>{const x=new Date(d),y=x.getFullYear(),m=x.getMonth();return s==='monat'?y+'-'+String(m+1).padStart(2,'0'):s==='quartal'?y+'-Q'+(Math.floor(m/3)+1):s==='jahr'?String(y):''};
+const zName=k=>/Q/.test(k)?k.slice(6)+'. Quartal '+k.slice(0,4):/-/.test(k)?new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}):k;
+const zNow=()=>G.saison==='alle'?'alle':eZeit||zKey(Date.now(),G.saison);
 const isR=p=>p.k==='21',eK=()=>eKind||(S.race?'race':'set');
-const eList=()=>Object.entries(E.t).filter(x=>isR(x[1])===(eK()==='race')).sort((a,b)=>b[1].d-a[1].d);
+const eList=()=>Object.entries(E.t).filter(x=>isR(x[1])===(eK()==='race')&&(zNow()==='alle'||zKey(x[1].d,G.saison)===zNow())).sort((a,b)=>b[1].d-a[1].d);
 const winner=p=>Object.values(tally([p])).sort(cmpE)[0];
-function eRank(){const L=eList(),o=tally(L.map(x=>x[1]));L.forEach(([,p])=>{if(p.f){const w=winner(p);if(w)o[w.k].w++}});return Object.values(o).sort(cmpE)}
+// Wertung: "einfach" = 1 Punkt pro Sieg wie bisher, "club" = 3 pro Sieg, 2 fuers Mitspielen, dazu 5/3/1 fuer die ersten drei eines beendeten Turniers
+const BON=[5,3,1];
+function werte(L,club){const o=tally(L);Object.values(o).forEach(x=>{x.s=x.p;x.b=0});L.forEach(p=>{if(!p.f)return;Object.values(tally([p])).sort(cmpE).slice(0,3).forEach((w,i)=>{const q=o[w.k];if(!i)q.w++;q.b+=BON[i]})});return Object.values(o).map(x=>{if(club)x.p=3*x.s+2*x.t+x.b;return x}).sort(cmpE)}
+const wText=club=>club?'3 Punkte pro Sieg, 2 fürs Mitspielen und am Ende eines Turniers 5, 3 und 1 Punkt für die ersten drei':'1 Punkt pro gewonnenem Satz';
+const eRank=()=>werte(eList().map(x=>x[1]),eK()!=='race'&&G.wertung==='club');
 function renderEwig(){
   const ew=tMode==='ewig';$('#t-ew').hidden=!ew;$('#t-heute').hidden=ew;$('#p-mx').hidden=ew||!S.list.length;$$('#t-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===tMode)));
   if(!ew)return;
   const rc=eK()==='race';$('#e-kind').hidden=!S.race&&!Object.values(E.t).some(isR);$$('#e-kind button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='race')===rc)));
+  const zs=$('#e-zeit');zs.hidden=G.saison==='alle';if(G.saison!=='alle'){const now=zKey(Date.now(),G.saison),a=[...new Set([now,...Object.values(E.t).map(p=>zKey(p.d,G.saison))])].filter(k=>k<=now).sort().reverse();if(eZeit&&eZeit!=='alle'&&!a.includes(eZeit))eZeit='';zs.innerHTML=a.map(k=>`<option value="${k}">${esc(zName(k))}${k===now?' (läuft)':''}</option>`).join('')+'<option value="alle">Alle Zeiten</option>';zs.value=zNow()}
+  $('#e-teil').hidden=!E.code;
   const L=eList(),R=eRank(),top=Math.max(1,...R.map(x=>x.p)),pl=(n,a,b)=>`${n} ${n===1?a:b}`;
   $('#t-sub').textContent=pl(L.length,'Turnier','Turniere');
   const eav=x=>{const q=K.names.findIndex(n=>same(n,x.n));return neon(kz(x.n),q>=0?q:[...x.k].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%PAL.length)},cup=x=>x.w?`<span class="cup" title="${x.w}× Turniersieg"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="${GL.trophy[1]}" fill="currentColor"/></svg>${x.w}</span>`:'';
   podium('#e-pod',R.map(x=>({av:eav(x),n:x.n,p:x.p,u:rc?(x.p===1?'Sieg':'Siege'):x.p===1?'Punkt':'Punkte',r:`${x.gf}:${x.ga} (${sg(x.gf-x.ga)})`,s:`${pl(x.t,'Turnier','Turniere')}${x.w?', '+x.w+'× gewonnen':''}`})),'#e-body');
-  $('#e-body').innerHTML=R.map((x,i)=>{return `<li class="lr r5${i?'':' lead'}"><span class="rk">${i+1}</span>${eav(x)}<div class="who"><b>${esc(x.n)}${cup(x)}</b><span class="sub">${pl(x.t,'Turnier','Turniere')}</span><span class="sub">${rc?pl(x.g,'Spiel','Spiele'):pl(x.g,'Satz','Sätze')}, ${Math.round(x.p/x.g*100)} %</span><span class="bar"><i style="width:${Math.round(x.p/top*100)}%"></i></span></div><span class="rat"><b>${x.gf}:${x.ga}</b><small${x.gf>x.ga?' class="up"':''}>${sg(x.gf-x.ga)}</small></span><span class="pts"><b>${x.p}</b><small>${rc?(x.p===1?'Sieg':'Siege'):x.p===1?'Punkt':'Punkte'}</small></span></li>`}).join('');
-  $('#e-rule').textContent=!R.length?'Noch leer. Sobald das erste Ergebnis eines Turniers fertig ist, steht es hier.':rc?'Alle Turniere bis 21 zusammen: erst Siege, dann Punkteverhältnis. Fertige Spiele von heute sind schon drin.':'Alle Turniere zusammen: 1 Punkt pro gewonnenem Satz, danach zählt das Spielverhältnis. Fertige Sätze von heute sind schon drin.';
+  $('#e-body').innerHTML=R.map((x,i)=>{return `<li class="lr r5${i?'':' lead'}"><span class="rk">${i+1}</span>${eav(x)}<div class="who"><b>${esc(x.n)}${cup(x)}</b><span class="sub">${pl(x.t,'Turnier','Turniere')}</span><span class="sub">${rc?pl(x.g,'Spiel','Spiele'):pl(x.g,'Satz','Sätze')}, ${Math.round(x.s/x.g*100)} %</span><span class="bar"><i style="width:${Math.round(x.p/top*100)}%"></i></span></div><span class="rat"><b>${x.gf}:${x.ga}</b><small${x.gf>x.ga?' class="up"':''}>${sg(x.gf-x.ga)}</small></span><span class="pts"><b>${x.p}</b><small>${rc?(x.p===1?'Sieg':'Siege'):x.p===1?'Punkt':'Punkte'}</small></span></li>`}).join('');
+  $('#e-rule').textContent=!R.length?'Noch leer. Sobald das erste Ergebnis eines Turniers fertig ist, steht es hier.':rc?'Alle Turniere bis 21 zusammen: erst Siege, dann Punkteverhältnis. Fertige Spiele von heute sind schon drin.':(zNow()==='alle'?'Alle Turniere zusammen: ':zName(zNow())+': ')+`${wText(G.wertung==='club')}. Bei gleichen Punkten zählt das Spielverhältnis. Fertige Sätze von heute sind schon drin.`;
   $('#e-copy').hidden=$('#e-h').hidden=!R.length;
   const open=new Set($$('#e-list .tn[open]').map(d=>d.dataset.id)),tm2=t=>t.map(esc).join(' & ');
   $('#e-list').innerHTML=L.map(([id,p])=>{const w=winner(p);return `<details class="tn" data-id="${esc(id)}"${open.has(id)?' open':''}><summary><span><b>${esc(new Date(p.d).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}))}</b><small>${esc(p.n)} · ${p.f?'Sieger: '+esc(w?w.n:'–'):'nicht zu Ende gespielt'}</small></span></summary>${p.m.map(([r,a,b,x,y])=>`<div class="mr"><i>R${+r}</i><span>${tm2(a)}</span><b>${+x}:${+y}</b><span>${tm2(b)}</span></div>`).join('')}<button type="button" class="btn sm" data-del="${esc(id)}">Turnier löschen</button></details>`}).join('');
@@ -1244,11 +1275,13 @@ function saveRen(){
   eSave();kSave();op({t:'ren',a,n});closeRen();chips();render();kDraw();toast(`Aus ${a} wurde ${n}`);
 }
 function delRen(){const n=rn;K.names=K.names.filter(x=>x!==n);K.here=K.here.filter(x=>x!==n);op({t:'del',n});kSave();closeRen();kDraw();toast(`${n} ist aus dem Kader`)}
+const kNorm=t=>t.toLocaleLowerCase('de').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function kDraw(){
   const L=K.names.slice().sort((a,b)=>a.localeCompare(b,'de'));if(!L.length)kEdit=false;
-  $('#k-chips').innerHTML=L.length?L.map(n=>`<button type="button" class="chip kc${kEdit?' del':''}" data-n="${esc(n)}" ${kEdit?`aria-label="${esc(n)} bearbeiten"`:`aria-pressed="${K.here.includes(n)}"`}>${kAv(n)}${esc(n)}${kEdit?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>':''}</button>`).join(''):'<p class="help" style="margin:0">Noch leer. Trag unten einmal euren Kader ein, danach tippst du nur noch an, wer da ist.</p>';
+  const viel=L.length>14;$('#k-sw').hidden=!viel;const q=viel?kNorm($('#k-such').value.trim()):'',Z=q?L.filter(n=>kNorm(n).split(/\s+/).some(w=>w.startsWith(q))||kNorm(n).includes(q)):L;
+  $('#k-chips').innerHTML=L.length&&!Z.length?`<p class="help" style="margin:0">Niemand gefunden. Neue Leute trägst du unten ein.</p>`:L.length?Z.map(n=>`<button type="button" class="chip kc${kEdit?' del':''}" data-n="${esc(n)}" ${kEdit?`aria-label="${esc(n)} bearbeiten"`:`aria-pressed="${K.here.includes(n)}"`}>${kAv(n)}${esc(n)}${kEdit?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>':''}</button>`).join(''):'<p class="help" style="margin:0">Noch leer. Trag unten einmal euren Kader ein, danach tippst du nur noch an, wer da ist.</p>';
   $('#k-n').textContent=kEdit?'Namen antippen':L.length?`${parseNames().length} von ${L.length}`:'';
-  $('#k-act').hidden=!L.length;$('#k-all').hidden=$('#k-none').hidden=kEdit;
+  $('#k-act').hidden=!L.length;$('#k-none').hidden=kEdit;$('#k-all').hidden=kEdit||!!q||L.length>40;
   $('#k-edit').textContent=kEdit?'Fertig':'Kader bearbeiten';$('#k-edit').setAttribute('aria-pressed',String(kEdit));
   const late=S.sample?[]:L.filter(n=>!S.players.some(p=>same(p.name,n)));
   $('#k-latew').hidden=!late.length;$('#p-nach').hidden=!S.list.length;
@@ -1301,7 +1334,11 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.clos
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 $('#dlg-no').addEventListener('click',closeDlg);
 $('#dlg-ok').addEventListener('click',()=>{const f=dlgFn;closeDlg();if(f)f()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeDlg();$('#live').classList.remove('show')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show')}});
+$('#e-teil').addEventListener('click',()=>{$('#rg-m').textContent='';rgDraw();$('#rang').classList.add('show');rgLoad()});
+$('#rg-x').addEventListener('click',()=>$('#rang').classList.remove('show'));$('#rang').addEventListener('click',e=>{if(e.target.id==='rang')$('#rang').classList.remove('show')});
+['#rg-s','#rg-b','#rg-a'].forEach(q=>$(q).addEventListener('change',rgSend));
+$('#rg-sh').addEventListener('click',()=>{const url=rgUrl(),cp=()=>{try{navigator.clipboard.writeText(url).then(()=>toast('Link kopiert'),()=>toast('Kopieren geht hier nicht'))}catch(e){toast('Kopieren geht hier nicht')}};if(navigator.share)navigator.share({title:'Rangliste '+G.name,text:'Unsere Padel-Rangliste:',url}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()});
 $('#r-prev').addEventListener('click',()=>{if(view.ri>0){view.ri--;render()}});
 $('#r-next').addEventListener('click',()=>{if(view.ri<S.list.length-1){view.ri++;render()}});
 $('#r-adv').addEventListener('click',()=>{
@@ -1315,10 +1352,11 @@ $('#r-adv').addEventListener('click',()=>{
 });
 $('#r-shuf').addEventListener('click',()=>{const L=S.list,old=L.pop(),R=genRound();L.push(R||old);render();deal();rollNames();toast('Neu ausgelost')});
 $('#t-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tMode=b.dataset.v;renderTable();renderEwig()});
+$('#e-zeit').addEventListener('change',e=>{eZeit=e.target.value;renderEwig()});
 $('#e-kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eKind=b.dataset.v;renderEwig()}});
 $('#e-list').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
   confirmDlg('Alle Ergebnisse dieses Turniers verschwinden für das ganze Team aus der ewigen Tabelle. Das lässt sich nicht rückgängig machen.',()=>{if(id===S.tid)S.noEw=true;rmT(id);save();renderEwig()},'Turnier löschen?','Löschen')});
-$('#e-copy').addEventListener('click',()=>{const rc=eK()==='race',t='Ewige Tabelle'+(rc?' (bis 21)':'')+'\n'+eRank().map((x,i)=>`${i+1}. ${x.n}  ${x.p} ${rc?(x.p===1?'Sieg':'Siege'):'Pkt'}, ${x.gf}:${x.ga} (${sg(x.gf-x.ga)}), ${x.t} Turnier${x.t===1?'':'e'}`).join('\n');
+$('#e-copy').addEventListener('click',()=>{const rc=eK()==='race',t='Ewige Tabelle'+(rc?' (bis 21)':zNow()==='alle'?'':', '+zName(zNow()))+'\n'+eRank().map((x,i)=>`${i+1}. ${x.n}  ${x.p} ${rc?(x.p===1?'Sieg':'Siege'):'Pkt'}, ${x.gf}:${x.ga} (${sg(x.gf-x.ga)}), ${x.t} Turnier${x.t===1?'':'e'}`).join('\n');
   try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert, ab in die WhatsApp-Gruppe'),()=>toast('Kopieren geht hier nicht'))}catch(e){toast('Kopieren geht hier nicht')}});
 $('#ren-ok').addEventListener('click',saveRen);$('#ren-no').addEventListener('click',closeRen);$('#ren-del').addEventListener('click',delRen);
 $('#ren-i').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveRen()}else if(e.key==='Escape')closeRen()});
@@ -1358,6 +1396,7 @@ $('#k-chips').addEventListener('click',e=>{const b=e.target.closest('.kc');if(!b
   K.here=K.here.includes(n)?K.here.filter(x=>x!==n):[...K.here,n];
   kSave();kDraw();const f=[...$$('#k-chips .kc')].find(x=>x.dataset.n===n);if(f)f.focus({preventScroll:true})});
 $('#k-all').addEventListener('click',()=>{K.here=K.names.slice();kSave();kDraw()});
+$('#k-such').addEventListener('input',kDraw);
 $('#k-none').addEventListener('click',()=>{K.here=[];kSave();kDraw()});
 $('#k-edit').addEventListener('click',()=>{kEdit=!kEdit;kDraw()});
 const kSubmit=()=>{const v=$('#k-add').value;if(!v.trim())return;const a=kAdd(v);$('#k-add').value='';toast(a.length?(a.length===1?`${a[0]} ist im Kader`:`${a.length} Spieler im Kader`):'Schon im Kader')};
@@ -1588,7 +1627,8 @@ function start(d){
   tm.left=S.timer*60;
   document.body.classList.add('boot');setTimeout(()=>document.body.classList.remove('boot'),1800);
   if(!S.sample&&!S.tid)S.tid=mkid();
-  eLoad();if(S.left&&!E.code){S=base();S.tid=mkid();view.ri=0;tm.left=0;K={names:[],here:[]};kSave();save()}else kLoad();
+  try{if(!LV)gSet(JSON.parse(localStorage.getItem(GK)||'null'))}catch(e){}
+  eLoad();if(!E.code)gSet({});if(S.left&&!E.code){S=base();S.tid=mkid();view.ri=0;tm.left=0;K={names:[],here:[]};kSave();save()}else kLoad();
   if(!E.code&&/[A-Z]/.test(E.lid||''))E.lh=''; // alter Buchstaben-Code: neuen Zahlen-Code holen
   if(!E.code){const u=a=>[...new Set(a.map(rein))].filter(Boolean);S.players.forEach(p=>p.name=rein(p.name)||'?');K={names:u(K.names),here:u(K.here)};kSave();save()}
   fillSetup();cDraw();if(!view.story)view.story={kind:'winner',theme:'night',pid:null};
