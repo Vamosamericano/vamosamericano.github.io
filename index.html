@@ -1490,6 +1490,7 @@ const initials=(c,id,x,y,r,win)=>{const p=S.players.find(p=>p.id===id);c.save();
   const g=win?c.createLinearGradient(x-r*.5,y-r,x+r*.5,y+r):c.createRadialGradient(x-r*.3,y-r*.55,0,x,y,r*1.2);if(win){g.addColorStop(0,'#fff3cf');g.addColorStop(.55,'#e3bd74');g.addColorStop(1,'#c99a4b')}else{g.addColorStop(0,'#2a3d5c');g.addColorStop(1,'#0f1a2c')}
   c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,PI2);c.fill();
   c.textAlign='center';c.textBaseline='middle';F(c,'normal',900,Math.round(r*.84));const h=c.createLinearGradient(0,y-r*.35,0,y+r*.35);h.addColorStop(0,'#fff6dc');h.addColorStop(1,'#ecc987');c.fillStyle=win?'#1a2a44':h;c.fillText(pKz(p),x,y+r*.05);c.restore()};
+function cover(c,im,x,y,w,h){const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;c.drawImage(im,(im.width-sw)/2,(im.height-sh)*.3,sw,sh,x,y,w,h)}
 function face(c,t,id,x,y,r,photo,glow){
   if(glow){const g=c.createRadialGradient(x,y,r*.8,x,y,r*2);g.addColorStop(0,t.dark?'rgba(228,242,90,.6)':'rgba(255,255,255,.75)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x-r*2,y-r*2,r*4,r*4)}
   if(photo){c.save();c.beginPath();c.arc(x,y,r,0,PI2);c.clip();cover(c,photo,x-r,y-r,r*2,r*2);c.restore()}else initials(c,id,x,y,r,glow);
