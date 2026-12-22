@@ -1121,7 +1121,7 @@ async function lvPoll(){
 }
 let tvPg=0;
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER=23;
+const VER=24;
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
