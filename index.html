@@ -436,8 +436,8 @@ h1{text-shadow:0 2px 14px rgba(9,16,27,.55)}
 .lv .sc{pointer-events:none}
 @media(min-width:1000px){.lv .lvqr:not([hidden]){display:flex;align-items:center;gap:16px;font-weight:700;font-size:17px;line-height:1.25}.lvqr .qr{width:150px;margin:0;border-radius:14px}.lv .hero{grid-template-columns:minmax(0,1fr) auto auto}}
 .tvf,.tvi{display:none}
-html.tvh{overflow:hidden;background:#16253a;cursor:none}
-body.tv{position:absolute;left:0;top:0;width:1920px;height:1080px;min-height:0;overflow:hidden;transform-origin:0 0;display:flex;flex-direction:column;background:#1f324c}
+html.tvh{overflow:hidden;background:#1f324c;cursor:none;width:100%;height:100%}
+body.tv{position:fixed;left:0;top:0;width:1920px;height:1080px;min-height:0;overflow:hidden;transform-origin:0 0;display:flex;flex-direction:column;background:#1f324c}
 .tv .wrap{max-width:none;padding-left:56px;padding-right:56px}
 .tv .tabs,.tv #lv-bar,.tv #lv-qr,.tv .timer .tb,.tv #champ,.tv #p-mx,.tv #t-heute .tact,.tv #t-rule,.tv #t-out,.tv .foot,.tv .ib,.tv .steps,.tv .bar,.tv .pgx,.tv #v-story,.tv #v-setup{display:none!important}
 .tv .top{flex:none;height:178px}
@@ -1119,7 +1119,8 @@ async function lvPoll(){
   lvT=setTimeout(lvPoll,5000);
 }
 let tvPg=0;
-function tvFit(){const k=Math.min(innerWidth/1920,innerHeight/1080);document.body.style.transform=`translate(${(innerWidth-1920*k)/2}px,${(innerHeight-1080*k)/2}px) scale(${k})`}
+// Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
+function tvFit(){const v=window.visualViewport,W=v?v.width:Math.min(innerWidth,document.documentElement.clientWidth),H=v?v.height:Math.min(innerHeight,document.documentElement.clientHeight),x=v?v.offsetLeft:0,y=v?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
   const n=r.m.length,c=n<2?1:n<5?2:n<7?3:4,rows=Math.ceil(n/c),W=1120,H=590,g=20,rh=(H-g*(rows-1))/rows,cw=Math.min((W-g*(c-1))/c,(rh-78)*1.833+28);
@@ -1135,7 +1136,8 @@ function tvRows(){
 }
 async function tvStart(){
   document.documentElement.classList.add('tvh');document.body.classList.add('tv');$('#tv-logo').src=$('#logo').src;$('#tvl').append($('#sitrow'),$('.ticker'));$('#tv-qr').innerHTML=LV==='------'?'':qrSvg(liveUrl(LV));
-  tvFit();addEventListener('resize',tvFit);setInterval(()=>{tvPg++;if(S.list.length)tvRows()},9000);
+  const mv=document.querySelector('meta[name=viewport]');if(mv)mv.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1';
+  tvFit();addEventListener('resize',tvFit);if(window.visualViewport)['resize','scroll'].forEach(e=>visualViewport.addEventListener(e,tvFit));[100,600,2000].forEach(t=>setTimeout(tvFit,t));setInterval(tvFit,5000);setInterval(()=>{tvPg++;if(S.list.length)tvRows()},9000);
   $('#tv-f').addEventListener('submit',async e=>{e.preventDefault();const c=$('#tv-c').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c)){$('#tv-p').textContent='Der Code hat 6 Zeichen.';return}
     try{const r=await rpc('live_ansehen',{p_id:c});if(r&&r.falsch){$('#tv-p').textContent='Diesen Code gibt es nicht.';return}location.hash='#tv='+c}catch(x){$('#tv-p').textContent='Keine Verbindung, bitte nochmal versuchen.'}});
   const wl=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};wl();document.addEventListener('visibilitychange',()=>{if(!document.hidden)wl()});
