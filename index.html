@@ -495,6 +495,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .podium .pd .av.nv circle,.tvw .av.nv circle{stroke-width:5}.tvbig .pl .av.nv{width:42px;height:42px;font-size:17px}.tv .sit .av.nv{width:40px;height:40px;font-size:16px}.tv .tvw .av.nv{font-size:84px}
 .podium .p1 .av.nv svg,.tvw .av.nv svg{animation:nring 9s linear infinite}@keyframes nring{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.av.nv svg{animation:none!important}}
 #tv-v{position:absolute;right:40px;bottom:28px;font-size:20px;font-weight:600;opacity:.6}
+.tvi p b{color:var(--pop);letter-spacing:.08em}.tvi form.klein{margin-top:6px}.tvi form.klein input{width:300px;font-size:38px;min-height:70px}.tvi form.klein .btn{font-size:24px}.tv.lvoff .tvi img{width:320px;height:320px}
 </style>
 </head>
 <body>
@@ -1096,7 +1097,7 @@ function liveDraw(){
   const on=E.on&&!!E.lid,b=$('#r-live');b.hidden=!S.list.length;b.classList.toggle('on',on);b.querySelector('span').textContent=on?(liveErr?'Live, wartet auf Internet':'Live an'):'Live teilen';
   $('#live-on').hidden=!on;$('#live-go').hidden=on;$('#live-sh').hidden=$('#live-end').hidden=!on;
   $('#live-p').textContent=on?'Wer den Code scannt, sieht Spielplan und Tabelle live, kann aber nichts ändern. Der QR-Code bleibt gleich und zeigt immer euer laufendes Turnier, bis du Live beendest.':'Jeder mit dem QR-Code oder Link sieht dann Namen, Spielplan und Tabelle dieses Turniers. '+(E.code?'Kader und ewige Tabelle bleiben privat.':'Einen Team-Code brauchst du dafür nicht. Einen Tag nach der letzten Änderung ist es nicht mehr sichtbar.');
-  if(on&&$('#live-u').textContent!==liveUrl(E.lid)){$('#live-u').textContent=liveUrl(E.lid);$('#live-qr').innerHTML=qrSvg(liveUrl(E.lid));$('#live-tv').innerHTML=`<b>Fernseher:</b> Dort im Browser <b>${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv</b> öffnen und den Code <b>${esc(E.lid)}</b> eingeben. Jedes neue Turnier erscheint dann von selbst.`}
+  if(on&&$('#live-u').textContent!==liveUrl(E.lid)){$('#live-u').textContent=liveUrl(E.lid);$('#live-qr').innerHTML=qrSvg(liveUrl(E.lid));$('#live-tv').innerHTML=`<b>Fernseher:</b> Dort im Browser <b>${esc(location.host+location.pathname.replace(/index\.html$/,''))}tv</b> öffnen und den Code <b>${esc(E.lid)}</b> eingeben. Zeigt der Fernseher noch ein anderes Turnier, dort einfach diesen Code eingeben.`}
 }
 function lvClean(d){
   const id=x=>{x=String(x);if(!/^[\w-]{1,40}$/.test(x))throw 0;return x},int=(x,a,b)=>{x=Math.round(+x);if(!(x>=a&&x<=b))throw 0;return x},pts=x=>x==null?null:int(x,0,99);
@@ -1110,7 +1111,7 @@ function lvApply(d){
   const was=same&&old.list[view.ri]?old.list[view.ri].m.map(isDone):[];
   S=N;const neu=first||!same||N.list.length>n;if(neu||at)view.ri=Math.max(0,N.list.length-1);
   const t=d.tm||{};clearInterval(tm.id);tm.run=!!t.run&&+t.end>Date.now();tm.end=+t.end||0;tm.left=tm.run?(tm.end-Date.now())/1000:t.run?0:Math.max(0,+t.left||0);if(tm.run)tm.id=setInterval(tick,250);
-  document.body.classList.remove('lvoff');render();tvDraw();
+  if(!tvPick)document.body.classList.remove('lvoff');render();tvDraw();
   if(neu){tvPg=0;if(!first)wipe(`Runde ${N.list.length}`);deal()}
   else S.list[view.ri].m.forEach((m,i)=>{if(isDone(m)&&!was[i])celebrate(i,m)});
   if(!first&&!wasFin&&finished())finale();
@@ -1126,7 +1127,7 @@ async function lvPoll(){
 }
 let tvPg=0;
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER=26;
+const VER=27;
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
@@ -1148,12 +1149,18 @@ async function tvStart(){
   // Code: verbindet von selbst nach dem 6. Zeichen, der Knopf ist nur Ersatz (Fernbedienungen loesen ihn nicht immer aus)
   let tvGo=false;const tvCon=()=>{const c=$('#tv-c').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(tvGo)return;if(c.length!==6){$('#tv-p').textContent=c.length?`Der Code hat 6 Zeichen, bisher sind es ${c.length}.`:'Bitte zuerst den Code eintragen.';return}
     tvGo=true;$('#tv-p').textContent='Verbinde …';try{localStorage.setItem('americano-tv',c)}catch(e){}location.replace(location.pathname+'?t='+Date.now()+'#tv='+c)};
-  $('#tv-f').addEventListener('submit',e=>{e.preventDefault();tvCon()});
+  $('#tv-f').addEventListener('submit',e=>{e.preventDefault();tvCon()});document.addEventListener('click',tvWechsel);
   $('#tv-f button').addEventListener('click',e=>{e.preventDefault();tvCon()});
   const six6=()=>{if($('#tv-c').value.replace(/[^A-Za-z0-9]/g,'').length===6)tvCon()};['input','change','keyup','blur'].forEach(e=>$('#tv-c').addEventListener(e,six6));
   const wl=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};wl();document.addEventListener('visibilitychange',()=>{if(!document.hidden)wl()});
 }
-function tvIdle(r){const no=LV==='------'||!!(r&&r.falsch);$('#tv-f').hidden=!no;if(no){$('#tv-h').textContent='Fernseher verbinden';$('#tv-p').textContent=(r&&r.falsch?'Diesen Code gibt es nicht. ':'')+'TV-Code eingeben. Er steht in der App unter „Live teilen“.'}else{$('#tv-h').textContent='Hier läuft gleich euer Americano';$('#tv-p').textContent='Sobald ein Turnier startet, erscheint es von selbst.'}}
+let tvPick=0;
+function tvIdle(r){const no=LV==='------'||!!(r&&r.falsch),h=$('#tv-h'),p=$('#tv-p');$('#tv-f').hidden=false;$('#tv-f').classList.toggle('klein',!no&&!tvPick);
+  if(tvPick){h.textContent='Anderes Turnier anzeigen';p.innerHTML=`Gerade läuft Code <b>${esc(LV)}</b>. Neuen Code eingeben oder kurz warten.`}
+  else if(no){h.textContent='Fernseher verbinden';p.textContent=(r&&r.falsch?`Den Code ${LV} gibt es nicht. `:'')+'TV-Code eingeben. Er steht in der App unter „Live teilen“.'}
+  else{h.textContent='Hier läuft gleich euer Americano';p.innerHTML=`Der Fernseher wartet auf Code <b>${esc(LV)}</b>. Steht in der App ein anderer Code? Dann hier eingeben:`}}
+// Klick oder OK waehrend ein Turnier laeuft: Code wechseln, nach einer Minute zurueck
+function tvWechsel(){if(document.body.classList.contains('lvoff'))return;clearTimeout(tvPick);tvPick=setTimeout(()=>{tvPick=0;$('#tv-c').value='';if(S.list.length)document.body.classList.remove('lvoff');tvIdle()},60000);document.body.classList.add('lvoff');tvIdle()}
 function lvStart(){
   S=base();tm.left=0;view.ri=0;view.tab='round';document.body.classList.add('lv','lvoff');document.title='Live: Vamos Americano';
   $('#lv-st').textContent='Verbinde …';$('#lv-own').href=location.pathname;$('#lv-qr').hidden=false;$('#lv-qr .qr').innerHTML=qrSvg(liveUrl(LV));
