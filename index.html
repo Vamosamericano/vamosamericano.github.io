@@ -532,7 +532,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .tv .hoch .half .sc,.tv .hoch .half+.half .sc{left:50%;right:auto;margin:0 0 0 calc(var(--sf)*-.66);top:auto;bottom:9px}.tv .hoch .half+.half .sc{bottom:auto;top:9px}
 .vorb{display:block;width:100%;margin-top:12px}.tv .vorb{display:none}
 .vm{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--edge);margin-top:10px}.vm b{display:block;font-size:14px;color:var(--mut);font-weight:700}
-.vm p{margin:5px 0;font-size:17px;font-weight:750;line-height:1.35}.vm p i{font-style:normal;color:var(--mut);font-weight:500;margin:0 6px}.vm small{display:block;font-size:14px;color:var(--mut)}.vm small.ok{color:var(--pop);font-weight:700}
+.dlg .vm p{margin:5px 0;font-size:17px;font-weight:750;line-height:1.4;color:var(--ink)}.vm p span{display:block}.vm p i{font-style:normal;color:var(--mut);font-weight:500;margin-right:6px}.vm small{display:block;font-size:14px;color:var(--mut)}.vm small.ok{color:var(--pop);font-weight:700}
 </style>
 </head>
 <body>
@@ -910,7 +910,7 @@ function vorList(){
   $('#vor-h').textContent=`Runde ${L.length+1}`;
   $('#vor-p').textContent=LV?'Diese Paarungen kommen als Nächstes.':`Diese Paarungen kommen als Nächstes. Die offenen Ergebnisse von Runde ${L.length} tragt ihr einfach danach ein.`;
   $('#vor-l').innerHTML=v.m.map((m,i)=>{const w=[...m.a,...m.b].filter(id=>busy[id]),c=r.m[i]&&!isDone(r.m[i]);
-    return `<div class="vm"><b>Court ${i+1}</b><p>${N(m.a[0])} &amp; ${N(m.a[1])}<i>gegen</i>${N(m.b[0])} &amp; ${N(m.b[1])}</p>${w.length?`<small>Spielt noch: ${w.map(N).join(', ')}</small>`:c?'<small>Alle vier sind frei, der Court ist noch belegt</small>':'<small class="ok">Kann schon losgehen</small>'}</div>`}).join('')+(v.s.length?`<div class="vm"><b>Setzen aus</b><p>${v.s.map(N).join(', ')}</p></div>`:'');
+    return `<div class="vm"><b>Court ${i+1}</b><p><span>${N(m.a[0])} &amp; ${N(m.a[1])}</span><span><i>gegen</i>${N(m.b[0])} &amp; ${N(m.b[1])}</span></p>${w.length?`<small>Spielt noch: ${w.map(N).join(', ')}</small>`:c?'<small>Alle vier sind frei, der Court ist noch belegt</small>':'<small class="ok">Kann schon losgehen</small>'}</div>`}).join('')+(v.s.length?`<div class="vm"><b>Setzen aus</b><p>${v.s.map(N).join(', ')}</p></div>`:'');
   return true;
 }
 function vorShow(){if(vorList()){save();liveQ();$('#vor').classList.add('show')}else toast('Die nächste Runde steht noch nicht fest')}
@@ -966,7 +966,7 @@ function renderTicker(){
   S.list.forEach((r,ri)=>r.m.forEach((m,ci)=>{if(isDone(m))res.push({ri,ci,m})}));
   res.slice(-4).reverse().forEach(({ri,ci,m})=>items.push(`R${ri+1} · Court ${ci+1}: ${esc(T2(m.a))} <b>${m.sa}:${m.sb}</b> ${esc(T2(m.b))}`));
   awards().filter(a=>['flame','bolt','up','pulse'].includes(a.ic)).forEach(a=>items.push(`${esc(a.lab)}: <b>${esc(a.who)}</b> · ${esc(a.det)}`));
-  {const q=S.list[S.list.length-1],v=S.vor;if(v&&q&&!rDone(q)&&vorGet(false))items.unshift(...v.m.map((m,i)=>`Als Nächstes · Court ${i+1}: <b>${esc(T2(m.a))}</b> gegen <b>${esc(T2(m.b))}</b>`))}
+  {const q=S.list[S.list.length-1],v=q&&!rDone(q)&&q.m.some(isDone)&&vorGet(true);if(v)items.unshift(...v.m.map((m,i)=>`Als Nächstes · Court ${i+1}: <b>${esc(T2(m.a))}</b> gegen <b>${esc(T2(m.b))}</b>`))}
   $('.ticker').hidden=!items.length;$('.track').hidden=!S.list.length;if(!items.length)return;
   const html=items.map(t=>`<span class="tk-item">${t}</span>`).join('');
   if(html===tkLast)return;tkLast=html;
