@@ -1134,12 +1134,13 @@ function lvClean(d){
   S2.list=d.list.slice(0,60).map(r=>({m:r.m.map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])],sa:pts(m.sa),sb:pts(m.sb)})),s:r.s.map(id)}));
   return S2;
 }
-function lvApply(d){
+function lvApply(d,u){
   const N=lvClean(d),old=S,first=!old.tid,same=old.tid===N.tid,wasFin=!first&&same&&finished(),n=old.list.length,at=view.ri>=n-1;
   const was=same&&old.list[view.ri]?old.list[view.ri].m.map(isDone):[];
   S=N;const neu=first||!same||N.list.length>n;if(neu||at)view.ri=Math.max(0,N.list.length-1);
   const t=d.tm||{};clearInterval(tm.id);tm.run=!!t.run&&+t.end>Date.now();tm.end=+t.end||0;tm.left=tm.run?(tm.end-Date.now())/1000:t.run?0:Math.max(0,+t.left||0);if(tm.run)tm.id=setInterval(tick,250);
-  if(!tvPick)document.body.classList.remove('lvoff');render();tvDraw();
+  if(LVM&&first&&(finished()||tvAlter(u)>108e5))tvEnde=(finished()?'f':'a')+N.tid;else if(tvEnde&&(tvEnde[0]==='a'||tvEnde.slice(1)!==N.tid||!finished()))tvEnde='';
+  if(tvEnde)tvIdle();else if(!tvPick)document.body.classList.remove('lvoff');render();tvDraw();
   if(neu){tvPg=0;if(!first)wipe(`Runde ${N.list.length}`);deal()}
   else S.list[view.ri].m.forEach((m,i)=>{if(isDone(m)&&!was[i])celebrate(i,m)});
   if(!first&&!wasFin&&finished())finale();
@@ -1149,13 +1150,16 @@ async function lvPoll(){
   try{
     const r=await rpc('live_ansehen',{p_id:LV,p_seit:lvU||null});
     if(r&&r.aus){lvU='';if(TV)tvIdle(r);document.body.classList.add('lvoff');$('#lv-st').textContent='Gerade läuft nichts live';$('#lv-sub').textContent='Sobald das nächste Turnier startet, erscheint es hier von selbst.'}
-    else{if(r&&r.d)lvApply(r.d);if(r&&r.u)lvU=r.u;$('#lv-st').textContent='Live-Ansicht';$('#lv-sub').textContent='Du schaust zu, die Ergebnisse kommen von selbst.'}
+    else{if(r&&r.d)lvApply(r.d,r.u);if(r&&r.u)lvU=r.u;$('#lv-st').textContent='Live-Ansicht';$('#lv-sub').textContent='Du schaust zu, die Ergebnisse kommen von selbst.'}
   }catch(e){$('#lv-st').textContent='Keine Verbindung';$('#lv-sub').textContent='Ich versuche es weiter.';if(TV&&!S.list.length)$('#tv-p').textContent='Keine Verbindung zum Speicher, ich versuche es weiter ('+String(e&&e.message||e).slice(0,60)+')'}
   lvT=setTimeout(lvPoll,5000);
 }
 let tvPg=0;
+// Gemerkter Code (Adresse ohne Code) und das Turnier ist schon vorbei: nach dem Code fragen statt den alten Endstand zeigen
+const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
+const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='30.2';
+const VER='30.3';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1189,6 +1193,7 @@ const lvNum=()=>/^\d{6}$/.test(LV)?LV.slice(0,3)+' '+LV.slice(3):LV;
 let tvPick=0;
 function tvIdle(r){const no=LV==='------'||!!(r&&r.falsch),h=$('#tv-h'),p=$('#tv-p');$('#tv-f').hidden=false;$('#tv-f').classList.toggle('klein',!no&&!tvPick);
   if(tvPick){h.textContent='Anderes Turnier anzeigen';p.innerHTML=`Gerade läuft Code <b>${esc(lvNum())}</b>. Neuen Code eingeben oder kurz warten.`}
+  else if(tvEnde){$('#tv-f').classList.remove('klein');h.textContent='Welches Turnier läuft heute?';p.innerHTML=`${tvEnde[0]==='f'?'Das letzte Turnier ist beendet.':'Beim letzten Turnier tut sich nichts mehr.'} Gib den TV-Code aus der App ein. Zuletzt war es <b>${esc(lvNum())}</b>.`}
   else if(no){h.textContent='Fernseher verbinden';p.textContent=(r&&r.falsch?`Den Code ${LV} gibt es nicht. `:'')+'TV-Code eingeben. Er steht in der App oben im Spielplan.'}
   else{h.textContent='Hier läuft gleich euer Americano';p.innerHTML=`Der Fernseher wartet auf Code <b>${esc(lvNum())}</b>. Steht in der App ein anderer Code? Dann hier eingeben:`}}
 // Klick oder OK waehrend ein Turnier laeuft: Code wechseln, nach einer Minute zurueck
