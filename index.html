@@ -533,6 +533,12 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .vorb{display:block;width:100%;margin-top:12px}.tv .vorb{display:none}
 .vm{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--edge);margin-top:10px}.vm b{display:block;font-size:14px;color:var(--mut);font-weight:700}
 .dlg .vm p{margin:5px 0;font-size:17px;font-weight:750;line-height:1.4;color:var(--ink)}.vm p span{display:block}.vm p i{font-style:normal;color:var(--mut);font-weight:500;margin-right:6px}.vm small{display:block;font-size:14px;color:var(--mut)}.vm small.ok{color:var(--pop);font-weight:700}
+/* TV-Tabelle: passen nicht alle Plaetze hin, laufen sie langsam durch, Platz 1 bis 3 bleibt stehen */
+.tvlb{display:none}.tv .tvlb:not([hidden]){display:block;position:relative;overflow:hidden}.tvlt{will-change:transform;animation:tvlauf var(--dl,30s) linear infinite}.tvlt .lb{padding-bottom:35px;position:relative}
+.tvlt .lb::after{content:"";position:absolute;left:35%;right:35%;bottom:18px;height:3px;border-radius:3px;background:rgba(228,242,90,.55)}
+@keyframes tvlauf{to{transform:translateY(-50%)}}
+.tv .tvlb::before,.tv .tvlb::after{content:"";position:absolute;left:0;right:0;height:16px;z-index:1;pointer-events:none}.tv .tvlb::before{top:0;background:linear-gradient(#2b4262,rgba(43,66,98,0))}.tv .tvlb::after{bottom:0;background:linear-gradient(rgba(43,66,98,0),#2b4262)}
+.tv .lb.weg{display:none}.tv .lb.eng{gap:4px}.tv .lb.eng .lr,.tv .lb.eng .lr.r5{height:42px}
 </style>
 </head>
 <body>
@@ -586,6 +592,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
       <div class="champ" id="champ" hidden><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#f3e6d9"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" fill="none" stroke="#f3e6d9" stroke-width="1.8"/><path d="M12 13v4M8.5 20h7" stroke="#f3e6d9" stroke-width="2" stroke-linecap="round"/></svg><div><b id="champ-t"></b><span>Glückwunsch zum Turniersieg</span></div></div>
       <div class="podium" id="t-pod" hidden></div>
       <ol class="lb" id="t-body"></ol>
+      <div class="tvlb" id="tvlb" aria-hidden="true" hidden><div class="tvlt"><ol class="lb"></ol><ol class="lb"></ol></div></div>
       <p class="help" id="t-rule">Jeder gewonnene Satz gibt 1 Punkt. Bei gleicher Punktzahl entscheidet das Spielverhältnis, z. B. zählt ein 6:3 als +3.</p>
       <div class="tact"><button class="btn pri" id="t-story">Story erstellen</button><button class="btn" id="t-copy">Für WhatsApp kopieren</button></div>
       <textarea id="t-out" hidden readonly aria-label="Tabelle als Text"></textarea>
@@ -1215,7 +1222,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER=31;
+const VER='31.1';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1229,9 +1236,19 @@ function tvDraw(){
   if(fin){$('#r-title').innerHTML='Endstand';$('#sitrow').hidden=true}
   tvRows();
 }
+let tvLK='';
 function tvRows(){
-  const L=$$('#t-body .lr').slice($('#t-body').classList.contains('pod')?3:0),h=$('#v-table .panel').getBoundingClientRect().bottom/($('#v-table .panel').offsetHeight?1:1),k=document.body.getBoundingClientRect().width/1920,av=(h-$('#t-body').getBoundingClientRect().top)/k-16,per=Math.max(1,Math.floor((av+5)/55)),pages=Math.max(1,Math.ceil(L.length/per));
-  if(tvPg>=pages)tvPg=0;const from=Math.min(tvPg*per,Math.max(0,L.length-per));L.forEach((e,i)=>e.classList.toggle('pgx',i<from||i>=from+per));
+  const T=$('#t-body'),B=$('#tvlb'),P=$('#v-table .panel');T.classList.remove('weg');
+  const L=$$('#t-body .lr').slice(T.classList.contains('pod')?3:0),k=document.body.getBoundingClientRect().width/1920,av=(P.getBoundingClientRect().bottom-T.getBoundingClientRect().top)/k-16;
+  if(!(av>60)||!L.length){B.hidden=true;tvLK='';return}
+  const n=L.length,passt=n*55-5<=av,eng=!passt&&n*46-4<=av;T.classList.toggle('eng',eng);
+  if(passt||eng||RM){
+    B.hidden=true;tvLK='';const per=passt||eng?n:Math.max(1,Math.floor((av+5)/55)),pages=Math.ceil(n/per);
+    if(tvPg>=pages)tvPg=0;const from=Math.min(tvPg*per,n-per);L.forEach((e,i)=>e.classList.toggle('pgx',i<from||i>=from+per));return;
+  }
+  // Laufende Liste: bei neuen Ergebnissen nur den Inhalt tauschen, damit sie nicht zurueckspringt
+  L.forEach(e=>e.classList.remove('pgx'));const h=L.map(e=>e.outerHTML).join('');T.classList.add('weg');B.hidden=false;B.style.height=Math.floor(av)+'px';
+  if(h===tvLK)return;tvLK=h;B.querySelectorAll('.lb').forEach(o=>o.innerHTML=h);B.firstElementChild.style.setProperty('--dl',Math.round((n*55+30)/34)+'s');
 }
 async function tvStart(){
   document.documentElement.classList.add('tvh');document.body.classList.add('tv');tvAlt();$('#tv-logo').src=$('#logo').src;$('#tvl').append($('#sitrow'),$('.ticker'));$('#tv-qr').innerHTML=LV==='------'?'':qrSvg(liveUrl(LV));
