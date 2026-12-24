@@ -522,6 +522,17 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .nogap .tvq .qr{margin-right:22px}.nogap .tvq{margin-right:44px}.nogap .tvi .btn{margin-left:16px}
 .nogap .half .pl .av{margin-right:.42em}.nogap .stapel .half .pl .av{margin-right:0;margin-bottom:.22em}
 .nogap .rat b{margin-right:12px}.nogap .logo{margin-right:32px}.nogap .net{background:linear-gradient(90deg,transparent 0,transparent 1.5px,#fff 1.5px,#fff 3.5px,transparent 3.5px)}.nogap .st.ok svg{margin-right:7px}
+/* TV mit 3 Courts nebeneinander: Court steht hochkant, Netz quer, Laenge groesser als Breite */
+.tv .hoch .cage{top:50%;left:50%;right:auto;bottom:auto;width:var(--ch);height:var(--cb);transform:translate(-50%,-50%) rotate(90deg)}
+.tv .hoch .turf{top:4.545%;bottom:4.545%;left:8.333%;right:8.333%;grid-template-columns:1fr;grid-template-rows:1fr 1fr;background:linear-gradient(#fff,#fff) 0 15.25%/100% 2px no-repeat,linear-gradient(#fff,#fff) 0 84.75%/100% 2px no-repeat,linear-gradient(#fff,#fff) 50% 50%/2px 71.5% no-repeat,radial-gradient(rgba(243,230,217,.2) .6px,transparent 1px) 0 0/5px 5px,radial-gradient(rgba(20,35,55,.25) .6px,transparent 1px) 2px 3px/7px 7px,#3a6ca3}
+.tv .hoch .net{left:3%;right:3%;top:50%;bottom:auto;width:auto;height:5px;transform:translateY(-50%);background:linear-gradient(180deg,transparent 0,transparent 1.5px,#fff 1.5px,#fff 3.5px,transparent 3.5px);box-shadow:0 4px 5px rgba(14,24,38,.4)}
+.tv .hoch .net::before,.tv .hoch .net::after{top:50%;bottom:auto;transform:translateY(-50%)}.tv .hoch .net::before{left:-4px}.tv .hoch .net::after{left:auto;right:-4px}
+.tv .hoch .half{grid-template-rows:1fr;grid-template-columns:1fr 1fr;padding:0 0 calc(var(--sf)*1.16)}.tv .hoch .half+.half{padding:calc(var(--sf)*1.16) 0 0}
+.tv .hoch .half .pl:first-child,.tv .hoch .half .pl:last-child{margin:0;transform:none}.tv .hoch .half .pl>span:last-child{white-space:normal}
+.tv .hoch .half .sc,.tv .hoch .half+.half .sc{left:50%;right:auto;margin:0 0 0 calc(var(--sf)*-.66);top:auto;bottom:9px}.tv .hoch .half+.half .sc{bottom:auto;top:9px}
+.vorb{display:block;width:100%;margin-top:12px}.tv .vorb{display:none}
+.vm{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--edge);margin-top:10px}.vm b{display:block;font-size:14px;color:var(--mut);font-weight:700}
+.vm p{margin:5px 0;font-size:17px;font-weight:750;line-height:1.35}.vm p i{font-style:normal;color:var(--mut);font-weight:500;margin:0 6px}.vm small{display:block;font-size:14px;color:var(--mut)}.vm small.ok{color:var(--pop);font-weight:700}
 </style>
 </head>
 <body>
@@ -563,6 +574,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
       <button class="btn" id="r-shuf" hidden>Neu auslosen</button>
       <button class="btn" id="r-live"><i class="ld"></i><span>Live teilen</span></button>
     </div>
+    <button class="btn vorb" id="r-vor" hidden></button>
   </section>
   <section class="view" id="v-table">
     <div class="panel">
@@ -665,6 +677,10 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
   <div style="margin-top:16px"><label for="ren-i">Name</label><input id="ren-i" maxlength="30" autocomplete="off" enterkeyhint="done"></div>
   <p id="ren-m" style="margin:10px 0 0">Der neue Name gilt überall, auch in alten Turnieren.</p>
   <div class="act"><button class="btn pri" id="ren-ok">Speichern</button><button class="btn" id="ren-no">Abbrechen</button><button class="btn" id="ren-del" style="border-color:var(--red)">Aus dem Kader löschen</button></div>
+</div></div>
+<div class="back mid" id="vor"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="vor-h" style="max-height:86vh;overflow:auto">
+  <h3 id="vor-h">Nächste Runde</h3><p class="help" id="vor-p"></p><div id="vor-l"></div>
+  <div class="tact"><button class="btn pri" id="vor-x">Schließen</button></div>
 </div></div>
 <div class="back mid" id="rang"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rang-h">
   <h3 id="rang-h">Rangliste</h3>
@@ -871,6 +887,33 @@ function renderHead(){
   $('#tl').textContent=finished()?'Turnier beendet':L.length?`Runde ${L.length} von ${total}`:'Noch nicht gestartet';
   drawT();
 }
+// Naechste Runde vorab: wird einmal ausgelost und beim Weiterschalten genau so uebernommen.
+// Aendern sich Spieler, Courts oder die laufende Runde, passt der Schluessel nicht mehr und es wird neu gelost.
+const vorKey=()=>JSON.stringify([S.tid,S.mode,S.courts,S.g,S.per,S.rounds,S.players.filter(p=>!p.off).map(p=>[p.id,p.cr||0]),S.list.map(r=>[r.m.map(m=>[m.a,m.b]),r.s])]);
+const vorOk=()=>S.mode!=='mexicano'&&S.list.length>0&&S.list.length<S.rounds;
+function vorGet(neu){
+  if(!vorOk())return S.vor=null;
+  if(LV)return S.vor||null;
+  const k=vorKey();if(S.vor&&S.vor.k!==k)S.vor=null;
+  if(!S.vor&&neu){const R=genRound();if(R)S.vor={k,m:R.m.map(m=>({a:m.a,b:m.b})),s:R.s}}
+  return S.vor;
+}
+function vorDraw(){
+  const L=S.list,r=L[L.length-1],b=$('#r-vor');
+  const v=vorGet(!!r&&r.m.some(isDone)),on=!!r&&view.ri===L.length-1&&!rDone(r)&&vorOk()&&(!LV||!!v);
+  b.hidden=!on;b.textContent=`Paarungen für Runde ${L.length+1} ansehen`;if(on)$('#r-next').disabled=false;
+  if($('#vor').classList.contains('show')){if(on)vorList();else $('#vor').classList.remove('show')}
+}
+function vorList(){
+  const v=vorGet(true),L=S.list,r=L[L.length-1];if(!v)return false;
+  const busy={};r.m.forEach(m=>{if(!isDone(m))[...m.a,...m.b].forEach(id=>busy[id]=1)});
+  $('#vor-h').textContent=`Runde ${L.length+1}`;
+  $('#vor-p').textContent=LV?'Diese Paarungen kommen als Nächstes.':`Diese Paarungen kommen als Nächstes. Die offenen Ergebnisse von Runde ${L.length} tragt ihr einfach danach ein.`;
+  $('#vor-l').innerHTML=v.m.map((m,i)=>{const w=[...m.a,...m.b].filter(id=>busy[id]),c=r.m[i]&&!isDone(r.m[i]);
+    return `<div class="vm"><b>Court ${i+1}</b><p>${N(m.a[0])} &amp; ${N(m.a[1])}<i>gegen</i>${N(m.b[0])} &amp; ${N(m.b[1])}</p>${w.length?`<small>Spielt noch: ${w.map(N).join(', ')}</small>`:c?'<small>Alle vier sind frei, der Court ist noch belegt</small>':'<small class="ok">Kann schon losgehen</small>'}</div>`}).join('')+(v.s.length?`<div class="vm"><b>Setzen aus</b><p>${v.s.map(N).join(', ')}</p></div>`:'');
+  return true;
+}
+function vorShow(){if(vorList()){save();liveQ();$('#vor').classList.add('show')}else toast('Die nächste Runde steht noch nicht fest')}
 function renderRound(){
   const L=S.list,r=L[view.ri];$('.rnav').hidden=!r;
   $('#r-title').innerHTML=r?`Runde ${view.ri+1}<small>${r.m.length} Court${r.m.length===1?'':'s'} · ${r.s.length?(r.s.length===1?'1 setzt aus':r.s.length+' setzen aus'):'alle spielen'}</small>`:'Noch keine Runde';
@@ -886,7 +929,7 @@ function renderRound(){
   else lab=`Runde ${L.length+1} auslosen`;
   adv.innerHTML=esc(lab)+(dis?'':IC.arrow);adv.disabled=dis;
   adv.classList.toggle('ready',!dis&&last&&rDone(r));
-  liveDraw();
+  vorDraw();liveDraw();
   $('#r-shuf').hidden=!(r&&last&&r.m.every(m=>m.sa==null&&m.sb==null));
   if(popAt){const b=document.querySelector(`.sc[data-m="${popAt.m}"][data-t="${popAt.t}"]`);if(b)b.classList.add('pop');popAt=null}
 }
@@ -923,6 +966,7 @@ function renderTicker(){
   S.list.forEach((r,ri)=>r.m.forEach((m,ci)=>{if(isDone(m))res.push({ri,ci,m})}));
   res.slice(-4).reverse().forEach(({ri,ci,m})=>items.push(`R${ri+1} · Court ${ci+1}: ${esc(T2(m.a))} <b>${m.sa}:${m.sb}</b> ${esc(T2(m.b))}`));
   awards().filter(a=>['flame','bolt','up','pulse'].includes(a.ic)).forEach(a=>items.push(`${esc(a.lab)}: <b>${esc(a.who)}</b> · ${esc(a.det)}`));
+  {const q=S.list[S.list.length-1],v=S.vor;if(v&&q&&!rDone(q)&&vorGet(false))items.unshift(...v.m.map((m,i)=>`Als Nächstes · Court ${i+1}: <b>${esc(T2(m.a))}</b> gegen <b>${esc(T2(m.b))}</b>`))}
   $('.ticker').hidden=!items.length;$('.track').hidden=!S.list.length;if(!items.length)return;
   const html=items.map(t=>`<span class="tk-item">${t}</span>`).join('');
   if(html===tkLast)return;tkLast=html;
@@ -1109,7 +1153,7 @@ const lvOut=(code,d)=>code?rpc('live_senden',{p_code:code,p_data:d}):rpc('gast_l
 const lvEnd=code=>code?rpc('live_ende',{p_code:code}):rpc('gast_live_ende',{p_schluessel:gKey()});
 const liveUrl=id=>location.origin+location.pathname+'#live='+id;
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR-Code zur Live-Ansicht" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16253a"/></svg>`}
-function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
+function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const v=vorGet(false);if(v)o.vor={m:v.m,s:v.s}}o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
 function liveQ(){
   if(LV||!E.on||!S||!S.list.length)return;
   clearTimeout(liveT);liveT=setTimeout(liveSend,400);
@@ -1143,14 +1187,16 @@ function lvClean(d){
   const S2=Object.assign(base(),{tid:String(d.tid||''),name:String(d.name||'').slice(0,60),club:String(d.club||'').slice(0,40),rounds:int(d.rounds,1,40),courts:int(d.courts,1,8),timer:int(d.timer,0,90),pts:int(d.pts,1,99),set:!!d.set,race:!!d.race,fixed:!!d.fixed,comp:!!d.comp,mode:d.mode==='mexicano'?'mexicano':'americano',created:+d.created||Date.now()});
   S2.players=d.players.slice(0,60).map(p=>({id:id(p.id),name:(rein(p.name)||'?').slice(0,30),off:!!p.off,c:p.c==null?undefined:int(p.c,0,999),k:p.k?String(p.k).slice(0,3):''}));
   S2.list=d.list.slice(0,60).map(r=>({m:r.m.map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])],sa:pts(m.sa),sb:pts(m.sb)})),s:r.s.map(id)}));
+  if(d.vor)try{S2.vor={m:d.vor.m.slice(0,8).map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])]})),s:d.vor.s.slice(0,60).map(id)}}catch(e){}
   return S2;
 }
-function lvApply(d){
+function lvApply(d,u){
   const N=lvClean(d),old=S,first=!old.tid,same=old.tid===N.tid,wasFin=!first&&same&&finished(),n=old.list.length,at=view.ri>=n-1;
   const was=same&&old.list[view.ri]?old.list[view.ri].m.map(isDone):[];
   S=N;const neu=first||!same||N.list.length>n;if(neu||at)view.ri=Math.max(0,N.list.length-1);
   const t=d.tm||{};clearInterval(tm.id);tm.run=!!t.run&&+t.end>Date.now();tm.end=+t.end||0;tm.left=tm.run?(tm.end-Date.now())/1000:t.run?0:Math.max(0,+t.left||0);if(tm.run)tm.id=setInterval(tick,250);
-  if(!tvPick)document.body.classList.remove('lvoff');render();tvDraw();
+  if(LVM&&first&&(finished()||tvAlter(u)>108e5))tvEnde=(finished()?'f':'a')+N.tid;else if(tvEnde&&(tvEnde[0]==='a'||tvEnde.slice(1)!==N.tid||!finished()))tvEnde='';
+  if(tvEnde)tvIdle();else if(!tvPick)document.body.classList.remove('lvoff');render();tvDraw();
   if(neu){tvPg=0;if(!first)wipe(`Runde ${N.list.length}`);deal()}
   else S.list[view.ri].m.forEach((m,i)=>{if(isDone(m)&&!was[i])celebrate(i,m)});
   if(!first&&!wasFin&&finished())finale();
@@ -1160,11 +1206,14 @@ async function lvPoll(){
   try{
     const r=await rpc('live_ansehen',{p_id:LV,p_seit:lvU||null});
     if(r&&r.aus){lvU='';if(TV)tvIdle(r);document.body.classList.add('lvoff');$('#lv-st').textContent='Gerade läuft nichts live';$('#lv-sub').textContent='Sobald das nächste Turnier startet, erscheint es hier von selbst.'}
-    else{if(r&&r.d)lvApply(r.d);if(r&&r.u)lvU=r.u;$('#lv-st').textContent='Live-Ansicht';$('#lv-sub').textContent='Du schaust zu, die Ergebnisse kommen von selbst.'}
+    else{if(r&&r.d)lvApply(r.d,r.u);if(r&&r.u)lvU=r.u;$('#lv-st').textContent='Live-Ansicht';$('#lv-sub').textContent='Du schaust zu, die Ergebnisse kommen von selbst.'}
   }catch(e){$('#lv-st').textContent='Keine Verbindung';$('#lv-sub').textContent='Ich versuche es weiter.';if(TV&&!S.list.length)$('#tv-p').textContent='Keine Verbindung zum Speicher, ich versuche es weiter ('+String(e&&e.message||e).slice(0,60)+')'}
   lvT=setTimeout(lvPoll,5000);
 }
 let tvPg=0;
+// Gemerkter Code (Adresse ohne Code) und das Turnier ist schon vorbei: nach dem Code fragen statt den alten Endstand zeigen
+const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
+const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
 const VER=31;
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
@@ -1173,8 +1222,8 @@ function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!
   const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));document.body.appendChild(d);if(d.scrollHeight!==1)b.add('nogap');d.remove()}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
-  const n=r.m.length,c=n<2?1:n===3?3:n<5?2:n<7?3:4,rows=Math.ceil(n/c),W=1120,H=590,g=20,rh=(H-g*(rows-1))/rows,cw=Math.min((W-g*(c-1))/c,820),iw=cw-28,st=n===3||n>4,ih=Math.min(rh-78,iw/(st?.86:1.3)),qh=ih*.417,qw=iw*.4545,f=st?Math.min(qh*.19,qw*.165):Math.min(qh*.27,qw*.135);
-  $('#courts').style.cssText=`grid-template-columns:repeat(${c},${Math.floor(cw)}px);gap:${g}px;--ar:${iw/ih};--ch:${ih}px;--pf:${f}px;--pa:${f*(st?2.3:2.05)}px;--sf:${Math.min(qh*.46,qw*.36)}px`;$('#courts').classList.toggle('stapel',st);document.body.classList.toggle('tvbig',cw>470);
+  const n=r.m.length,c=n<2?1:n===3?3:n<5?2:n<7?3:4,rows=Math.ceil(n/c),W=1120,H=590,g=20,rh=(H-g*(rows-1))/rows,cw=Math.min((W-g*(c-1))/c,820),iw=cw-28,st=n===3||n>4,ho=n===3,ih=Math.min(rh-78,ho?iw*1.6:iw/(st?.86:1.3)),qh=ih*.417,qw=iw*.4545,f=ho?iw*.075:st?Math.min(qh*.19,qw*.165):Math.min(qh*.27,qw*.135);
+  $('#courts').style.cssText=`grid-template-columns:repeat(${c},${Math.floor(cw)}px);gap:${g}px;--ar:${iw/ih};--ch:${ih}px;--cb:${iw}px;--pf:${f}px;--pa:${f*(st?2.3:2.05)}px;--sf:${ho?iw*.17:Math.min(qh*.46,qw*.36)}px`;$('#courts').classList.toggle('hoch',ho);$('#courts').classList.toggle('stapel',st);document.body.classList.toggle('tvbig',cw>470);
   const R=ranked(stats()).filter(x=>x.g),fin=finished()&&R[0];$('#tv-win').hidden=!fin;$('#courts').hidden=!!fin;
   if(fin)$('#tv-win').innerHTML=`${AV(R[0].id)}<span>Turniersieg</span><b>${esc(R[0].name)}</b><em>${R[0].total} ${S.set?tot(R[0].total):'Punkte'}${S.set?` · ${R[0].rat} (${sg(R[0].diff)})`:''}</em>`;
   if(fin){$('#r-title').innerHTML='Endstand';$('#sitrow').hidden=true}
@@ -1200,6 +1249,7 @@ const lvNum=()=>/^\d{6}$/.test(LV)?LV.slice(0,3)+' '+LV.slice(3):LV;
 let tvPick=0;
 function tvIdle(r){const no=LV==='------'||!!(r&&r.falsch),h=$('#tv-h'),p=$('#tv-p');$('#tv-f').hidden=false;$('#tv-f').classList.toggle('klein',!no&&!tvPick);
   if(tvPick){h.textContent='Anderes Turnier anzeigen';p.innerHTML=`Gerade läuft Code <b>${esc(lvNum())}</b>. Neuen Code eingeben oder kurz warten.`}
+  else if(tvEnde){$('#tv-f').classList.remove('klein');h.textContent='Welches Turnier läuft heute?';p.innerHTML=`${tvEnde[0]==='f'?'Das letzte Turnier ist beendet.':'Beim letzten Turnier tut sich nichts mehr.'} Gib den TV-Code aus der App ein. Zuletzt war es <b>${esc(lvNum())}</b>.`}
   else if(no){h.textContent='Fernseher verbinden';p.textContent=(r&&r.falsch?`Den Code ${LV} gibt es nicht. `:'')+'TV-Code eingeben. Er steht in der App oben im Spielplan.'}
   else{h.textContent='Hier läuft gleich euer Americano';p.innerHTML=`Der Fernseher wartet auf Code <b>${esc(lvNum())}</b>. Steht in der App ein anderer Code? Dann hier eingeben:`}}
 // Klick oder OK waehrend ein Turnier laeuft: Code wechseln, nach einer Minute zurueck
@@ -1346,19 +1396,21 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.clos
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 $('#dlg-no').addEventListener('click',closeDlg);
 $('#dlg-ok').addEventListener('click',()=>{const f=dlgFn;closeDlg();if(f)f()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show');$('#vor').classList.remove('show')}});
 $('#e-teil').addEventListener('click',()=>{$('#rg-m').textContent='';rgDraw();$('#rang').classList.add('show');rgLoad()});
 $('#rg-x').addEventListener('click',()=>$('#rang').classList.remove('show'));$('#rang').addEventListener('click',e=>{if(e.target.id==='rang')$('#rang').classList.remove('show')});
 ['#rg-s','#rg-b','#rg-a'].forEach(q=>$(q).addEventListener('change',rgSend));
 $('#rg-sh').addEventListener('click',()=>{const url=rgUrl(),cp=()=>{try{navigator.clipboard.writeText(url).then(()=>toast('Link kopiert'),()=>toast('Kopieren geht hier nicht'))}catch(e){toast('Kopieren geht hier nicht')}};if(navigator.share)navigator.share({title:'Rangliste '+G.name,text:'Unsere Padel-Rangliste:',url}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()});
 $('#r-prev').addEventListener('click',()=>{if(view.ri>0){view.ri--;render()}});
-$('#r-next').addEventListener('click',()=>{if(view.ri<S.list.length-1){view.ri++;render()}});
+$('#r-next').addEventListener('click',()=>{if(view.ri<S.list.length-1){view.ri++;render()}else vorShow()});
+$('#r-vor').addEventListener('click',vorShow);$('#vor-x').addEventListener('click',()=>$('#vor').classList.remove('show'));$('#vor').addEventListener('click',e=>{if(e.target.id==='vor')$('#vor').classList.remove('show')});
 $('#r-adv').addEventListener('click',()=>{
   const L=S.list;
   if(!L.length){setTab('setup');$('#k-chips').scrollIntoView({block:'center'});return}
   if(view.ri<L.length-1){view.ri=L.length-1;render();return}
   if(finished()){showTable();return}
-  const R=genRound();if(!R){toast('Zu wenige aktive Spieler, mindestens 4');return}
+  const v=vorGet(false),R=v?{m:v.m.map(m=>({a:m.a,b:m.b,sa:null,sb:null})),s:v.s}:genRound();if(!R){toast('Zu wenige aktive Spieler, mindestens 4');return}
+  S.vor=null;
   L.push(R);view.ri=L.length-1;wipe(`Runde ${L.length}`);tReset();render();deal();rollNames();
   scrollRound();
 });
