@@ -539,6 +539,14 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 @keyframes tvlauf{to{transform:translateY(-50%)}}
 .tv .tvlb::before,.tv .tvlb::after{content:"";position:absolute;left:0;right:0;height:16px;z-index:1;pointer-events:none}.tv .tvlb::before{top:0;background:linear-gradient(#2b4262,rgba(43,66,98,0))}.tv .tvlb::after{bottom:0;background:linear-gradient(rgba(43,66,98,0),#2b4262)}
 .tv .lb.weg{display:none}.tv .lb.eng{gap:4px}.tv .lb.eng .lr,.tv .lb.eng .lr.r5{height:42px}
+/* TV: groessere Namen, leise Linien, VS statt leerer Felder, fertige Courts dunkler, Podest in Metall */
+.vs{display:none}.tv .vs{display:flex;align-items:center;justify-content:center;position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:#16263c;border:2px solid rgba(243,230,217,.75);color:#f8efe5;font-style:normal;font-weight:900;font-size:23px;letter-spacing:.02em;z-index:2}.tv .sc.empty{visibility:hidden}
+.tv .turf{background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 15.25% 0/2px 100% no-repeat,linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 84.75% 0/2px 100% no-repeat,linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 50% 50%/71.5% 2px no-repeat,radial-gradient(rgba(20,35,55,.25) .6px,transparent 1px) 2px 3px/7px 7px,#3a6ca3}
+.tv .hoch .turf{background:linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 0 15.25%/100% 2px no-repeat,linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 0 84.75%/100% 2px no-repeat,linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.34)) 50% 50%/2px 71.5% no-repeat,radial-gradient(rgba(20,35,55,.25) .6px,transparent 1px) 2px 3px/7px 7px,#3a6ca3}
+.tv .offen .fertig{background:#213650}.tv .offen .fertig .turf{background-color:#24446a}.tv .offen .fertig .cage{opacity:.4}.tv .fertig .half:not(.win) .pl{opacity:.5}.tv .fertig .half.win .pl>span:last-child{color:#fff}
+.tv .podium .p1 .pb{background:linear-gradient(180deg,#fdedbf,#dcb35c);color:#2b1f08}.tv .podium .p2 .pb{background:linear-gradient(180deg,#f1f4f8,#aeb8c5);color:#1b2838}.tv .podium .p3 .pb{background:linear-gradient(180deg,#ecbb8f,#c4824f);color:#2b1507}.tv .podium .pb i,.tv .podium .pb strong,.tv .podium .pb span,.tv .podium .pb small{color:inherit}
+.tv .podium .p2 .av.nv{background:radial-gradient(circle at 35% 22%,#2a3d5c,#0f1a2c 78%) padding-box,linear-gradient(135deg,#fff,#97a3b2 45%,#eef2f6 65%,#8793a2) border-box!important}.tv .podium .p2 .av.nv b{background:none;-webkit-text-fill-color:#eef2f6}
+.tv .podium .p3 .av.nv{background:radial-gradient(circle at 35% 22%,#2a3d5c,#0f1a2c 78%) padding-box,linear-gradient(135deg,#f6cfab,#b3703d 45%,#e5ad80 65%,#99582b) border-box!important}.tv .podium .p3 .av.nv b{background:none;-webkit-text-fill-color:#f0bd94}
 </style>
 </head>
 <body>
@@ -881,8 +889,8 @@ function courtHTML(m,i){
   const half=(t,team,v,win,lose)=>`<div class="half${win?' win':''}">${pl(team[0])}${sc(t,v,lose)}${pl(team[1])}</div>`;
   const st=(t,d,l)=>`<button class="stp" data-m="${i}" data-s="${t}" data-d="${d}" aria-label="${l}">${d>0?'+':'−'}</button>`;
   const tag=done?`<span class="st ok">${IC.check}${m.sa===m.sb?'Unentschieden':'Fertig'}</span>`:'<span class="st"><i></i>Läuft</span>';
-  return `<article class="match"><div class="mh"><b>Court ${i+1}</b>${tag}</div>
-<div class="court"><svg class="cage" aria-hidden="true"><use href="#cage"/></svg><div class="turf">${half('a',m.a,m.sa,wa,wb)}${half('b',m.b,m.sb,wb,wa)}</div><i class="net"></i></div>
+  return `<article class="match${isDone(m)?' fertig':''}"><div class="mh"><b>Court ${i+1}</b>${tag}</div>
+<div class="court"><svg class="cage" aria-hidden="true"><use href="#cage"/></svg><div class="turf">${half('a',m.a,m.sa,wa,wb)}${half('b',m.b,m.sb,wb,wa)}</div><i class="net"></i>${m.sa==null&&m.sb==null?'<i class="vs" aria-hidden="true">VS</i>':''}</div>
 <div class="steps"><div class="pair">${st('a',-1,'Team links minus 1')}${st('a',1,'Team links plus 1')}</div><span class="hint">${S.set?(done?(S.race?'Spiel beendet':'Satz beendet'):S.race?'Bis 21 Punkte':m.sa===6&&m.sb===6?'Tie-Break':'Satz bis 6'):S.fixed?'Summe '+S.pts:'Auf Zeit'}</span><div class="pair">${st('b',-1,'Team rechts minus 1')}${st('b',1,'Team rechts plus 1')}</div></div></article>`;
 }
 function renderHead(){
@@ -1222,19 +1230,25 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='31.1';
+const VER='31.2';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
   const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));document.body.appendChild(d);if(d.scrollHeight!==1)b.add('nogap');d.remove()}
 function tvDraw(){
   if(!TV)return;const r=S.list[view.ri];if(!r)return;
-  const n=r.m.length,c=n<2?1:n===3?3:n<5?2:n<7?3:4,rows=Math.ceil(n/c),W=1120,H=590,g=20,rh=(H-g*(rows-1))/rows,cw=Math.min((W-g*(c-1))/c,820),iw=cw-28,st=n===3||n>4,ho=n===3,ih=Math.min(rh-78,ho?iw*1.6:iw/(st?.86:1.3)),qh=ih*.417,qw=iw*.4545,f=ho?iw*.075:st?Math.min(qh*.19,qw*.165):Math.min(qh*.27,qw*.135);
-  $('#courts').style.cssText=`grid-template-columns:repeat(${c},${Math.floor(cw)}px);gap:${g}px;--ar:${iw/ih};--ch:${ih}px;--cb:${iw}px;--pf:${f}px;--pa:${f*(st?2.3:2.05)}px;--sf:${ho?iw*.17:Math.min(qh*.46,qw*.36)}px`;$('#courts').classList.toggle('hoch',ho);$('#courts').classList.toggle('stapel',st);document.body.classList.toggle('tvbig',cw>470);
+  const n=r.m.length,c=n<2?1:n===3?3:n<5?2:n<7?3:4,rows=Math.ceil(n/c),W=1120,H=590,g=20,rh=(H-g*(rows-1))/rows,cw=Math.min((W-g*(c-1))/c,820),iw=cw-28,st=n===3||n>4,ho=n===3,ih=Math.min(rh-78,ho?iw*1.6:iw/(st?.86:1.3)),qh=ih*.417,qw=iw*.4545,f=ho?iw*.093:st?Math.min(qh*.19,qw*.165):Math.min(qh*.28,qw*.15),pa=st?f*2.3:Math.min(f*2.05,qh*.52);
+  $('#courts').style.cssText=`grid-template-columns:repeat(${c},${Math.floor(cw)}px);gap:${g}px;--ar:${iw/ih};--ch:${ih}px;--cb:${iw}px;--pf:${f}px;--pa:${pa}px;--sf:${ho?iw*.17:Math.min(qh*.46,qw*.36)}px`;$('#courts').classList.toggle('hoch',ho);$('#courts').classList.toggle('stapel',st);$('#courts').classList.toggle('offen',!rDone(r));tvNamen(f,st,(ho?iw*.8333/2:qw)-12,pa);document.body.classList.toggle('tvbig',cw>470);
   const R=ranked(stats()).filter(x=>x.g),fin=finished()&&R[0];$('#tv-win').hidden=!fin;$('#courts').hidden=!!fin;
   if(fin)$('#tv-win').innerHTML=`${AV(R[0].id)}<span>Turniersieg</span><b>${esc(R[0].name)}</b><em>${R[0].total} ${S.set?tot(R[0].total):'Punkte'}${S.set?` · ${R[0].rat} (${sg(R[0].diff)})`:''}</em>`;
   if(fin){$('#r-title').innerHTML='Endstand';$('#sitrow').hidden=true}
   tvRows();
+}
+// Namen so gross wie moeglich: gemessen wird das laengste Wort, zu lange Namen werden einzeln verkleinert
+let tvMs;
+function tvNamen(f,st,av,pa){
+  const c=tvMs||(tvMs=document.createElement('canvas').getContext('2d'));c.font="800 100px "+getComputedStyle(document.body).fontFamily;
+  $$('#courts .pl').forEach(e=>{const w=Math.max(...e.lastElementChild.textContent.split(/\s+/).map(x=>c.measureText(x).width))/100*f*1.02;e.style.setProperty('--k',Math.min(1,st?av/w:(av-pa)/(w+f*.42)).toFixed(3))});
 }
 let tvLK='';
 function tvRows(){
