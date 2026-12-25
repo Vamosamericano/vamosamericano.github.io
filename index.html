@@ -563,6 +563,25 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .wa{display:grid;grid-gap:16px;width:100%;margin-top:16px;flex:none}.wa>div{background:var(--card);border-radius:18px;padding:14px 20px 16px;text-align:left;min-width:0}.wa small{display:block;font-size:18px;font-weight:700;color:var(--pop)}.tvw .wa b{display:block;font-size:27px;font-weight:800;line-height:1.2;letter-spacing:-.01em;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.wa div>span{display:block;font-size:18px;font-weight:500;color:#c9d5e3;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tvfin .lb li:nth-child(1) .rk{color:#f3d391}.tvfin .lb li:nth-child(2) .rk{color:#eef2f6}.tvfin .lb li:nth-child(3) .rk{color:#ecb084}
 .tv .lb.eng2{gap:3px}.tv .lb.eng2 .lr,.tv .lb.eng2 .lr.r5{height:35px;border-radius:10px}.tv .lb.eng2 .av.nv{width:29px;height:29px;font-size:11px}.tv .lb.eng2 .pts{font-size:24px}.tv .lb.eng2 .who b{font-size:20px}.tv .lb.eng2 .rk{font-size:19px}
+/* Spielerprofil und Abzeichen (nur im eigenen Team) */
+.pfd{max-height:88vh;overflow:auto;width:min(480px,calc(100% - 24px))}.dlg .pfh{display:flex;align-items:center;margin-bottom:16px}.pfh .av.nv{width:74px;height:74px;font-size:28px;flex:none;margin-right:16px}.pfh h3{margin:0;font-size:26px;line-height:1.15;overflow-wrap:anywhere}.pfh small{display:block;font-size:15px;color:var(--mut);margin-top:3px}
+.pfs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px}.pfs>div{background:var(--card2);border-radius:14px;padding:11px 4px;text-align:center}.pfs b{display:block;font-size:22px;font-weight:900;line-height:1.15}.pfs small{display:block;line-height:1.3;margin-top:2px;font-size:12.5px;color:var(--mut)}
+.pfd h4{margin:22px 0 9px;font-size:17px;font-weight:800}.pff{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-gap:5px}.pff i{display:grid;place-items:center;height:30px;border-radius:8px;font-style:normal;font-weight:800;font-size:14px;background:#22364f;color:#a9b7c8}.pff i.w{background:#e3bd74;color:#2b1f08}
+.pfa{display:flex;align-items:flex-end;height:104px;margin-top:14px;border-bottom:1px solid var(--edge)}.pfa div{flex:1;max-width:76px;margin:0 4px;text-align:center;font-size:12.5px;font-weight:700}.pfa i{display:block;border-radius:6px 6px 0 0;background:#6fa6de;margin-top:4px;min-height:2px}.pfl{display:flex;font-size:12px;color:var(--mut)}.pfl span{flex:1;max-width:76px;margin:5px 4px 0;text-align:center}
+.pfr{display:grid;grid-gap:7px}.pfr>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--card2);border-radius:13px;padding:10px 14px}.pfr small{display:block;font-size:13.5px;color:var(--mut)}.pfr b{font-size:17px}.pfr em{font-style:normal;font-weight:800;font-size:15px;text-align:right}
+.pfz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:14px 8px}.pfz>div{text-align:center;font-size:13.5px;font-weight:700;line-height:1.25}.pfz small{display:block;font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px}
+.pfz i{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 7px;border-radius:50%;font-style:normal;background:#22364f;border:3px solid #41587a;color:#7288a5}.pfz .an i{background:linear-gradient(150deg,#fff3cf,#e3bd74 55%,#c99a4b);border-color:#f6e2b3;color:#2b1f08;box-shadow:0 4px 12px rgba(6,12,22,.4)}.pfz svg{width:28px;height:28px}
+#t-ew.pfok .lr,#t-ew.pfok .podium .pd{cursor:pointer}
+/* TV: Einlauf vor jeder Runde (nur im eigenen Team) */
+.einl{position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:34;overflow:hidden;background:radial-gradient(ellipse 60% 70% at 50% 40%,#27456c,#101d31);animation:einl var(--ed) linear both}.einl .wl{height:1300px;width:260px}.einl .l1{left:180px}.einl .l2{right:180px}
+.einl h2{position:relative;margin:0;padding:44px 0 0;text-align:center;font-size:84px;font-weight:900;line-height:1;letter-spacing:-.03em}
+.einr{position:absolute;top:158px;left:90px;width:1740px;height:800px;display:flex;flex-direction:column;justify-content:center}
+.eink{position:relative;height:var(--eh);margin:9px 0;display:grid;grid-template-columns:1fr 210px 1fr;align-items:center}.eink .et{height:100%;display:flex;flex-direction:column;justify-content:center;background:rgba(43,66,98,.92);border-radius:22px;animation:einL .55s cubic-bezier(.2,.8,.2,1) both;animation-delay:var(--dd)}.eink .et+.em+.et{animation-name:einR}
+.et>div{display:flex;align-items:center;padding:0 34px;margin:calc(var(--ef)*.1) 0}.et .av.nv{width:calc(var(--ef)*1.35);height:calc(var(--ef)*1.35);font-size:calc(var(--ef)*.52);flex:none;margin-right:24px}.et b.en{font-weight:800;line-height:1.15;white-space:nowrap;letter-spacing:-.015em}
+.eink .et:first-child>div{flex-direction:row-reverse}.eink .et:first-child .av.nv{margin:0 0 0 24px}
+.em{text-align:center;animation:einP .4s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(var(--dd) + .3s)}.em small{display:block;font-size:30px;font-weight:800;color:#f3d391}.em b{font-size:62px;font-weight:900;line-height:1.1}
+.eins{position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:32px;font-weight:600;color:#c9d5e3}
+@keyframes einl{0%{opacity:0}5%{opacity:1}93%{opacity:1}100%{opacity:0}}@keyframes einL{from{opacity:0;transform:translateX(-260px)}}@keyframes einR{from{opacity:0;transform:translateX(260px)}}@keyframes einP{from{opacity:0;transform:scale(.4)}}
 </style>
 </head>
 <body>
@@ -712,6 +731,9 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 <div class="back mid" id="vor"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="vor-h" style="max-height:86vh;overflow:auto">
   <h3 id="vor-h">Nächste Runde</h3><p class="help" id="vor-p"></p><div id="vor-l"></div>
   <div class="tact"><button class="btn pri" id="vor-x">Schließen</button></div>
+</div></div>
+<div class="back mid" id="prof"><div class="dlg pfd" role="dialog" aria-modal="true" aria-labelledby="pf-n"><div id="pf-b"></div>
+  <div class="tact"><button class="btn pri" id="pf-x">Schließen</button></div>
 </div></div>
 <div class="back mid" id="rang"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rang-h">
   <h3 id="rang-h">Rangliste</h3>
@@ -1184,7 +1206,7 @@ const lvOut=(code,d)=>code?rpc('live_senden',{p_code:code,p_data:d}):rpc('gast_l
 const lvEnd=code=>code?rpc('live_ende',{p_code:code}):rpc('gast_live_ende',{p_schluessel:gKey()});
 const liveUrl=id=>location.origin+location.pathname+'#live='+id;
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR-Code zur Live-Ansicht" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16253a"/></svg>`}
-function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const v=vorGet(false);if(v)o.vor={m:v.m,s:v.s}}o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
+function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const v=vorGet(false);if(v)o.vor={m:v.m,s:v.s}}if(VT())o.ein=1;o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
 function liveQ(){
   if(LV||!E.on||!S||!S.list.length)return;
   clearTimeout(liveT);liveT=setTimeout(liveSend,400);
@@ -1218,6 +1240,7 @@ function lvClean(d){
   const S2=Object.assign(base(),{tid:String(d.tid||''),name:String(d.name||'').slice(0,60),club:String(d.club||'').slice(0,40),rounds:int(d.rounds,1,40),courts:int(d.courts,1,8),timer:int(d.timer,0,90),pts:int(d.pts,1,99),set:!!d.set,race:!!d.race,fixed:!!d.fixed,comp:!!d.comp,mode:d.mode==='mexicano'?'mexicano':'americano',created:+d.created||Date.now()});
   S2.players=d.players.slice(0,60).map(p=>({id:id(p.id),name:(rein(p.name)||'?').slice(0,30),off:!!p.off,c:p.c==null?undefined:int(p.c,0,999),k:p.k?String(p.k).slice(0,3):''}));
   S2.list=d.list.slice(0,60).map(r=>({m:r.m.map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])],sa:pts(m.sa),sb:pts(m.sb)})),s:r.s.map(id)}));
+  S2.ein=!!d.ein;
   if(d.vor)try{S2.vor={m:d.vor.m.slice(0,8).map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])]})),s:d.vor.s.slice(0,60).map(id)}}catch(e){}
   return S2;
 }
@@ -1228,7 +1251,7 @@ function lvApply(d,u){
   const t=d.tm||{};clearInterval(tm.id);tm.run=!!t.run&&+t.end>Date.now();tm.end=+t.end||0;tm.left=tm.run?(tm.end-Date.now())/1000:t.run?0:Math.max(0,+t.left||0);if(tm.run)tm.id=setInterval(tick,250);
   if(LVM&&first&&(finished()||tvAlter(u)>108e5))tvEnde=(finished()?'f':'a')+N.tid;else if(tvEnde&&(tvEnde[0]==='a'||tvEnde.slice(1)!==N.tid||!finished()))tvEnde='';
   if(tvEnde)tvIdle();else if(!tvPick)document.body.classList.remove('lvoff');render();tvDraw();
-  if(neu){tvPg=0;if(!first)wipe(`Runde ${N.list.length}`);deal()}
+  if(neu){tvPg=0;if(!tvEin()&&!first)wipe(`Runde ${N.list.length}`);deal()}
   else S.list[view.ri].m.forEach((m,i)=>{if(isDone(m)&&!was[i])celebrate(i,m)});
   if(!first&&!wasFin&&finished())finale();
 }
@@ -1246,7 +1269,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='31.2';
+const VER='31.3';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1265,6 +1288,16 @@ let tvMs;
 function tvNamen(f,st,av,pa){
   const c=tvMs||(tvMs=document.createElement('canvas').getContext('2d'));c.font="800 100px "+getComputedStyle(document.body).fontFamily;
   $$('#courts .pl').forEach(e=>{const w=Math.max(...e.lastElementChild.textContent.split(/\s+/).map(x=>c.measureText(x).width))/100*f*1.02;e.style.setProperty('--k',Math.min(1,st?av/w:(av-pa)/(w+f*.42)).toFixed(3))});
+}
+// Einlauf: alle Paarungen der neuen Runde gross, nach 7 Sekunden ist wieder der Spielplan da
+function tvEin(){
+  const r=S.list[S.list.length-1];$$('.einl').forEach(x=>x.remove());
+  if(!TV||RM||!S.ein||tvEnde||tvPick||!r||finished()||r.m.some(isDone))return false;
+  const n=r.m.length,eh=Math.min(250,Math.floor(800/n)-18),f=Math.min(66,Math.floor(eh*.29)),c=tvMs||(tvMs=document.createElement('canvas').getContext('2d'));c.font="800 100px "+getComputedStyle(document.body).fontFamily;
+  const p=id=>{const w=c.measureText(nm(id)).width/100;return `<div>${AV(id)}<b class="en" style="font-size:${Math.min(f,Math.floor((673-f*1.35)/w))}px">${N(id)}</b></div>`},t=a=>`<div class="et">${a.map(p).join('')}</div>`;
+  const d=document.createElement('div');d.className='einl';d.setAttribute('aria-hidden','true');d.style.cssText=`--ed:7s;--eh:${eh}px;--ef:${f}px`;
+  d.innerHTML=`<i class="wl l1"></i><i class="wl l2"></i><h2>Runde ${S.list.length}</h2><div class="einr">${r.m.map((m,i)=>`<div class="eink" style="--dd:${.35+i*.35}s">${t(m.a)}<div class="em"><small>Court ${i+1}</small><b>VS</b></div>${t(m.b)}</div>`).join('')}</div>${r.s.length?`<div class="eins">Setzen aus: ${r.s.map(N).join(', ')}</div>`:''}`;
+  document.body.appendChild(d);setTimeout(()=>d.remove(),7000);return true;
 }
 let tvSH='';
 function tvSieg(R){
@@ -1349,14 +1382,40 @@ function renderEwig(){
   const zs=$('#e-zeit');zs.hidden=G.saison==='alle';if(G.saison!=='alle'){const now=zKey(Date.now(),G.saison),a=[...new Set([now,...Object.values(E.t).map(p=>zKey(p.d,G.saison))])].filter(k=>k<=now).sort().reverse();if(eZeit&&eZeit!=='alle'&&!a.includes(eZeit))eZeit='';zs.innerHTML=a.map(k=>`<option value="${k}">${esc(zName(k))}${k===now?' (läuft)':''}</option>`).join('')+'<option value="alle">Alle Zeiten</option>';zs.value=zNow()}
   $('#e-teil').hidden=!E.code;
   const L=eList(),R=eRank(),top=Math.max(1,...R.map(x=>x.p)),pl=(n,a,b)=>`${n} ${n===1?a:b}`;
-  $('#t-sub').textContent=pl(L.length,'Turnier','Turniere');
+  const pf=VT()&&!rc;$('#t-ew').classList.toggle('pfok',pf);$('#t-sub').textContent=pl(L.length,'Turnier','Turniere');
   const eav=x=>{const q=K.names.findIndex(n=>same(n,x.n));return neon(kz(x.n),q>=0?q:[...x.k].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%PAL.length)},cup=x=>x.w?`<span class="cup" title="${x.w}× Turniersieg"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="${GL.trophy[1]}" fill="currentColor"/></svg>${x.w}</span>`:'';
   podium('#e-pod',R.map(x=>({av:eav(x),n:x.n,p:x.p,u:rc?(x.p===1?'Sieg':'Siege'):x.p===1?'Punkt':'Punkte',r:`${x.gf}:${x.ga} (${sg(x.gf-x.ga)})`,s:`${pl(x.t,'Turnier','Turniere')}${x.w?', '+x.w+'× gewonnen':''}`})),'#e-body');
-  $('#e-body').innerHTML=R.map((x,i)=>{return `<li class="lr r5${i?'':' lead'}"><span class="rk">${i+1}</span>${eav(x)}<div class="who"><b>${esc(x.n)}${cup(x)}</b><span class="sub">${pl(x.t,'Turnier','Turniere')}</span><span class="sub">${rc?pl(x.g,'Spiel','Spiele'):pl(x.g,'Satz','Sätze')}, ${Math.round(x.s/x.g*100)} %</span><span class="bar"><i style="width:${Math.round(x.p/top*100)}%"></i></span></div><span class="rat"><b>${x.gf}:${x.ga}</b><small${x.gf>x.ga?' class="up"':''}>${sg(x.gf-x.ga)}</small></span><span class="pts"><b>${x.p}</b><small>${rc?(x.p===1?'Sieg':'Siege'):x.p===1?'Punkt':'Punkte'}</small></span></li>`}).join('');
+  $('#e-body').innerHTML=R.map((x,i)=>{return `<li class="lr r5${i?'':' lead'}"${pf?` data-pf="${esc(x.n)}" role="button" tabindex="0" aria-label="Profil von ${esc(x.n)}"`:''}><span class="rk">${i+1}</span>${eav(x)}<div class="who"><b>${esc(x.n)}${cup(x)}</b><span class="sub">${pl(x.t,'Turnier','Turniere')}</span><span class="sub">${rc?pl(x.g,'Spiel','Spiele'):pl(x.g,'Satz','Sätze')}, ${Math.round(x.s/x.g*100)} %</span><span class="bar"><i style="width:${Math.round(x.p/top*100)}%"></i></span></div><span class="rat"><b>${x.gf}:${x.ga}</b><small${x.gf>x.ga?' class="up"':''}>${sg(x.gf-x.ga)}</small></span><span class="pts"><b>${x.p}</b><small>${rc?(x.p===1?'Sieg':'Siege'):x.p===1?'Punkt':'Punkte'}</small></span></li>`}).join('');
   $('#e-rule').textContent=!R.length?'Noch leer. Sobald das erste Ergebnis eines Turniers fertig ist, steht es hier.':rc?'Alle Turniere bis 21 zusammen: erst Siege, dann Punkteverhältnis. Fertige Spiele von heute sind schon drin.':(zNow()==='alle'?'Alle Turniere zusammen: ':zName(zNow())+': ')+`${wText(G.wertung==='club')}. Bei gleichen Punkten zählt das Spielverhältnis. Fertige Sätze von heute sind schon drin.`;
+  if(pf){$$('#e-pod .pd').forEach(d=>{d.dataset.pf=d.querySelector('.pn').textContent;d.setAttribute('role','button');d.tabIndex=0});if(R.length)$('#e-rule').textContent='Tippe auf einen Namen für Profil und Abzeichen. '+$('#e-rule').textContent}
   $('#e-copy').hidden=$('#e-h').hidden=!R.length;
   const open=new Set($$('#e-list .tn[open]').map(d=>d.dataset.id)),tm2=t=>t.map(esc).join(' & ');
   $('#e-list').innerHTML=L.map(([id,p])=>{const w=winner(p);return `<details class="tn" data-id="${esc(id)}"${open.has(id)?' open':''}><summary><span><b>${esc(new Date(p.d).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}))}</b><small>${esc(p.n)} · ${p.f?'Sieger: '+esc(w?w.n:'–'):'nicht zu Ende gespielt'}</small></span></summary>${p.m.map(([r,a,b,x,y])=>`<div class="mr"><i>R${+r}</i><span>${tm2(a)}</span><b>${+x}:${+y}</b><span>${tm2(b)}</span></div>`).join('')}<button type="button" class="btn sm" data-del="${esc(id)}">Turnier löschen</button></details>`}).join('');
+}
+// Extras nur fuer das eigene Team (Team 1): Spielerprofile, Abzeichen und Einlauf am Fernseher
+const VT=()=>!LV&&!!E.code&&E.team===1;
+function profil(k){
+  const T=Object.values(E.t).filter(p=>!isR(p)).sort((a,b)=>a.d-b.d),q={n:'',g:0,s:0,gf:0,ga:0,t:0,w:0,f:[],ab:[],mit:{},geg:{},ser:0,null6:0,krimi:0,weiss:0};
+  let c=0;const add=(o,n,w)=>{const x=String(n).toLocaleLowerCase('de');if(x===k)return;const z=o[x]=o[x]||{n:String(n),g:0,s:0};z.n=String(n);z.g++;if(w)z.s++};
+  T.forEach(p=>{let g=0,s=0;p.m.forEach(([,a,b,x,y])=>{
+      const da=a.some(n=>String(n).toLocaleLowerCase('de')===k),db=!da&&b.some(n=>String(n).toLocaleLowerCase('de')===k);if(!da&&!db)return;
+      const M=da?a:b,O=da?b:a,f=da?x:y,h=da?y:x,w=f>h;q.n=String(M.find(n=>String(n).toLocaleLowerCase('de')===k));g++;if(w)s++;q.gf+=f;q.ga+=h;q.f.push(w);c=w?c+1:0;q.ser=Math.max(q.ser,c);
+      if(w&&h===0&&f>=6)q.null6++;if(w&&f===7&&h===6)q.krimi++;M.forEach(n=>add(q.mit,n,w));O.forEach(n=>add(q.geg,n,w))});
+    if(!g)return;q.t++;q.g+=g;q.s+=s;q.ab.push({d:p.d,v:Math.round(s/g*100)});if(p.f){const w=winner(p);if(w&&w.k===k)q.w++;if(g>=3&&s===g)q.weiss++}});
+  return q;
+}
+const ABZ=[['bolt','Erster Sieg','1 Satz gewonnen',q=>q.s,1],['flame','Heiß gelaufen','3 Siege in Folge',q=>q.ser,3],['flame','Unaufhaltsam','5 Siege in Folge',q=>q.ser,5],['trophy','Champion','1 Turnier gewonnen',q=>q.w,1],['trophy','Seriensieger','3 Turniere gewonnen',q=>q.w,3],['star','Weiße Weste','Turnier ohne Niederlage',q=>q.weiss,1],['bolt','Zu null','Satz 6:0 gewonnen',q=>q.null6,1],['pulse','Nervenstark','Satz 7:6 gewonnen',q=>q.krimi,1],['up','Teamplayer','Sieg mit 8 Partnern',q=>Object.values(q.mit).filter(x=>x.s).length,8],['star','Stammspieler','5 Abende dabei',q=>q.t,5],['star','Urgestein','20 Abende dabei',q=>q.t,20],['trophy','Halbes Hundert','50 Sätze gewonnen',q=>q.s,50]];
+function profShow(name){
+  const k=String(name).toLocaleLowerCase('de'),q=profil(k);if(!VT()||!q.g)return;
+  const pl=(n,a,b)=>`${n} ${n===1?a:b}`,pz=x=>x.s/x.g,ic=i=>{const g=GL[i];return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g[1]}" ${g[0]==='f'?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'}/></svg>`};
+  const M=Object.values(q.mit).filter(x=>x.g>1),O=Object.values(q.geg).filter(x=>x.g>1),P=M.sort((a,b)=>pz(b)-pz(a)||b.g-a.g)[0],L=O.slice().sort((a,b)=>pz(b)-pz(a)||b.g-a.g)[0],A=O.slice().sort((a,b)=>pz(a)-pz(b)||b.g-a.g)[0];
+  const row=(t,x)=>x?`<div><span><small>${t}</small><b>${esc(x.n)}</b></span><em>${x.s} von ${x.g}<small>gewonnen</small></em></div>`:'';
+  const R=row('Bester Partner',P&&P.s?P:null)+row('Lieblingsgegner',L&&L.s*2>L.g?L:null)+row('Angstgegner',A&&A.s*2<A.g?A:null),AB=q.ab.slice(-6),Z=ABZ.map(a=>{const v=Math.min(a[3](q),a[4]);return {a,v,an:v>=a[4]}}),z=Z.filter(x=>x.an).length;
+  $('#pf-b').innerHTML=`<div class="pfh">${neon(kz(q.n))}<div><h3 id="pf-n">${esc(q.n)}</h3><small>${pl(q.t,'Turnier','Turniere')}, ${pl(q.g,'Satz','Sätze')}</small></div></div>
+  <div class="pfs"><div><b>${Math.round(q.s/q.g*100)} %</b><small>Siege</small></div><div><b>${q.w}</b><small>Titel</small></div><div><b>${q.ser}</b><small>Serie</small></div><div><b>${sg(q.gf-q.ga)}</b><small>Spiele</small></div></div>
+  <h4>Form</h4><div class="pff" role="img" aria-label="Letzte Sätze: ${q.f.slice(-10).map(w=>w?'Sieg':'Niederlage').join(', ')}">${q.f.slice(-10).map(w=>`<i${w?' class="w"':''}>${w?'S':'N'}</i>`).join('')}</div>${AB.length>1?`<div class="pfa">${AB.map(x=>`<div>${x.v} %<i style="height:${Math.round(x.v*.76)}px"></i></div>`).join('')}</div><div class="pfl">${AB.map(x=>`<span>${new Date(x.d).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})}</span>`).join('')}</div>`:''}
+  ${R?`<h4>Mit und gegen</h4><div class="pfr">${R}</div>`:''}<h4>Abzeichen: ${z} von ${Z.length}</h4><div class="pfz">${Z.map(({a,v,an})=>`<div${an?' class="an"':''}><i>${ic(a[0])}</i>${a[1]}<small>${a[2]}${!an&&a[4]>1?`<br>${v} von ${a[4]}`:''}</small></div>`).join('')}</div>`;
+  const d=$('#prof');d.classList.add('show');d.firstElementChild.scrollTop=0;
 }
 const KK='americano-kader-v1';
 let K={names:[],here:[]},kEdit=false;
@@ -1451,7 +1510,8 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.clos
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 $('#dlg-no').addEventListener('click',closeDlg);
 $('#dlg-ok').addEventListener('click',()=>{const f=dlgFn;closeDlg();if(f)f()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show');$('#vor').classList.remove('show')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show');$('#vor').classList.remove('show');$('#prof').classList.remove('show')}});
+{const go=e=>{const x=e.target.closest('[data-pf]');if(x&&(e.type==='click'||e.key==='Enter'||e.key===' ')){e.preventDefault();profShow(x.dataset.pf)}};$('#t-ew').addEventListener('click',go);$('#t-ew').addEventListener('keydown',go);$('#pf-x').addEventListener('click',()=>$('#prof').classList.remove('show'));$('#prof').addEventListener('click',e=>{if(e.target.id==='prof')$('#prof').classList.remove('show')})}
 $('#e-teil').addEventListener('click',()=>{$('#rg-m').textContent='';rgDraw();$('#rang').classList.add('show');rgLoad()});
 $('#rg-x').addEventListener('click',()=>$('#rang').classList.remove('show'));$('#rang').addEventListener('click',e=>{if(e.target.id==='rang')$('#rang').classList.remove('show')});
 ['#rg-s','#rg-b','#rg-a'].forEach(q=>$(q).addEventListener('change',rgSend));
