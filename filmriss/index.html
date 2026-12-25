@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Filmriss</title>
+<meta name="description" content="Krimi-Trinkspiel für ein Handy und drei bis zwölf Leute.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2a0e06">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="Filmriss">
+<meta property="og:description" content="Alle kennen den Tatort. Nur wer es war, hat einen Filmriss.">
+<meta property="og:url" content="https://vamosamericano.github.io/filmriss/">
+<meta property="og:image" content="https://vamosamericano.github.io/filmriss/vorschau.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png">
+<link rel="preload" href="schriften/londrina-solid-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Londrina Solid";font-weight:900;font-display:swap;src:url(schriften/londrina-solid-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:500;font-display:swap;src:url(schriften/schibsted-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Schibsted Grotesk";font-weight:700;font-display:swap;src:url(schriften/schibsted-grotesk-latin-700-normal.woff2) format("woff2")}
+/* Farbnegativ: orange Maske, dunkelbrauner Rand, Licht durch die Löcher */
+:root{color-scheme:light;--rand:#2a0e06;--film:#ef8a3c;--tinte:#2a0e06;--licht:#ffedd6;--schatten:#d56a22;
+--loch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='36'%3E%3Crect x='9' y='10' width='12' height='16' rx='3.5' fill='%23ffedd6'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--schatten);color:var(--tinte);font:500 19px/1.4 "Schibsted Grotesk",system-ui,sans-serif;overflow:hidden;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+h1,h2,b.g{font-family:"Londrina Solid",Impact,sans-serif;font-weight:900;line-height:.95;margin:0;display:block;text-wrap:balance}
+p{margin:0}
+button{font:900 28px/1 "Londrina Solid",Impact,sans-serif;color:var(--licht);background:var(--tinte);border:0;border-radius:10px;min-height:62px;padding:10px 18px;width:100%;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}
+button:disabled{opacity:.45;cursor:default}
+button.leise{background:none;color:var(--tinte);font:700 17px/1.2 "Schibsted Grotesk",sans-serif;min-height:46px;text-decoration:underline;text-underline-offset:4px}
+button:focus-visible,input:focus-visible{outline:4px solid var(--licht);outline-offset:3px}
+[hidden]{display:none!important}
+
+.film{position:relative;max-width:520px;height:100vh;height:100dvh;margin:auto;padding:10px 30px;background:var(--loch) 0 0/30px 36px repeat-y,var(--loch) 100% 0/30px 36px repeat-y,var(--rand)}
+/* angeschnittene Nachbarbilder oben und unten */
+.film::before,.film::after{content:"";position:absolute;left:30px;right:30px;height:5px;background:var(--film)}
+.film::before{top:0;border-radius:0 0 8px 8px}.film::after{bottom:0;border-radius:8px 8px 0 0}
+#bild{height:100%;background:var(--film);border-radius:12px;padding:12px 18px 14px;display:flex;flex-direction:column}
+.kopf{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
+.kopf button{width:auto;min-height:44px;padding:0;font-size:16px}
+.mitte{flex:1 1 0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:14px;margin:0 -7px;padding:0 7px 6px}
+.mitte>*{flex:none}.mitte::before,.mitte::after{content:"";flex:1 0 0}.mitte.obenan::before{display:none}
+.fuss{display:grid;gap:4px;flex:none;padding-top:8px}
+h2{font-size:42px}
+.name{font-size:92px}
+.gross{font-size:25px;line-height:1.3;font-weight:700}
+.karte{background:var(--licht);border-radius:8px;padding:22px 18px;display:grid;gap:10px}
+.karte .name{font-size:66px}.karte.flach{padding:12px 16px;gap:2px}.karte.flach .name{font-size:46px}
+.strafe{font:900 32px/1.05 "Londrina Solid",Impact,sans-serif}
+
+/* Negativ: kippt, wenn jemand überführt ist */
+.negativ{--rand:#d3eff8;--film:#0d66ab;--tinte:#eaf7ff;--licht:#06283f;--schatten:#084a80;--loch:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='36'%3E%3Crect x='9' y='10' width='12' height='16' rx='3.5' fill='%2306283f'/%3E%3C/svg%3E")}
+.film.negativ{color:var(--tinte)}
+.negativ button.leise{color:var(--tinte)}
+.vor #bild{animation:vor .28s cubic-bezier(.2,.8,.3,1)}
+.vor.film{animation:loch .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes vor{from{transform:translateY(70%);opacity:.2}}
+@keyframes loch{from{background-position:0 144px,100% 144px,0 0}}
+.klemmt #bild{animation:klemmt .22s steps(2) infinite}
+@keyframes klemmt{0%{transform:translateY(-7px)}50%{transform:translateY(6px) rotate(.4deg)}}
+
+/* Start: der gerissene Film */
+#start{position:relative;max-width:520px;height:100vh;height:100dvh;margin:auto;overflow:hidden;background:var(--licht)}
+.stueck{position:absolute;left:-12px;right:-12px;top:-14px;bottom:-14px;--riss:0 47%,7% 45.4%,12% 47.2%,21% 44.6%,29% 46%,34% 43.8%,45% 45.4%,52% 42.6%,60% 44.2%,68% 41.6%,77% 43%,84% 40.4%,92% 41.6%,100% 39.4%}
+.stueck .film{max-width:none;height:100%;padding:0 42px;background-position:12px 0,calc(100% - 12px) 0,0 0}
+.stueck .film::before,.stueck .film::after{display:none}
+.stueck .feld{height:100%;background:var(--film)}
+.oben{clip-path:polygon(0 0,var(--riss),100% 0);transform:translate(-3px,-5px) rotate(-1.1deg)}
+.unten{clip-path:polygon(0 100%,var(--riss),100% 100%);transform:translate(5px,5px) rotate(.4deg)}
+.titel{position:absolute;left:0;right:0;top:43.4%;transform:translateY(-50%);text-align:center;font-size:min(108px,20.6vw,16vh);line-height:1;letter-spacing:.005em;white-space:nowrap}
+.leiche{position:absolute;left:54px;right:54px;top:4%;height:30%}.leiche svg{width:100%;height:100%;display:block}
+.drauf{position:absolute;left:48px;right:48px;bottom:16px;top:56%;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.drauf p{font-size:clamp(17px,2.7vh,21px);line-height:1.34;font-weight:700}
+
+/* Leute */
+form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+input[type=text]{font:700 20px/1.2 "Schibsted Grotesk",sans-serif;padding:12px 14px;border:0;border-radius:10px;background:var(--licht);color:var(--tinte);min-height:54px;width:100%;-webkit-user-select:text;user-select:text}
+form button{width:auto;min-height:54px;font-size:24px}
+.leute{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.leute li{display:flex;align-items:center;background:var(--schatten);border-radius:10px;font-weight:700;padding-left:14px;max-width:100%}
+.leute span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.leute button{width:44px;min-height:46px;background:none;color:var(--tinte);font:700 24px/1 "Schibsted Grotesk",sans-serif;padding:0;flex:none}
+.wahl2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.wahl2 button{min-height:50px;font-size:23px;background:var(--schatten);color:var(--tinte)}
+.wahl2 button[aria-pressed=true]{background:var(--tinte);color:var(--licht)}
+.zwei{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.zwei button.leise{font-size:15.5px;padding:8px 2px}
+.klein{font-size:16px;line-height:1.35}
+.liste{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.liste button{min-height:58px;font-size:24px;padding:8px 6px;overflow-wrap:normal}
+.uhr{height:14px;border-radius:7px;background:var(--schatten);overflow:hidden}
+.uhr i{display:block;height:100%;background:var(--tinte);transform-origin:0 50%;animation:leer 15s linear forwards}
+@keyframes leer{to{transform:scaleX(0)}}
+
+/* Startband */
+#band{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9;background:#f3e3c9;color:#1c0d07;display:grid;place-items:center;overflow:hidden}
+#band .dreh{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;transform:translate(-50%,-50%)}
+#band svg{position:absolute;left:0;top:0;width:100%;height:100%}
+#band b{position:relative;font:900 min(62vw,52vh)/1 "Londrina Solid",Impact,sans-serif}
+#band.jetzt{background:var(--tinte);color:var(--licht)}#band.jetzt b{font-size:min(31vw,170px)}#band.jetzt svg,#band.jetzt .dreh{display:none}
+
+.akte{list-style:none;margin:0;padding:0;font-size:17px;line-height:1.3}.akte li{padding:9px 0;border-top:2px solid var(--schatten)}
+
+dialog{border:0;border-radius:12px;padding:22px 20px;width:min(92vw,460px);max-height:88vh;overflow:auto;background:var(--licht);color:var(--tinte)}
+dialog::backdrop{background:#120402d9}dialog:not([open]){display:none}
+.alt{position:fixed;top:6vh;left:4vw;right:4vw;margin:auto;z-index:20;box-shadow:0 0 0 200vmax #120402d9}
+dialog ol{margin:12px 0 14px;padding-left:1.25em}dialog li{margin-bottom:9px}
+dialog .fuss{margin-top:14px}
+@media (max-height:600px){.name{font-size:72px}.karte{padding:16px}h2{font-size:36px}.gross{font-size:22px}button{min-height:54px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<section id="start">
+ <div class="stueck oben" aria-hidden="true"><div class="film"><div class="feld"></div></div>
+  <div class="leiche"><svg viewBox="0 0 330 190">
+   <path d="M247 124c22-9 52-3 66 13s4 34-20 38-46-6-62-3-40 5-42-11 34-27 58-37Z" fill="#d56a22"/>
+   <g stroke-linejoin="round" stroke-linecap="round"><path id="fl" d="M37 60 148 66c22 1 34 14 50 20l54 6 0-4 12 1-2 25-12-1 0-4-55-4c-17 2-30 12-51 12L31 113c-9-1-14-6-13-14l3-26c1-8 7-14 16-13Z" transform="rotate(7 140 95)" fill="none" stroke="#ffedd6" stroke-width="24"/>
+   <use href="#fl" style="stroke:#ef8a3c;stroke-width:13"/><path d="M37 60 148 66c22 1 34 14 50 20l54 6 0-4 12 1-2 25-12-1 0-4-55-4c-17 2-30 12-51 12L31 113c-9-1-14-6-13-14l3-26c1-8 7-14 16-13Z" transform="rotate(7 140 95)" fill="#2a0e06"/></g>
+   <path d="M60 70 122 76 118 116 55 109Z" fill="#ef8a3c"/>
+   <path d="M66 186 82 138 104 138 120 186Z" fill="#ffedd6"/><path d="M104 138 113 141 132 183 120 186Z" fill="#d56a22"/>
+   <path d="M93 150h7v27h-8v-18l-5 2v-7Z" fill="#2a0e06"/>
+  </svg></div>
+  <b class="g titel">FILMRISS</b></div>
+ <div class="stueck unten"><div class="film"><div class="feld"></div></div><h1 class="titel">FILMRISS</h1></div>
+ <div class="drauf"><p>Es gab einen Mord, und es war jemand von euch. Alle kennen den Tatort. Nur wer es war, hat einen Filmriss.</p>
+  <div class="fuss"><button data-a="los">Spielen</button><button class="leise" data-a="regeln">So geht’s</button></div></div>
+</section>
+
+<div class="film" id="film" hidden><main id="bild" aria-live="polite"></main></div>
+
+<dialog id="regeln"><h2>So geht’s</h2>
+ <ol><li><b>Karte ansehen.</b> Das Handy geht einmal rum. Auf deiner Karte steht der Tatort oder „Filmriss“.</li>
+ <li><b>Ein Wort sagen.</b> Reihum sagt jeder ein Wort zum Tatort. Nicht zu eindeutig, sonst errät ihn auch der Filmriss.</li>
+ <li><b>Fragen beantworten.</b> Das Handy fragt jeden einzeln. Wer zu lange braucht, trinkt.</li>
+ <li><b>Anklagen.</b> Auf drei zeigen alle auf eine Person. Dann sagt euch das Handy, ob sie es war.</li></ol>
+ <p class="klein">Ein Schluck ist ein kleiner Schluck. Wasser, Cola und Spezi zählen genauso.</p>
+ <div class="fuss"><button data-a="zu">Alles klar</button><button class="leise" id="neu" data-a="neu">Neues Spiel beginnen</button></div>
+</dialog>
+
+<script>{
+const ORTE=[['Dönerladen','Neonlicht'],['Skihütte','Holzbänke'],['Zahnarzt','Jemand sagte: „Ganz entspannt!“'],['Baumarkt','Endlose Gänge'],['Weihnachtsmarkt','Kalte Füße'],['Möbelhaus','Pfeile auf dem Boden'],['Karaokebar','Schiefe Töne'],['Fitnessstudio','Viele Spiegel'],['Raststätte','Viel zu teurer Kaffee'],['Flughafen','Eine lange Schlange'],['Elternabend','Viel zu kleine Stühle'],['Standesamt','Jemand hat geweint'],['Sauna','Dir war heiß'],['Freibad','Überall Handtücher'],['Bowlingbahn','Fremde Schuhe'],['Festivalklo','Du hast die Luft angehalten'],['Kreuzfahrt','Ein riesiges Buffet'],['Geisterbahn','Es war dunkel'],['Fahrschule','Jemand hat geschimpft'],['Hörsaal','Fast alle waren müde'],['Nachtbus','Alles hat geschaukelt'],['Casino','Kein einziges Fenster'],['Tattoostudio','Es tat ein bisschen weh'],['Friseur','Sehr viel Smalltalk'],['Zoo','Ein strenger Geruch'],['Oper','Alle waren schick'],['Kirche','Jeder Schritt hat gehallt'],['Gefängnis','Schwere Türen'],['U-Boot','Es war eng'],['Raumstation','Sehr weit weg von zu Hause'],['Piratenschiff','Holz hat geknarzt'],['Ritterburg','Dicke Mauern'],['Campingplatz','Sehr dünne Wände'],['Escape Room','Die Zeit lief ab'],['Bierzelt','Ohrenbetäubender Lärm'],['Waschsalon','Ein leises Brummen'],['Bürgeramt','Du hast ewig gewartet'],['Supermarkt','Es hat ständig gepiept'],['Stadion','Tausend Stimmen'],['Padelplatz','Überall Glas'],['Kino','Klebriger Boden'],['Bällebad','Du bist versunken'],['Minigolf','Jemand hat mitgezählt'],['Angelteich','Absolute Stille'],['FKK-Strand','Wohin mit den Augen?'],['WG-Küche','Dreckiges Geschirr'],['Tankstelle','Du hattest nachts Hunger'],['Achterbahn','Dir war schlecht'],['Wartezimmer','Uralte Zeitschriften'],['Schrebergarten','Sehr strenge Regeln'],['Schwiegereltern','Du wolltest einen guten Eindruck machen'],['Großraumbüro','Eine kaputte Kaffeemaschine'],['Leuchtturm','Sehr viele Treppen'],['Iglu','Du konntest deinen Atem sehen'],['Zirkus','Alle haben geklatscht'],['Museum','„Bitte nicht anfassen!“'],['Bibliothek','Jemand hat geflüstert'],['Flugzeug','Kaum Beinfreiheit'],['Aufzug','Peinliches Schweigen'],['Yogastudio','Alle waren barfuß'],['Hochzeit','Jemand hat eine Rede gehalten'],['Klassentreffen','Alle haben angegeben'],['Flohmarkt','Jemand hat gefeilscht'],['Bauernhof','Viel zu früh wach'],['Drive-in','Eine knisternde Stimme'],['Waschanlage','Du konntest nichts mehr sehen'],['Klassenfahrt','Keiner hat geschlafen'],['Shishabar','Dichter Nebel'],['Trampolinpark','Alles fiel aus deinen Taschen'],['Planetarium','Du hast nach oben geschaut'],['Skilift','Deine Beine hingen in der Luft'],['Spielplatz','Sand in den Schuhen']];
+const FRAGEN=['Was hattest du dort an?','Wonach hat es dort gerochen?','Welches Geräusch hast du noch im Ohr? Mach es nach.','Würdest du mit deinen Eltern dorthin gehen?','Wie lange hält man es dort aus?','Was hat dich dort am meisten genervt?','Wie viel Geld hast du dort gelassen?','Wer aus dieser Runde passt am besten dorthin?','Welche Schuhe sollte man dort tragen?','Was hast du von dort mitgehen lassen?','Wie warm war es dort?','Wie bist du dort hingekommen?','Was macht man dort mit den Händen?','Wäre das ein guter Ort für ein erstes Date?','Welche Uhrzeit ist dort die beste?','Was sollte man dort auf keinen Fall tun?','Wie oft warst du dieses Jahr schon dort?','Was gab es dort zu trinken?','Wie voll war es dort?','Was würde deine Oma über den Ort sagen?','Zeig ohne Worte, was man dort macht.','Welcher Song passt dorthin?','Sitzt man dort, steht man oder liegt man?','Was hast du dort als Erstes gesehen?','Wie viele Sterne bekommt der Ort von dir, und warum?','Was ist dort eine gute Ausrede, um früher zu gehen?','Mit wem hast du dort zuletzt gesprochen?','Was fehlt diesem Ort?','Würdest du dort übernachten?','Welches Tier passt dorthin?','Wie hoch war dort dein Puls?','Was hast du dort gegessen?','Was findet man dort auf dem Boden?','Wie laut darf man dort sein?','Welche Nachricht hast du von dort verschickt?','Was hat man dort in der Hand?','Was ist dort streng verboten?','Wofür bekommt man dort Ärger?','Zahlt man dort vorher, nachher oder gar nicht?','Braucht man dort eine Jacke?','Beschreib das Licht dort in drei Worten.','Wen trifft man dort garantiert?','Was ist dort besser als zu Hause?','Wie fühlt sich dort der Boden an?','Was machst du dort, wenn dein Handy leer ist?','Wie alt sind die Leute dort?','Welches Wort hört man dort am häufigsten?','Was hast du dort verloren?','Würdest du dort arbeiten?','Was ist dort um drei Uhr nachts los?','Wo genau hast du dich dort versteckt?','Welcher Gegenstand dort wäre eine gute Tatwaffe?','Wie bist du nach der Tat entkommen?','Wer hat dich dort gesehen?','Was steht dort auf einem Schild?','Muss man dort die Schuhe ausziehen?','Welche Farbe fällt dir dort als Erstes ein?','Was sagst du dort zur Begrüßung?','Wie oft sollte dort geputzt werden?','Würdest du dort deinen Geburtstag feiern?'];
+const BEWEISE=[['Ein langes Haar','Wer Haare über die Schultern hat, trinkt §1.'],['Ein weißer Sneaker','Wer weiße Schuhe trägt, trinkt §1.'],['Ein Handy mit 4 % Akku','Akkus vergleichen! Wer am wenigsten hat, trinkt §2.'],['Ein Kassenbon: Döner, 3:47 Uhr','Wer diese Woche Döner hatte, trinkt §1.'],['Ein Stück schwarzer Stoff','Wer ein schwarzes Oberteil trägt, trinkt §1.'],['Eine Kapuze','Wer gerade eine Kapuze am Pulli hat, trinkt §1.'],['Ein Blitzerfoto','Wer dieses Jahr geblitzt wurde, trinkt §1.'],['Ein Schlüsselbund','Alle Schlüssel auf den Tisch! Der dickste Bund verteilt §2.'],['„Ich hab nur ein lautes Lachen gehört.“','Wer hat die lauteste Lache? Diese Person trinkt §2.'],['Ein Kamerabild, 40 Minuten nach der Tat','Wer heute als Letztes gekommen ist, trinkt §2.'],['47 Sprachnachrichten','Wer schickt die längsten? Auf drei zeigen. Diese Person trinkt §2.'],['Ein Geburtstagskuchen','Wer als Nächstes Geburtstag hat, verteilt §2.'],['Ein Fitnessvertrag','Wer zahlt, aber nie hingeht, trinkt §2.'],['Eine kaputte Brille','Wer Brille oder Kontaktlinsen trägt, trinkt §1.'],['Ein Ring','Wer einen Ring trägt, trinkt §1.'],['Tierhaare','Wer ein Haustier hat, verteilt §1.'],['Eine Fahrkarte','Wer heute mit Bus oder Bahn gekommen ist, verteilt §1.'],['Ein Autoschlüssel','Wer heute noch fährt, trinkt keinen Alkohol und verteilt dafür §3.'],['Ein Phantombild','Wer sieht heute am verdächtigsten aus? Auf drei zeigen. Diese Person trinkt §2.'],['Ein Fahndungsfoto','Macht ein Gruppenfoto. Wer die Augen zu hat, trinkt §1.'],['„Ich zahl’s dir morgen zurück.“','Wer jemandem hier noch Geld schuldet, trinkt §2.'],['Ein Fingernagel mit Lack','Wer lackierte Nägel hat, trinkt §1.'],['Ein Feuerzeug','Wer eins dabeihat, verteilt §1.'],['Ein Kaugummi','Wer welche dabeihat, verteilt §2. Und die Kaugummis.'],['Ein Handy voller Nachrichten','Wer mehr als 20 ungelesene hat, trinkt §1.'],['Ein geteiltes Passwort','Wer beim Streaming bei anderen mitschaut, trinkt §1.'],['Ein Selfie vom Tatort','Wer heute schon ein Selfie gemacht hat, trinkt §1.'],['Eine einzelne Socke','Socken zeigen! Wer zwei verschiedene trägt, verteilt §3.'],['Eine Pizza mit Ananas','Wer das wirklich mag, trinkt §1.'],['Eine Tätowiernadel','Wer ein Tattoo hat, trinkt §1. Wer eins bereut, trinkt §2.'],['Ein Wecker auf 5:30 Uhr','Wer morgen vor neun aufstehen muss, trinkt §1.'],['Ein Liebesbrief','Wer hier schon mal jemanden verkuppelt hat, verteilt §2.'],['Ein Schuhabdruck, Größe 46','Wer die größten Füße hat, trinkt §1.'],['„Die Person war riesig.“','Wer am größten ist, trinkt §1.'],['„Ich hab niemanden gesehen.“','Wer am kleinsten ist, trinkt §1.'],['Ein Einkaufschip','Wer einen dabeihat, verteilt §2.'],['Eine Sonnenbrille','Wer eine dabeihat, obwohl es dunkel ist, trinkt §1.'],['Eine Absage in letzter Minute','Wer am häufigsten absagt, trinkt §2. Ihr entscheidet.']];
+const WASSER=[['Eine Blutprobe','Das Labor braucht Vergleichswerte: Alle trinken ein Glas Wasser.'],['Ein Eimer Wasser','Die Spurensicherung macht Pause. Alle trinken ein Glas Wasser.'],['Ein leeres Wasserglas','Verdächtig nüchtern. Macht es nach: Alle trinken ein Glas Wasser.']];
+
+const K='filmriss-1',$=i=>document.getElementById(i),MIN=3,MAX=12;
+let s={phase:'start',leute:[],runde:0,sanft:false,reg:{},stapel:{}};
+try{Object.assign(s,JSON.parse(localStorage.getItem(K)||'{}'))}catch{}
+// Nach Neuladen nie mitten in einer geheimen Karte oder im Countdown landen
+s.phase={karte:'gib',spannung:'wahl'}[s.phase]||s.phase;
+const merk=()=>{try{localStorage.setItem(K,JSON.stringify(s))}catch{}};
+const wuerfel=n=>{const a=new Uint32Array(1),g=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=g);return a[0]%n};
+const misch=a=>{for(let i=a.length;i>1;){const j=wuerfel(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const zieh=(k,l)=>{let d=(s.stapel[k]||[]).filter(i=>i<l.length);if(!d.length)d=misch(l.map((_,i)=>i));const x=d.pop();s.stapel[k]=d;return l[x]};
+const e=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const S=n=>(n=s.sanft?1:n)===1?'1\u00a0Schluck':n+'\u00a0Schlucke';
+const N=i=>e(s.leute[i]);
+const kopf=()=>`<div class="kopf"><span>Runde ${s.runde}</span><button class="leise" data-a="regeln">Regeln</button></div>`;
+const bild=(mitte,fuss)=>kopf()+`<div class="mitte">${mitte}</div><div class="fuss">${fuss}</div>`;
+const knopf=(a,t,x='')=>`<button data-a="${a}" ${x}>${t}</button>`,leise=(a,t)=>`<button class="leise" data-a="${a}">${t}</button>`;
+const straf=t=>e(t).replace(/§(\d)/g,(_,n)=>S(+n));
+
+const P={
+ leute:()=>`<div class="mitte obenan"><h2>Wer ist dabei?</h2><p class="klein">Tragt euch in der Reihenfolge ein, in der ihr sitzt.</p>
+  <form id="dazu"><input type="text" id="neuername" maxlength="14" placeholder="Name" aria-label="Name" autocomplete="off" autocapitalize="words" enterkeyhint="next"><button>Dazu</button></form>
+  <p class="klein" id="hinweis" role="alert"></p>
+  <ul class="leute">${s.leute.map((n,i)=>`<li><span>${e(n)}</span><button data-a="weg" data-i="${i}" aria-label="${e(n)} entfernen">×</button></li>`).join('')}</ul></div>
+  <div class="fuss" style="gap:10px"><div class="wahl2">${knopf('sanft','Sanft',`aria-pressed="${s.sanft}"`)}${knopf('normal','Normal',`aria-pressed="${!s.sanft}"`)}</div>
+  <p class="klein">${s.sanft?'Jede Strafe ist nur 1 Schluck.':'Strafen von 1 bis 3 Schlucken.'}</p>
+  ${knopf('runde',s.leute.length<MIN?`Noch ${MIN-s.leute.length} ${MIN-s.leute.length===1?'Person':'Leute'}`:s.runde?'Weiter geht’s':'Los geht’s',s.leute.length<MIN?'disabled':'')}</div>`,
+ beweis:()=>bild(`<p class="gross">Beweisstück am Tatort:</p><h2 data-fit style="font-size:62px">${e(s.beweis[0])}</h2><p class="gross">${straf(s.beweis[1])}</p>`,knopf('karten','Erledigt')),
+ gib:()=>bild(`<p class="gross">Handy an</p><h2 class="name" data-fit>${N(s.i)}</h2><p>${s.zurueck?`Nachschauen kostet ${S(1)}.`:'Alle anderen schauen weg.'}</p>`,knopf('zeigen',`Ich bin ${N(s.i)}`)),
+ karte:()=>{const t=s.i===s.wer;return bild(`<div class="karte"><p class="gross">${t?'Du warst’s!':'Du warst’s nicht.'}</p><p>${t?'Filmriss. Du weißt nur noch:':'Das ist der Tatort:'}</p><h2 class="name" data-fit>${e(t?s.rest:s.ort)}</h2><p>${t?'Finde heraus, wo es war. Und bluff!':'Verrate ihn nicht zu deutlich.'}</p></div>`,knopf('gemerkt',s.zurueck||s.i===s.leute.length-1?'Gemerkt':'Gemerkt, weitergeben'))},
+ wort:()=>bild(`<h2 style="font-size:62px">Ein Wort</h2><p class="gross">Reihum sagt jeder genau ein Wort, das zum Tatort passt.</p><p class="strafe">${N(s.start)} fängt an.</p>`,knopf('verhoer','Alle waren dran')+leise('vergessen','Karte vergessen?')),
+ frage:()=>bild(`<h2 class="name" data-fit style="font-size:76px">${N(s.dran)}</h2><p class="gross" style="font-size:28px">${e(s.frage)}</p><div class="uhr"><i></i></div><p id="zeit" class="klein">Du hast 15 Sekunden.</p>`,knopf('naechste',s.i<s.leute.length-1?'Nächste Person':'Zur Anklage')+`<div class="zwei">${leise('vergessen','Karte vergessen?')}${s.i<s.leute.length-1?leise('anklagen','Genug gehört'):''}</div>`),
+ anklage:()=>bild(`${s.gleich?`<p class="gross">Gleichstand! Die Verdächtigen trinken ${S(1)}. Dann zeigt ihr noch mal.</p>`:''}<h2 style="font-size:72px">Wer war’s?</h2><p class="gross">Beratet euch kurz. Auf drei zeigen alle gleichzeitig auf eine Person.</p>`,knopf('band','Countdown starten')),
+ wahl:()=>bild(`<h2>Auf wen zeigen die meisten?</h2><div class="liste">${s.leute.map((n,i)=>knopf('klage',`<span data-fit style="display:block">${e(n)}</span>`,`data-i="${i}"`)).join('')}</div>`,leise('gleichstand','Es steht unentschieden')),
+ spannung:()=>bild(`<h2 class="name" data-fit>${N(s.klage)}</h2><h2 style="font-size:60px">war’s …</h2>`,''),
+ urteil:()=>s.klage===s.wer
+  ?bild(`<h2 class="name" data-fit>${N(s.klage)}</h2><h2 style="font-size:84px">war’s!</h2><p class="gross">Eine letzte Chance: Erinnerst du dich, wo es war?</p>`,knopf('chance','Ich versuch’s'))
+  :bild(`<h2 class="name" data-fit>${N(s.klage)}</h2><h2 style="font-size:64px">war’s nicht!</h2><p class="gross">Ups.</p>`,knopf('aufloesen','Wer dann?')),
+ chance:()=>bild(`<h2>${N(s.wer)}, wo war’s?</h2><div class="liste">${s.auswahl.map(o=>knopf('tipp',`<span data-fit style="display:block">${e(o)}</span>`,`data-o="${e(o)}"`)).join('')}</div>`,''),
+ ende:()=>{const t=N(s.wer),k=N(s.klage),ort=`<div class="karte flach"><p class="klein">Der Tatort:</p><h2 class="name" data-fit>${e(s.ort)}</h2></div>`,f=knopf('runde','Nächste Runde')+`<div class="zwei">${leise('register','Strafregister')}${leise('leute','Leute ändern')}</div>`;
+  if(s.aus==='erwischt')return bild(`<h2 style="font-size:56px">Filmriss total</h2>${ort}<p class="strafe">${t} trinkt ${S(3)}.</p>`,f);
+  if(s.aus==='gerettet')return bild(`<h2 style="font-size:56px">Alles wieder da!</h2>${ort}<p class="strafe">${t} rettet sich. Alle anderen trinken ${S(1)}.</p>`,f);
+  return bild(`<h2 class="name" data-fit style="font-size:68px">${t} war’s!</h2>${ort}<p class="strafe">Wer auf ${k} gezeigt hat, trinkt ${S(2)}.</p><p class="strafe">${t} verteilt ${S(3)}.</p>`,f)},
+ vergessen:()=>bild(`<h2>Wer hat’s vergessen?</h2><p class="gross">Nachschauen kostet ${S(1)}.</p><div class="liste">${s.leute.map((n,i)=>knopf('nochmal',`<span data-fit style="display:block">${e(n)}</span>`,`data-i="${i}"`)).join('')}</div>`,leise('doch','Doch nicht')),
+ register:()=>{const z=s.leute.map(n=>({n,...{e:0,c:0,f:0},...s.reg[n]})),top=(k,t)=>{const m=Math.max(...z.map(x=>x[k]));return m?`<p><b>${t}:</b> ${z.filter(x=>x[k]===m).map(x=>e(x.n)).join(', ')}</p>`:''};
+  return bild(`<h2>Strafregister</h2>${top('e','Kommt immer davon')}${top('c','Kann nicht lügen')}${top('f','Sündenbock des Abends')}<ul class="akte">${z.map(x=>`<li><b>${e(x.n)}</b> ${[[x.e,'davongekommen'],[x.c,'erwischt'],[x.f,'zu Unrecht beschuldigt']].filter(y=>y[0]).map(y=>`${y[0]}-mal ${y[1]}`).join(', ')||'Weiße Weste'}</li>`).join('')}</ul>`,knopf('zurueck','Zurück'))}
+};
+
+let uhr=0;
+// Große Wörter schrumpfen, bis sie in die Breite passen und die Mitte ohne Scrollen auskommt
+function passt(){const m=$('bild').querySelector('.mitte'),alle=[...$('bild').querySelectorAll('[data-fit]')];
+ for(const el of alle){let g=parseFloat(el.dataset.g||(el.dataset.g=getComputedStyle(el).fontSize));el.style.fontSize=g+'px';
+  while(g>14&&el.scrollWidth>el.clientWidth+1){g-=2;el.style.fontSize=g+'px'}}
+ const h=alle.filter(x=>x.tagName==='H2');let noch=h.length>0;
+ while(noch&&m.scrollHeight>m.clientHeight+1){noch=false;for(const el of h){const g=parseFloat(el.style.fontSize);if(g>32){el.style.fontSize=g-2+'px';noch=true}}}}
+function zeig(){
+ merk();clearTimeout(uhr);const st=s.phase==='start',f=$('film');
+ $('start').hidden=!st;f.hidden=st;$('neu').hidden=!s.runde;if(st)return;
+ $('bild').innerHTML=P[s.phase]();passt();
+ const neg=s.phase==='chance'||(s.phase==='urteil'&&s.klage===s.wer)||(s.phase==='ende'&&s.aus==='entkommen');
+ f.className='film'+(neg?' negativ':'')+(s.phase==='spannung'?' klemmt':'');document.body.className=neg?'negativ':'';
+ if(s.phase!=='leute'&&s.phase!=='spannung'){void f.offsetWidth;f.classList.add('vor')}
+ if(s.phase==='frage')uhr=setTimeout(()=>{const z=$('zeit');if(z){z.className='strafe';z.textContent=`Zu langsam? Dann ${S(1)}.`}},15000);
+ if(s.phase==='spannung')uhr=setTimeout(()=>geh('urteil'),1900)}
+// Kurze Sperre nach jedem Bildwechsel, damit ein Doppeltipp nie die nächste Karte aufdeckt
+let sperre=0;const geh=p=>{s.phase=p;sperre=performance.now()+500;zeig()};
+const buch=(i,k)=>{const n=s.leute[i],r=s.reg[n]||(s.reg[n]={e:0,c:0,f:0});r[k]++};
+const ende=a=>{s.aus=a;buch(s.wer,a==='erwischt'?'c':'e');if(a==='entkommen')buch(s.klage,'f');geh('ende')};
+const frage=()=>{s.dran=(s.start+Math.floor(s.leute.length/2)+s.i)%s.leute.length;s.frage=zieh('f',FRAGEN);geh('frage')};
+const zu=d=>d.close?d.close():d.removeAttribute('open');
+let wach=null;const wachbleiben=async()=>{try{wach=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&wach)wachbleiben()});
+
+const A={
+ los(){geh('leute')},
+ regeln(){const d=$('regeln');if(d.showModal)d.showModal();else{d.classList.add('alt');d.setAttribute('open','')}},
+ zu(){zu($('regeln'))},
+ neu(){zu($('regeln'));s.runde=0;s.reg={};s.zurueck=null;geh('leute')},
+ weg(b){s.leute.splice(+b.dataset.i,1);zeig()},
+ sanft(){s.sanft=true;zeig()},normal(){s.sanft=false;zeig()},
+ leute(){geh('leute')},
+ runde(){if(s.leute.length<MIN)return;s.runde++;s.wer=wuerfel(s.leute.length);[s.ort,s.rest]=zieh('o',ORTE);s.start=wuerfel(s.leute.length);s.i=0;s.zurueck=null;s.gleich=false;
+  s.beweis=s.runde%4?zieh('b',BEWEISE):zieh('w',WASSER);wachbleiben();geh('beweis')},
+ karten(){s.i=0;geh('gib')},
+ zeigen(){geh('karte')},
+ gemerkt(){if(s.zurueck){const z=s.zurueck;s.zurueck=null;s.i=s.alt;return geh(z)}if(++s.i<s.leute.length)geh('gib');else{s.i=0;geh('wort')}},
+ verhoer(){s.i=0;frage()},
+ naechste(){if(++s.i<s.leute.length)frage();else geh('anklage')},
+ anklagen(){geh('anklage')},
+ vergessen(){s.zurueck=s.phase;s.alt=s.i;geh('vergessen')},
+ nochmal(b){s.i=+b.dataset.i;geh('gib')},
+ doch(){const z=s.zurueck;s.zurueck=null;geh(z)},
+ band,gleichstand(){s.gleich=true;geh('anklage')},
+ klage(b){s.klage=+b.dataset.i;geh('spannung')},
+ chance(){s.auswahl=[s.ort,...misch(ORTE.map(o=>o[0]).filter(o=>o!==s.ort)).slice(0,7)].sort((a,b)=>a.localeCompare(b,'de'));geh('chance')},
+ tipp(b){ende(b.dataset.o===s.ort?'gerettet':'erwischt')},
+ aufloesen(){ende('entkommen')},
+ register(){geh('register')},zurueck(){geh('ende')}
+};
+
+// Countdown wie auf einem alten Filmstartband
+function band(){
+ const d=document.createElement('div');d.id='band';d.innerHTML='<div class="dreh"></div><svg viewBox="-200 -200 400 400" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#1c0d07" stroke-width="3"><circle r="92"/><circle r="80"/><path d="M-500 0H500M0-500V500"/></g></svg><b role="status">3</b>';
+ document.body.append(d);const z=d.querySelector('b'),w=d.querySelector('.dreh'),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ let ton=null;try{ton=new(window.AudioContext||window.webkitAudioContext)}catch{}
+ const piep=(h,l)=>{try{const o=ton.createOscillator(),g=ton.createGain();o.frequency.value=h;g.gain.setValueAtTime(.18,ton.currentTime);g.gain.exponentialRampToValueAtTime(.001,ton.currentTime+l);o.connect(g).connect(ton.destination);o.start();o.stop(ton.currentTime+l)}catch{}};
+ let t0=performance.now(),letzte=0,schluss=false;
+ const lauf=t=>{const v=Math.max(0,t-t0)/1000,n=3-Math.floor(v);
+  if(n<1){if(schluss)return;schluss=true;d.classList.add('jetzt');z.textContent='Zeigen!';piep(990,.4);try{navigator.vibrate?.(250)}catch{}
+   setTimeout(()=>{d.remove();ton?.close?.().catch(()=>{});geh('wahl')},1700);return}
+  if(n!==letzte){letzte=n;z.textContent=n;piep(620,.12)}
+  if(!ruhig)w.style.background=`conic-gradient(#1c0d0733 ${v%1*360}deg,transparent 0)`;
+  requestAnimationFrame(lauf)};
+ requestAnimationFrame(lauf)}
+
+document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-a]');if(b&&!b.disabled&&(performance.now()>sperre||b.closest('dialog')))A[b.dataset.a](b)});
+document.addEventListener('submit',ev=>{ev.preventDefault();const f=$('neuername'),n=f.value.trim().replace(/\s+/g,' ');let h='';
+ if(!n)h='Tipp zuerst einen Namen ein.';else if(s.leute.some(x=>x.toLowerCase()===n.toLowerCase()))h=`${n} ist schon dabei.`;else if(s.leute.length>=MAX)h=`Mehr als ${MAX} Leute passen nicht rein.`;
+ else{s.leute.push(n);zeig()}
+ $('hinweis').textContent=h;$('neuername').focus()});
+addEventListener('resize',()=>{if(s.phase!=='start'&&s.phase!=='leute')passt()});
+if(s.phase!=='start'&&s.phase!=='leute'&&s.leute.length<MIN)s.phase='leute';
+zeig();document.fonts?.ready.then(()=>{if(s.phase!=='start')passt()});
+try{if(isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+}</script>
+</body></html>
