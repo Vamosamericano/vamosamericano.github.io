@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Die Weihnachtsmillion</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Weihnachtsquiz für die Familie: vier Antworten, drei Joker, eine Million Punkte.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 46'%3E%3Cpath fill='%23ffc94d' d='M24 0 30 16 47 17 34 28 38 45 24 36 10 45 14 28 1 17 18 16Z'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:"Berkshire Swash";src:url(titel.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Nunito Sans";font-weight:600;src:url(text600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Nunito Sans";font-weight:800;src:url(text800.woff2) format("woff2");font-display:swap}
+:root{color-scheme:dark;--bg:#5b0f20;--deep:#3d0815;--paper:#fff3dd;--ink:#33060f;--gold:#ffc94d;--fir:#1d5a3c;--fir2:#13432c;--ok:#2f9e5b;--u:min(1vw,1.78vh)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--paper);font:600 max(16px,calc(var(--u)*1.7))/1.4 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden}
+h1,h2{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:max(38px,calc(var(--u)*5.6))}h2{font-size:max(28px,calc(var(--u)*3.4))}p{margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:0;border-radius:999px;padding:.55em 1.3em;background:var(--deep);color:var(--paper);font-weight:800}
+button.main{background:var(--gold);color:var(--ink)}
+button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+button:disabled{opacity:.4;cursor:default}
+button:focus,input:focus{outline:max(4px,calc(var(--u)*.4)) solid #fff;outline-offset:3px}
+input{width:100%;min-height:48px;font-size:max(16px,1em);background:var(--paper);color:var(--ink);border:0;border-radius:12px;padding:.4em .8em}
+.row{display:flex;flex-wrap:wrap;gap:.8em;align-items:center}
+.small{font-size:max(14px,.82em);opacity:.9}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+#app{min-height:100%;display:grid;grid-template-columns:minmax(0,1fr) calc(var(--u)*32);gap:calc(var(--u)*3);padding:calc(var(--u)*2.6) calc(var(--u)*4)}
+#main{display:flex;flex-direction:column;justify-content:center;gap:max(16px,calc(var(--u)*1.8))}
+#tree{display:flex;align-items:center;justify-content:center}
+#tree svg{height:min(92vh,calc(var(--u)*50));max-width:100%}
+#tree text{font:800 15px "Nunito Sans",sans-serif;fill:#fff3dd}
+.teams{display:grid;gap:.7em;grid-template-columns:repeat(2,minmax(0,1fr));max-width:42em}
+.bar{display:flex;flex-wrap:wrap;gap:.5em}
+.bar span{padding:.3em .9em;border-radius:999px;background:var(--deep);font-size:max(14px,.85em)}
+.bar .on{background:var(--gold);color:var(--ink);font-weight:800}.bar .out{opacity:.6}
+#q{font-size:max(23px,calc(var(--u)*3));line-height:1.22;font-weight:800;min-height:3.66em;display:flex;align-items:center;text-wrap:balance}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:max(12px,calc(var(--u)*1.4))}
+/* Antworten als Geschenkanhänger */
+.tag{display:flex;align-items:center;gap:.7em;text-align:left;background:var(--paper);color:var(--ink);border-radius:.7em;padding:.7em 1em .7em 1.6em;min-height:max(64px,calc(var(--u)*7));font-size:max(17px,calc(var(--u)*2.1));line-height:1.2;clip-path:polygon(1.1em 0,100% 0,100% 100%,1.1em 100%,0 72%,0 28%)}
+.tag b{flex:none;width:1.75em;height:1.75em;border-radius:50%;background:var(--bg);color:var(--paper);display:grid;place-items:center}
+.tag:focus{outline:0;background:#fff;box-shadow:inset 0 0 0 max(4px,calc(var(--u)*.45)) var(--fir)}
+.tag.sel{background:var(--gold)}
+.tag.ok{background:var(--ok);color:#fff}.tag.no{background:#a9959a}
+.tag.off{visibility:hidden}.tag:disabled{opacity:1}
+.wait{animation:p .5s infinite alternate}@keyframes p{to{opacity:.55}}
+.note{min-height:3.2em}.note strong{color:var(--gold)}
+.lv{display:none}
+.res{display:grid;gap:.5em;max-width:34em;padding:0;margin:0;list-style:none}
+.res li{display:flex;justify-content:space-between;gap:1em;background:var(--deep);padding:.6em 1.1em;border-radius:.7em;font-weight:800}
+.res li:first-child{background:var(--gold);color:var(--ink);font-size:1.25em}
+.steps{margin:0;padding-left:1.2em;display:grid;gap:.4em;max-width:44em}
+@media(max-aspect-ratio:1/1){#app{grid-template-columns:minmax(0,1fr);padding:20px 16px;align-content:start}#main{justify-content:flex-start}.lv{display:block}#app.play #tree{display:none}#tree svg{height:46vh}#q{min-height:0}}
+@media(max-width:560px){.ans,.teams{grid-template-columns:minmax(0,1fr)}}
+.tl{margin-left:auto;display:flex;gap:.4em}.tl button{min-height:36px;padding:.2em .9em;font-size:max(14px,.85em)}
+@media(max-height:620px) and (min-aspect-ratio:1/1){#app{padding-block:12px}#main{gap:10px}button,input{min-height:40px}.tag{min-height:54px;padding-block:.35em}#q{min-height:2.44em}.note{min-height:2.8em}.tl button{min-height:32px}}
+.join{display:grid;gap:.5em;justify-items:center;text-align:center;background:var(--paper);color:var(--ink);border-radius:1em;padding:1.2em;max-width:100%}
+#tree .join svg{width:min(38vh,calc(var(--u)*24),60vw);height:auto;aspect-ratio:1;display:block}.join b{font-size:max(30px,calc(var(--u)*4));line-height:1;letter-spacing:.08em}
+#pad{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center}#pad button{height:60px;padding:0}
+</style></head><body>
+<div id="app"><main id="main"><h1>Die Weihnachtsmillion</h1></main><aside id="tree" aria-hidden="true"></aside></div>
+<script>
+{
+// Je Zeile: Frage|richtig|falsch|falsch|falsch|Zusatzinfo. Fünf Stufen, leicht bis schwer.
+const BANK=[`
+Welche Farbe hat die Nase von Rentier Rudolph?|Rot|Blau|Grün|Gelb|
+Was stellen Kinder am Abend vor Nikolaus vor die Tür?|Ihre Stiefel|Ihr Fahrrad|Ihre Zahnbürste|Ihren Schulranzen|
+Wie viele Türchen hat ein üblicher Adventskalender?|24|12|31|7|
+Wie viele Kerzen stehen auf einem klassischen Adventskranz?|4|3|6|12|Für jeden Adventssonntag eine.
+Woraus baut man ein Knusperhäuschen?|Lebkuchen|Knäckebrot|Zuckerwatte|Nudeln|
+Welches Gemüse ist meistens die Nase vom Schneemann?|Karotte|Gurke|Rosenkohl|Radieschen|
+Wie viele Beine hat eine Spinne?|8|6|10|4|Insekten haben sechs, Spinnentiere acht.
+Welche Farbe entsteht aus Blau und Gelb?|Grün|Lila|Orange|Braun|
+Was wird aus Wasser, wenn es gefriert?|Eis|Dampf|Nebel|Salz|
+Welches Tier baut Dämme in Flüssen?|Biber|Igel|Dachs|Hase|
+Wie heißt die Schwester von Hänsel?|Gretel|Rapunzel|Heidi|Goldmarie|
+Wie viele Minuten hat eine Stunde?|60|100|24|30|
+Welches Tier ist das größte der Welt?|Blauwal|Elefant|Giraffe|Weißer Hai|Er kann rund 30 Meter lang werden.
+Welcher Vogel kann nicht fliegen?|Pinguin|Storch|Amsel|Möwe|Dafür schwimmt er hervorragend.
+Wer zieht den Schlitten des Weihnachtsmanns?|Rentiere|Eisbären|Pferde|Huskys|
+Welches Gewürz gibt Zimtsternen ihren Namen?|Zimt|Curry|Pfeffer|Vanille|
+Was kommt traditionell auf die Spitze des Christbaums?|Ein Stern|Ein Hut|Eine Glühbirne|Ein Lebkuchen|
+Welcher Monat kommt nach dem Dezember?|Januar|November|Februar|März|
+Welches Tier wird aus einer Raupe?|Schmetterling|Regenwurm|Spinne|Schnecke|
+Wie nennt man ein Haus aus Schnee?|Iglu|Tipi|Jurte|Pagode|`,`
+Was brachten die Weisen aus dem Morgenland neben Gold und Weihrauch?|Myrrhe|Silber|Seide|Honig|Myrrhe ist ein duftendes Baumharz.
+In welcher Stadt wurde Jesus der Bibel nach geboren?|Bethlehem|Nazareth|Jerusalem|Jericho|
+Wie heißt die Hauptstadt von Österreich?|Wien|Salzburg|Graz|Innsbruck|
+Wie viele Bundesländer hat Deutschland?|16|12|14|18|
+In welchem Land steht der Schiefe Turm von Pisa?|Italien|Spanien|Griechenland|Portugal|
+Welches Instrument hat üblicherweise 88 Tasten?|Klavier|Akkordeon|Cembalo|Blockflöte|52 weiße und 36 schwarze.
+Welcher Planet ist für sein auffälliges Ringsystem bekannt?|Saturn|Mars|Venus|Merkur|
+Wie viele Spieler einer Fußballmannschaft stehen beim Anpfiff auf dem Platz?|11|9|10|12|
+Wer schrieb den „Faust“?|Johann Wolfgang von Goethe|Friedrich Schiller|Heinrich Heine|Bertolt Brecht|
+Was steckt neben Zucker in Marzipan?|Mandeln|Walnüsse|Kokos|Erdnüsse|
+Welche Stadt ist berühmt für ihren Christkindlesmarkt?|Nürnberg|Hamburg|Kiel|Kassel|
+An welchem Tag im Dezember ist Nikolaustag?|Am 6.|Am 4.|Am 13.|Am 21.|
+Wie viele Zähne hat ein vollständiges Erwachsenengebiss mit Weisheitszähnen?|32|28|30|36|
+Welcher Kontinent ist der größte?|Asien|Afrika|Europa|Nordamerika|
+Wie viele Ecken hat ein Würfel?|8|6|12|4|Und dazu 6 Flächen und 12 Kanten.
+Welches Land schenkte den USA die Freiheitsstatue?|Frankreich|Großbritannien|Spanien|Italien|
+In welchem Märchen kommt ein gläserner Sarg vor?|Schneewittchen|Aschenputtel|Frau Holle|Rapunzel|
+Womit bezahlt man in Japan?|Yen|Yuan|Won|Baht|
+Welcher Planet ist der größte in unserem Sonnensystem?|Jupiter|Saturn|Neptun|Erde|
+Welches Gas nehmen Pflanzen für die Photosynthese auf?|Kohlendioxid|Sauerstoff|Stickstoff|Helium|`,`
+Welches Metall ist bei Zimmertemperatur flüssig?|Quecksilber|Blei|Zinn|Aluminium|
+Wie heißt die Hauptstadt von Australien?|Canberra|Sydney|Melbourne|Perth|
+In welchem Jahr fiel die Berliner Mauer?|1989|1987|1990|1991|Am 9. November 1989.
+Welche Stadt ist für ihren Christstollen berühmt?|Dresden|Köln|Bremen|Stuttgart|
+Welches Tschaikowski-Ballett spielt an Heiligabend?|Der Nussknacker|Schwanensee|Dornröschen|Romeo und Julia|
+Unter welcher Pflanze küsst man sich an Weihnachten?|Mistelzweig|Stechpalme|Efeu|Christrose|
+Wie viele Herzen hat ein Oktopus?|3|1|2|8|Zwei für die Kiemen, eines für den Körper.
+Wer erfand den Geizhals Ebenezer Scrooge?|Charles Dickens|Mark Twain|Oscar Wilde|Jules Verne|„Eine Weihnachtsgeschichte“ erschien 1843.
+Welcher Planet ist der Sonne am nächsten?|Merkur|Venus|Mars|Erde|
+Welche Sprache spricht man in Brasilien hauptsächlich?|Portugiesisch|Spanisch|Italienisch|Französisch|
+Welche Zahl steht im Römischen für L?|50|100|500|40|
+Wer komponierte das Weihnachtsoratorium „Jauchzet, frohlocket“?|Johann Sebastian Bach|Ludwig van Beethoven|Franz Schubert|Richard Wagner|
+Wer war der erste Mensch auf dem Mond?|Neil Armstrong|Buzz Aldrin|Juri Gagarin|John Glenn|Am 21. Juli 1969 deutscher Zeit.
+Wie viele Arme hat ein typischer Schneekristall?|6|5|8|4|Das liegt am Aufbau der Eiskristalle.
+In welchem Land erklang „Stille Nacht“ zum ersten Mal?|Österreich|Deutschland|Schweiz|Italien|
+In welchem Land bringt „Väterchen Frost“ die Geschenke?|Russland|Norwegen|Island|Griechenland|
+Welches Vitamin bildet die Haut mithilfe von Sonnenlicht?|Vitamin D|Vitamin C|Vitamin A|Vitamin K|
+Welches ist das leichteste chemische Element?|Wasserstoff|Helium|Sauerstoff|Lithium|
+Wer komponierte „Die Zauberflöte“?|Wolfgang Amadeus Mozart|Joseph Haydn|Giuseppe Verdi|Johann Strauss|
+Welcher Staat ist der kleinste der Welt?|Vatikanstadt|Monaco|San Marino|Liechtenstein|Rund 0,44 Quadratkilometer.`,`
+Aus welchem Land kommt der große Weihnachtsbaum auf dem Trafalgar Square in London?|Norwegen|Schweden|Finnland|Kanada|Ein jährlicher Dank für die Hilfe im Zweiten Weltkrieg.
+Zu welchem Staat gehört die Weihnachtsinsel im Indischen Ozean?|Australien|Indien|Großbritannien|Indonesien|
+Aus welcher Region stammt die Nordmanntanne?|Aus dem Kaukasus|Aus Skandinavien|Aus dem Schwarzwald|Aus Kanada|
+Wo bringt die Hexe Befana die Geschenke?|In Italien|In Spanien|In Polen|In Irland|In der Nacht zum 6. Januar.
+Aus welchem Land stammt der Weihnachtsstern, die rote Topfpflanze?|Mexiko|Israel|China|Südafrika|
+In welchem Jahr sank die Titanic?|1912|1905|1918|1923|
+Wer schrieb „Nussknacker und Mausekönig“?|E. T. A. Hoffmann|Wilhelm Hauff|Erich Kästner|Theodor Storm|
+Bei welcher Hirschart tragen auch die Weibchen ein Geweih?|Rentier|Rothirsch|Elch|Damhirsch|
+Welcher Kaiser wurde an Weihnachten 800 in Rom gekrönt?|Karl der Große|Otto der Große|Friedrich Barbarossa|Heinrich IV.|
+Wer entdeckte das Penicillin?|Alexander Fleming|Robert Koch|Louis Pasteur|Marie Curie|
+Wie heißt die größte Insel der Welt?|Grönland|Madagaskar|Borneo|Neuguinea|
+Wie heißt der tiefste See der Welt?|Baikalsee|Kaspisches Meer|Bodensee|Victoriasee|Über 1.600 Meter tief.
+In welchem Jahr endete der Dreißigjährige Krieg?|1648|1618|1555|1701|Mit dem Westfälischen Frieden.
+Welcher Knochen ist der kleinste im menschlichen Körper?|Steigbügel|Kniescheibe|Steißbein|Hammer|Er sitzt im Mittelohr.
+Wer schrieb „Buddenbrooks“?|Thomas Mann|Hermann Hesse|Günter Grass|Theodor Fontane|
+Welches Element hat das Symbol K?|Kalium|Krypton|Kobalt|Kupfer|
+Wie heißt die Hauptstadt von Neuseeland?|Wellington|Auckland|Christchurch|Hamilton|
+Wer erhielt Nobelpreise in Physik und in Chemie?|Marie Curie|Albert Einstein|Otto Hahn|Max Planck|1903 und 1911.
+Welche Zahl folgt in der Fibonacci-Reihe auf 13 und 21?|34|29|31|42|13 + 21 = 34.
+An welchem Tag wird in Schweden das Lucia-Fest gefeiert?|13. Dezember|6. Dezember|24. Dezember|6. Januar|`,`
+Wer schrieb den Text von „Stille Nacht“?|Joseph Mohr|Franz Xaver Gruber|Matthias Claudius|Martin Luther|Gruber komponierte die Melodie.
+In welchem Jahr wurde „Stille Nacht“ zum ersten Mal aufgeführt?|1818|1754|1871|1902|In Oberndorf bei Salzburg.
+In welcher antiken Stadt war der heilige Nikolaus Bischof?|Myra|Ephesus|Antiochia|Korinth|Heute Demre in der Türkei.
+Wer gilt als Erfinder des Adventskranzes?|Johann Hinrich Wichern|Friedrich Fröbel|Adolph Kolping|Sebastian Kneipp|1839 im Rauhen Haus in Hamburg.
+Wer erfand 1939 das Rentier Rudolph?|Robert L. May|Walt Disney|Dr. Seuss|Charles M. Schulz|Für ein Malbuch der Kaufhauskette Montgomery Ward.
+Wer komponierte die Oper „Hänsel und Gretel“?|Engelbert Humperdinck|Carl Maria von Weber|Albert Lortzing|Richard Strauss|
+Woher kommt das X in „Xmas“?|Vom griechischen Buchstaben Chi|Vom Andreaskreuz|Von der römischen Zehn|Von gekreuzten Zweigen|Chi ist der erste Buchstabe von „Christos“.
+Welche Raumfahrtmission umkreiste an Heiligabend 1968 den Mond?|Apollo 8|Apollo 11|Gemini 4|Apollo 13|
+Wer wurde an Weihnachten 1066 zum König von England gekrönt?|Wilhelm der Eroberer|Richard Löwenherz|Harald Godwinson|Heinrich VIII.|
+Welcher Physiker wurde nach damaligem englischem Kalender am 25. Dezember 1642 geboren?|Isaac Newton|Galileo Galilei|Johannes Kepler|Robert Hooke|
+Wie heißt die Hauptstadt von Bhutan?|Thimphu|Kathmandu|Dhaka|Vientiane|
+Wie heißt der größte Mond des Saturn?|Titan|Europa|Ganymed|Triton|
+Wer war die erste Frau im Weltall?|Walentina Tereschkowa|Sally Ride|Swetlana Sawizkaja|Judith Resnik|1963 mit Wostok 6.
+Welches Tier hinterlässt würfelförmigen Kot?|Wombat|Koala|Gürteltier|Faultier|
+Nach welcher Physikerin ist das Element 109 benannt?|Lise Meitner|Marie Curie|Emmy Noether|Maria Goeppert-Mayer|
+Wer malte den „Garten der Lüste“?|Hieronymus Bosch|Pieter Bruegel der Ältere|Jan van Eyck|Albrecht Dürer|
+Welches Element hat die Ordnungszahl 26?|Eisen|Kupfer|Nickel|Zink|
+Wie lautet der botanische Name des Weihnachtssterns?|Euphorbia pulcherrima|Helleborus niger|Ilex aquifolium|Viscum album|
+Welche Stadt war Hauptstadt des Byzantinischen Reichs?|Konstantinopel|Athen|Ravenna|Alexandria|
+Wie heißt die Hauptstadt der Mongolei?|Ulaanbaatar|Bischkek|Taschkent|Astana|`]
+.map(t=>t.trim().split('\n').map(l=>l.split('|')));
+
+const LAD={15:[100,200,300,500,1000,2000,5000,10000,20000,50000,100000,200000,300000,500000,1e6],8:[100,500,1000,5000,20000,100000,300000,1e6]};
+const SAFE={15:[5,10],8:[3,5]};
+const NAMES=['Team Tannenbaum','Team Lebkuchen','Team Schneemann','Team Rentier'];
+const $=s=>document.querySelector(s),main=$('#main'),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Number(n).toLocaleString('de-DE');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S={view:'start',n:2,len:15,names:NAMES.slice()},used=load('wm-used',[]),old=load('wm-game',null),sound=true,ac,tick,lockT;
+
+const tone=(fs,d=.18,type='triangle')=>{if(!sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.16,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d*1.8);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*2)})}catch(e){}};
+
+const lad=()=>LAD[S.len],won=t=>t.lvl?lad()[t.lvl-1]:0,T=()=>S.teams[S.cur];
+const safe=l=>SAFE[S.len].filter(x=>x<=l).pop()||0;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const Q=()=>BANK[S.q[0]][S.q[1]];
+
+function draw(){
+  const tier=Math.min(4,Math.floor(T().lvl/S.len*5));
+  let free=BANK[tier].map((_,i)=>i).filter(i=>!used.includes(tier+'-'+i));
+  if(!free.length){used=used.filter(k=>k[0]!=tier);free=BANK[tier].map((_,i)=>i)}
+  const i=free[Math.random()*free.length|0];
+  used.push(tier+'-'+i);save('wm-used',used);
+  Object.assign(S,{q:[tier,i],ord:shuf([1,2,3,4]),off:[],sel:-1,phase:'ask',msg:'',left:0,quit:false});
+}
+function begin(){
+  S.teams=S.names.slice(0,S.n).map((x,i)=>({name:x.trim()||NAMES[i],lvl:0,out:false,j:{h:1,f:1,t:1}}));
+  S.cur=0;S.view='play';draw();render('a0');tone([392,523,659]);
+}
+function next(){
+  if(S.teams.every(t=>t.out)){S.view='end';save('wm-game',null);old=null;render('again');tone([523,659,784,1047],.2);return}
+  do S.cur=(S.cur+1)%S.teams.length;while(T().out);
+  draw();render('a0');
+}
+const act={
+  setup(){S.view='setup';render('go')},
+  start(){S.view='start';render('setup')},
+  resume(){S=old;S.view='play';if(S.phase==='lock'){S.phase='ask'}S.left=0;render('a0')},
+  go:begin,again(){S.view='setup';render('go')},
+  snd(){sound=!sound;render('snd')},
+  full(){const r=document.documentElement,f=r.requestFullscreen||r.webkitRequestFullscreen;try{if(document.fullscreenElement)document.exitFullscreen();else{const p=f.call(r);p&&p.catch(()=>{})}}catch(e){}},
+  h(){const j=T().j;if(S.phase!=='ask'||!j.h)return;j.h=0;S.off=shuf([0,1,2,3].filter(i=>S.ord[i]!==1)).slice(0,2);if(S.off.includes(S.sel))S.sel=-1;tone([659,494]);render('a'+[0,1,2,3].find(i=>!S.off.includes(i)))},
+  f(){const j=T().j;if(S.phase!=='ask'||!j.f)return;j.f=0;S.left=45;tone([523,659]);clock();render('a0')},
+  t(){const j=T().j;if(S.phase!=='ask'||!j.t)return;j.t=0;draw();tone([440,554]);render('a0')},
+  quit(){if(S.phase!=='ask'||!T().lvl)return;if(!S.quit){S.quit=true;render('quit');return}T().out=true;S.phase='shown';S.took=true;S.left=0;tone([523,659,784]);render('next')},
+  next(){if(S.phase==='shown'){S.took=false;next()}}
+};
+function clock(){clearInterval(tick);tick=setInterval(()=>{if(S.view!=='play'||S.left<=0){clearInterval(tick);return}S.left--;const e=$('#clk');if(e)e.textContent=S.left;if(S.left===0){tone([330,262]);render(cur())}},1000)}
+const cur=()=>document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:'';
+function pick(i){
+  if(S.view!=='play'||S.phase!=='ask'||S.off.includes(i))return;
+  S.quit=false;
+  if(S.sel!==i){S.sel=i;tone([587]);render('a'+i);return}
+  S.phase='lock';S.left=0;render('a'+i);tone([196,196,220,220,247],.32,'sine');
+  clearTimeout(lockT);lockT=setTimeout(reveal,1900);
+}
+function reveal(){
+  const t=T(),ok=S.ord[S.sel]===1;S.phase='shown';
+  if(ok){t.lvl++;if(t.lvl===S.len)t.out=true;tone(t.out?[523,659,784,1047,1319]:[523,659,784],.13)}
+  else{t.lvl=safe(t.lvl);t.out=true;tone([247,208,165],.25)}
+  render('next');
+}
+
+const btn=(k,l,c='',x='')=>`<button data-k="${k}" class="${c}" ${x}>${l}</button>`;
+function tools(){return btn('snd',sound?'Ton aus':'Ton an')+btn('full','Vollbild')}
+function note(){
+  if(S.phase==='lock')return '<span class="wait">Eingeloggt …</span>';
+  if(S.phase==='shown'){const t=T(),q=Q(),p=fmt(won(t))+' Punkte';
+    if(S.took)return `<strong>${esc(t.name)} hört auf</strong> und nimmt ${p} mit. Richtig wäre: ${esc(q[1])}.`;
+    if(S.ord[S.sel]===1)return `<strong>${t.lvl===S.len?'Eine Million! Der Stern leuchtet!':'Richtig!'}</strong> ${esc(t.name)} steht bei ${p}. ${esc(q[5])}`;
+    return `<strong>Leider falsch.</strong> Richtig ist: ${esc(q[1])}. ${esc(q[5])} ${esc(t.name)} scheidet mit ${p} aus.`}
+  if(S.left)return `<strong>Familienrat:</strong> Alle dürfen mitreden. Noch <span id="clk">${S.left}</span> Sekunden.`;
+  if(S.quit)return `Wirklich aufhören und ${fmt(won(T()))} Punkte mitnehmen? Noch einmal drücken.`;
+  if(S.sel>=0)return `<strong>${'ABCD'[S.sel]}</strong> gewählt. Zum Einloggen noch einmal drücken.`;
+  return 'Antwort anklicken.';
+}
+function render(f){
+  app.className=S.view;let h='';
+  if(S.view==='start')h=`<h1>Die Weihnachtsmillion</h1><p>100 Fragen, vier Antworten, drei Joker. Welches Team bringt den Stern zum Leuchten?</p>
+    <div class="row">${btn('setup','Hier spielen','main')}${old?btn('resume','Spiel fortsetzen'):''}</div>
+    <p class="small">Mit der Fernbedienung auf eine Antwort klicken, zum Einloggen noch einmal klicken.</p>`;
+  else if(S.view==='setup')h=`<h2>Wer spielt mit?</h2><div class="row">${[1,2,3,4].map(n=>btn('n'+n,n+(n>1?' Teams':' Team'),'',`aria-pressed="${S.n===n}"`)).join('')}</div>
+    <div class="teams">${S.names.slice(0,S.n).map((x,i)=>`<input id="name${i}" data-k="i${i}" maxlength="22" aria-label="Name von Team ${i+1}" value="${esc(x)}">`).join('')}</div>
+    <div class="row">${btn('l8','Kurz, 8 Stufen','',`aria-pressed="${S.len===8}"`)}${btn('l15','Lang, 15 Stufen','',`aria-pressed="${S.len===15}"`)}</div>
+    <p class="small">Die Teams wechseln sich Frage für Frage ab. Wer falsch antwortet, fällt auf die letzte Sicherheitsstufe zurück und scheidet aus.</p>
+    <div class="row">${btn('go','Los geht’s','main')}${tools()}${btn('start','Zurück')}</div>`;
+  else if(S.view==='play'){const t=T(),q=Q(),a=S.phase==='ask',stage=S.phase==='shown'&&!S.took&&S.ord[S.sel]===1?t.lvl-1:t.lvl;
+    h=`<div class="bar">${S.teams.map((x,i)=>`<span class="${i===S.cur?'on':x.out?'out':''}">${esc(x.name)}: ${fmt(won(x))}</span>`).join('')}<div class="tl">${tools()}</div></div>
+    ${a||S.phase==='lock'?`<p class="lv small">Es geht um ${fmt(lad()[stage])} Punkte</p>`:''}
+    <div id="q">${esc(q[0])}</div>
+    <div class="ans">${S.ord.map((o,i)=>`<button data-k="a${i}" ${a?'':'disabled'} class="tag ${S.off.includes(i)?'off':S.phase==='shown'&&o===1?'ok':S.phase==='shown'&&i===S.sel?'no':i===S.sel?'sel'+(S.phase==='lock'?' wait':''):''}"><b>${'ABCD'[i]}</b><span>${esc(q[o])}</span></button>`).join('')}</div>
+    <p class="note" aria-live="polite">${note()}</p>
+    <div class="row">${S.phase==='shown'?btn('next',S.teams.every(x=>x.out)?'Zur Siegerehrung':'Weiter','main'):btn('h','50:50','',a&&t.j.h?'':'disabled')+btn('f','Familienrat','',a&&t.j.f?'':'disabled')+btn('t','Andere Frage','',a&&t.j.t?'':'disabled')+btn('quit','Aufhören','',a&&t.lvl?'':'disabled')}</div>`;
+    save('wm-game',S)}
+  else if(S.view==='end'){const r=S.teams.slice().sort((a,b)=>b.lvl-a.lvl),w=r.filter(x=>x.lvl===r[0].lvl);
+    h=`<h1>${w.length>1?'Gleichstand!':esc(w[0].name)+(r.length>1?' gewinnt!':', gut gespielt!')}</h1><ol class="res">${r.map(x=>`<li><span>${esc(x.name)}</span><span>${fmt(won(x))}</span></li>`).join('')}</ol><p>Frohe Weihnachten euch allen!</p><div class="row">${btn('again','Noch eine Runde','main')}${btn('start','Startseite')}</div>`}
+  main.innerHTML=h;tree();
+  let e=f&&main.querySelector(`[data-k="${f}"]`);
+  if(f&&(!e||e.disabled||e.classList.contains('off')))e=main.querySelector('.tag:not(.off):not(:disabled),button.main');
+  if(e)e.focus();
+}
+
+function tree(){
+  const n=S.len,L=LAD[n],t=S.view==='play'?T():null,done=t?t.lvl:S.view==='end'?Math.max(...S.teams.map(x=>x.lvl)):n;
+  let g='';
+  for(let i=0;i<n;i++){const k=i/(n-1),y=408-k*358,x=150+(i%2?-1:1)*(14+(1-k)*62),on=i<done,c=t&&!t.out&&i===done,s=SAFE[n].includes(i+1);
+    if(i===n-1){g+=`<path transform="translate(150 42) scale(${on||c?1.25:1})" d="M0-24 6-8 23-7 10 4 14 21 0 12-14 21-10 4-23-7-6-8Z" fill="${on?'#ffc94d':c?'#fff':'#a8873f'}"/><text x="150" y="13" text-anchor="middle">1 Million</text>`;continue}
+    const r=c?12:s?10.5:8.5;
+    g+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${on?'#ffc94d':c?'#fff':'#c23a4c'}" ${s?'stroke="#fff3dd" stroke-width="2.5"':''}/><circle cx="${x-r*.3}" cy="${y-r*.3}" r="${r*.25}" fill="#fff" opacity=".7"/><text x="${x+(i%2?1:-1)*17}" y="${y+5}" text-anchor="${i%2?'start':'end'}" ${c?'style="font-size:18px;fill:#ffc94d"':''}>${fmt(L[i])}</text>`}
+  $('#tree').innerHTML=`<svg viewBox="0 -4 300 474"><ellipse cx="150" cy="458" rx="105" ry="9" fill="#3d0815"/><path d="M134 425h32v34h-32z" fill="#7a4a2a"/><path d="M152 425h14v34h-14z" fill="#5b3419"/>
+  <path d="M150 48C168 100 200 135 226 158Q208 166 196 164C216 212 246 250 266 272Q246 282 230 279C250 330 276 380 296 414Q222 440 150 438 78 440 4 414C24 380 50 330 70 279Q54 282 34 272C54 250 84 212 104 164 92 166 74 158 100 135 132 100 150 48Z" fill="#1d5a3c"/>
+  <path d="M150 48C168 100 200 135 226 158Q208 166 196 164C216 212 246 250 266 272Q246 282 230 279C250 330 276 380 296 414Q240 434 186 437C226 330 190 160 150 48Z" fill="#13432c"/>${g}</svg>`;
+}
+
+/* --- Steuerung: Fernbedienung, Tastatur, Farbtasten --- */
+function run(k){
+  if(!k)return;
+  if(/^a\d$/.test(k))return pick(+k[1]);
+  if(/^n\d$/.test(k)){S.n=+k[1];return render(k)}
+  if(/^l\d+$/.test(k)){S.len=+k.slice(1);return render(k)}
+  if(Object.prototype.hasOwnProperty.call(act,k))act[k]();
+}
+main.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b&&!b.disabled)run(b.dataset.k)});
+main.addEventListener('input',e=>{if(/^name\d$/.test(e.target.id))S.names[+e.target.id[4]]=e.target.value});
+function move(d){
+  const all=[...main.querySelectorAll('button:not(:disabled):not(.off),input')],a=document.activeElement;
+  if(!all.includes(a)){all[0]&&all[0].focus();return}
+  const r=a.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let best,bs=1e9;
+  for(const e of all){if(e===a)continue;const q=e.getBoundingClientRect(),dx=q.left+q.width/2-cx,dy=q.top+q.height/2-cy;
+    const v=d==='up'||d==='down',m=d==='up'?-dy:d==='down'?dy:d==='left'?-dx:dx;
+    if(m<8||(!v&&Math.abs(dy)>r.height*.6))continue;
+    const s=m*(v?2:1)+Math.abs(v?dx:dy);if(s<bs){bs=s;best=e}}
+  if(best){best.focus();best.scrollIntoView({block:'nearest'})}
+}
+addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return;
+  const inp=e.target.tagName==='INPUT',c=e.keyCode,ar={37:'left',38:'up',39:'right',40:'down'}[c];
+  if(ar){if(inp&&(c===37||c===39))return;e.preventDefault();move(ar);return}
+  if(inp){if(c===13){e.preventDefault();move('down')}return}
+  if(c===13&&!main.contains(document.activeElement)){move('down');return}
+  if(S.view!=='play'||e.repeat)return;
+  const i='1234'.indexOf(e.key)>=0?'1234'.indexOf(e.key):'abcd'.indexOf(String(e.key).toLowerCase())>=0&&e.key.length===1?'abcd'.indexOf(e.key.toLowerCase()):c>=403&&c<=406?c-403:-1;
+  if(i>=0){e.preventDefault();pick(i)}
+});
+
+render('setup');
+}
+</script></body></html>
