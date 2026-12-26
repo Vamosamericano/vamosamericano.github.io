@@ -696,7 +696,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
     </div>
     <div class="panel">
       <h3>Team-Speicher</h3>
-      <div id="c-off"><label for="c-code">Team-Code</label><div class="addrow"><input id="c-code" placeholder="Euer Code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="btn pri" id="c-go">Verbinden</button></div><p class="help">Nur für Teams mit Code: einmal pro Handy eingeben, danach sind Kader und ewige Tabelle online gespeichert und auf allen Handys gleich. Ohne Code bleibt alles auf diesem Handy, außer du gehst live.</p></div>
+      <div id="c-off"><label for="c-code">Team-Code</label><div class="addrow"><input id="c-code" placeholder="Euer Code" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="btn pri" id="c-go">Verbinden</button></div><p class="help">Nur für Teams mit Code: einmal pro Handy eingeben, danach sind Kader und ewige Tabelle online gespeichert und auf allen Handys gleich. Namen und Turniere, die vorher auf diesem Handy waren, kommen nicht ins Team. Ohne Code bleibt alles auf diesem Handy, außer du gehst live.</p></div>
       <div id="c-on" hidden><p style="margin:0" id="c-st" role="status"></p><div class="tact"><button type="button" class="btn sm" id="c-sync">Jetzt abgleichen</button><button type="button" class="btn sm" id="c-copy">Code kopieren</button><button type="button" class="btn sm" id="c-leave">Team verlassen</button></div><div id="c-live" hidden><p class="help" style="margin-top:16px">Euer Team ist gerade live, auf dem Fernseher und hinter dem QR-Code sichtbar.</p><div class="tact"><button type="button" class="btn sm" id="c-lend">Live beenden</button></div></div></div>
     </div>
     <div class="panel">
@@ -1182,15 +1182,24 @@ async function leaveTeam(){
   clearTimeout(syT);clearTimeout(liveT);tReset();S=base();S.tid=mkid();view.ri=0;view.story={kind:'winner',theme:'night',pid:null};
   E={code:'',t:{},pend:[],skip:false,on:false,lid:'',lh:'',team:0,gk:E.gk||''};K={names:[],here:[]};kEdit=false;syErr='';syAt=0;tMode='heute';eKind='';
   G={wertung:'einfach',saison:'alle',an:false,id:'',name:''};eZeit='';gSave();$('#k-such').value='';
-  eSave();kSave();save();fillSetup();render();cDraw();toast('Du hast das Team verlassen. Auf diesem Gerät ist jetzt alles leer');
+  const zur=gastLoad();eSave();kSave();save();fillSetup();render();cDraw();toast(zur?'Du hast das Team verlassen. Deine eigenen Namen und Turniere sind wieder da':'Du hast das Team verlassen. Auf diesem Gerät ist jetzt alles leer');
+}
+const GAK='americano-gast-v1',gastSave=o=>{try{if(Object.keys(o.t).length||o.names.length)localStorage.setItem(GAK,JSON.stringify(o));else localStorage.removeItem(GAK)}catch(e){}};
+function gastLoad(){
+  try{const j=JSON.parse(localStorage.getItem(GAK)||'null');localStorage.removeItem(GAK);if(!j)return false;
+    Object.entries(j.t||{}).forEach(([id,p])=>{if(okT(p))E.t[id]=p});K={names:(j.names||[]).map(String),here:(j.here||[]).map(String)};return true}catch(e){return false}
 }
 async function connect(){
   const code=$('#c-code').value.trim(),b=$('#c-go');if(!code)return;b.disabled=true;
   try{
     const r0=await rpc('team_laden',{p_code:code});if(E.on&&!E.code)await liveStop();
     E.team=r0&&r0.team||0;if(S.left){if(S.left===E.team){S.noEw=false;delete S.left}save()}
-    E.code=code.toUpperCase();E.pend=[];if(K.names.length)E.pend.push({t:'add',n:K.names.slice()});
-    Object.keys(E.t).forEach(id=>E.pend.push({t:'save',id}));eSave();$('#c-code').value='';toast('Verbunden');await sync();
+    // Zwei getrennte Raeume: Namen und Turniere von diesem Geraet kommen nicht ins Team, sie liegen bis zum Verlassen beiseite
+    const drin=S.tid&&(r0&&r0.turniere||[]).some(p=>p.id===S.tid),gast=S.list.length&&!S.sample&&!drin;
+    if(!E.code)gastSave({t:E.t,names:K.names,here:K.here});
+    if(gast){S.noEw=true;save()}
+    E.code=code.toUpperCase();E.pend=[];E.t={};K={names:[],here:[]};$('#c-code').value='';merge(r0||{});
+    toast(gast?'Verbunden. Das offene Turnier zählt nicht fürs Team, starte dafür ein neues':'Verbunden');await sync();
   }catch(e){toast(e.message==='CODE_FALSCH'?'Der Code stimmt nicht':'Keine Verbindung, versuch es gleich nochmal')}
   b.disabled=false;cDraw();
 }
@@ -1269,7 +1278,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='31.3';
+const VER='31.4';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');

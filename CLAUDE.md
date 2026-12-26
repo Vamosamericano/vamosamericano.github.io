@@ -42,6 +42,7 @@ Sehr lange Zeilen (Schrift, Logo) nicht komplett ausgeben, lieber gezielt mit `g
 - „Satz bis 6“: 1 Punkt pro gewonnenem Satz, bei Gleichstand entscheidet das Spielverhältnis. Nur diese Turniere zählen für die ewige Tabelle, „Feste Summe“ nicht.
 - Club-Wertung der Rangliste: 3 Punkte pro Sieg, 2 fürs Mitspielen, 5/3/1 für die ersten drei.
 - Ohne Team-Code kann jeder eigene Turniere spielen und live teilen, sieht aber nichts vom Team.
+- Handy und Team sind getrennte Räume: Beim Verbinden mit einem Team-Code wird nichts vom Handy hochgeladen (`connect`, `gastSave`, `gastLoad`). Spieler kommen nur ins Team, wenn sie danach eingetragen werden.
 - Mexicano: keine Vorschau der nächsten Runde, weil sie von der Tabelle abhängt.
 - Auf Wunsch entfernt, nicht wieder einbauen: Sprachansage und Modus „Bis 21 Punkte“. Konfetti gibt es nur noch am Turnierende, nicht in den Story-Bildern.
 
