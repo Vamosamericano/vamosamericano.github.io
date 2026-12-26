@@ -633,7 +633,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
     <div class="panel">
       <div class="thead"><h3>Tabelle</h3><span class="mut" id="t-sub"></span></div>
       <div class="seg" id="t-mode" style="margin-bottom:14px"><button type="button" data-v="heute" aria-pressed="true">Heute</button><button type="button" data-v="ewig" aria-pressed="false">Ewige Tabelle</button></div>
-      <div id="t-ew" hidden><div class="seg" id="e-kind" style="margin-bottom:14px"><button type="button" data-v="set">Satz bis 6</button><button type="button" data-v="race">Bis 21 Punkte</button></div><select id="e-zeit" hidden aria-label="Zeitraum" style="margin-bottom:14px"></select><div class="podium" id="e-pod" hidden></div><ol class="lb" id="e-body"></ol><p class="help" id="e-rule"></p><div class="tact"><button class="btn pri" id="e-teil" hidden>Rangliste zeigen und teilen</button><button class="btn" id="e-copy">Für WhatsApp kopieren</button></div>
+      <div id="t-ew" hidden><div class="seg" id="e-kind" style="margin-bottom:14px"><button type="button" data-v="set">Satz bis 6</button><button type="button" data-v="race">Bis 21 Punkte</button><button type="button" data-v="sum" hidden>Punkte</button></div><div id="e-club" hidden></div><select id="e-zeit" hidden aria-label="Zeitraum" style="margin-bottom:14px"></select><div class="podium" id="e-pod" hidden></div><ol class="lb" id="e-body"></ol><p class="help" id="e-rule"></p><div class="tact"><button class="btn pri" id="e-teil" hidden>Rangliste zeigen und teilen</button><button class="btn" id="e-copy">Für WhatsApp kopieren</button></div>
         <div id="e-kart" hidden><h3 style="margin:26px 0 4px">Spielerkarten</h3><p class="help" style="margin:0 0 12px">Tippe auf einen Namen für Profil und Abzeichen.</p><div class="chips" id="e-kc"></div></div><h3 id="e-h" style="margin:26px 0 12px">Alle Turniere</h3><div id="e-list"></div></div>
       <div id="t-heute">
       <div class="champ" id="champ" hidden><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M7 4h10v4a5 5 0 0 1-10 0z" fill="#f3e6d9"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3" fill="none" stroke="#f3e6d9" stroke-width="1.8"/><path d="M12 13v4M8.5 20h7" stroke="#f3e6d9" stroke-width="2" stroke-linecap="round"/></svg><div><b id="champ-t"></b><span>Glückwunsch zum Turniersieg</span></div></div>
@@ -1128,14 +1128,18 @@ function op(o){
   E.pend.push(o);eSave();cDraw();clearTimeout(syT);syT=setTimeout(sync,700);
 }
 function record(){
-  if(LV||S.sample||!S.set||!S.tid||S.noEw)return;
+  if(LV||S.sample||!S.tid||S.noEw)return;
+  const su=CL()&&!S.set;if(!S.set&&!su)return;
+  if(su&&!S.fixed){if(isP(E.t[S.tid]))rmT(S.tid);return}
   const m=[];S.list.forEach((r,i)=>r.m.forEach(x=>{if(isDone(x))m.push([i+1,x.a.map(nm),x.b.map(nm),x.sa,x.sb])}));
   const old=E.t[S.tid];
   if(!m.length){if(old)rmT(S.tid);return}
-  const p={n:S.name||'Americano',d:S.created,f:finished(),m,...(S.race?{k:'21'}:{}),...(ST()?{st:ST()}:{})},key=x=>JSON.stringify([x.n,x.d,x.f,x.m,x.k]);
+  const p={n:S.name||'Americano',d:S.created,f:finished(),m,...(S.race?{k:'21'}:{}),...(su?{k:'sum',s:S.pts}:{}),...(su&&finished()?{r:top3(m)}:{}),...(ST()?{st:ST()}:{})},key=x=>JSON.stringify([x.n,x.d,x.f,x.m,x.k].concat(x.r?[x.r]:[]));
   if(old&&key(old)===key(p))return;
   E.t[S.tid]=p;eSave();op({t:'save',id:S.tid});
 }
+// Die ersten drei als Verweis auf ein Spiel von ihnen, damit Umbenennen nichts verstellt
+const top3=m=>ranked(stats()).slice(0,3).map(q=>{for(let i=0;i<m.length;i++)for(const s of [1,2]){const j=m[i][s].indexOf(q.name);if(j>=0)return [i,s,j]}return null}).filter(Boolean);
 function rmT(id){delete E.t[id];eSave();op({t:'rm',id})}
 async function rpc(fn,body){
   const c=new AbortController(),to=setTimeout(()=>c.abort(),12000);
@@ -1205,7 +1209,7 @@ async function connect(){
     const drin=S.tid&&(r0&&r0.turniere||[]).some(p=>p.id===S.tid),gast=S.list.length&&!S.sample&&!drin;
     if(!E.code)gastSave({t:E.t,names:K.names,here:K.here});
     if(gast){S.noEw=true;save()}
-    E.code=code.toUpperCase();E.pend=[];E.t={};K={names:[],here:[]};$('#c-code').value='';merge(r0||{});
+    E.code=code.toUpperCase();E.pend=[];E.t={};K={names:[],here:[]};$('#c-code').value='';if(CL()&&!S.list.length)S.pts=21;merge(r0||{});if(CL())fillSetup();
     toast(gast?'Verbunden. Das offene Turnier zählt nicht fürs Team, starte dafür ein neues':'Verbunden');await sync();
   }catch(e){toast(e.message==='CODE_FALSCH'?'Der Code stimmt nicht':'Keine Verbindung, versuch es gleich nochmal')}
   b.disabled=false;cDraw();
@@ -1286,7 +1290,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='31.8';
+const VER='32.0';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1360,7 +1364,7 @@ function tvIdle(r){const no=LV==='------'||!!(r&&r.falsch),h=$('#tv-h'),p=$('#tv
 // Klick oder OK waehrend ein Turnier laeuft: Code wechseln, nach einer Minute zurueck
 function tvWechsel(){if(document.body.classList.contains('lvoff'))return;clearTimeout(tvPick);tvPick=setTimeout(()=>{tvPick=0;$('#tv-c').value='';if(S.list.length)document.body.classList.remove('lvoff');tvIdle()},60000);document.body.classList.add('lvoff');tvIdle()}
 const rgUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'rangliste/?'+G.id;
-function rgDraw(){$('#rg-s').value=G.saison;$('#rg-b').value=G.wertung;$('#rg-w').textContent=wText(G.wertung==='club')+'.';$('#rg-a').checked=G.an;const on=G.an&&!!G.id;$('#rg-on').hidden=$('#rg-sh').hidden=!on;if(on){$('#rg-u').textContent=rgUrl();$('#rg-qr').innerHTML=qrSvg(rgUrl())}}
+function rgDraw(){$('#rg-s').value=G.saison;$('#rg-b').value=G.wertung;$('#rg-w').textContent=wText(G.wertung==='club')+'.'+(CL()?' Saison und Punkte hier gelten nur für „Satz bis 6“. Punkte-Turniere haben ihre eigene Regel.':'');$('#rg-a').checked=G.an;const on=G.an&&!!G.id;$('#rg-on').hidden=$('#rg-sh').hidden=!on;if(on){$('#rg-u').textContent=rgUrl();$('#rg-qr').innerHTML=qrSvg(rgUrl())}}
 async function rgLoad(){if(!E.code)return;const c=E.code;try{const r=await rpc('rang_info',{p_code:c});if(E.code!==c)return;gSet(r);gSave();rgDraw();renderEwig()}catch(e){}}
 async function rgSend(){
   const c=E.code,b={p_code:c,p_an:$('#rg-a').checked,p_wertung:$('#rg-b').value,p_saison:$('#rg-s').value};if(!c)return;$('#rg-m').textContent='Wird gespeichert …';$$('#rang select,#rang input').forEach(x=>x.disabled=true);
@@ -1383,9 +1387,9 @@ const GK='americano-rang-v1',gSave=()=>{if(LV)return;try{localStorage.setItem(GK
 const gSet=j=>{if(j)G={wertung:j.wertung==='club'?'club':'einfach',saison:['monat','quartal','jahr'].includes(j.saison)?j.saison:'alle',an:!!j.an,id:/^\d{6}$/.test(j.id)?j.id:'',name:String(j.name||'').slice(0,60)}};
 const zKey=(d,s)=>{const x=new Date(d),y=x.getFullYear(),m=x.getMonth();return s==='monat'?y+'-'+String(m+1).padStart(2,'0'):s==='quartal'?y+'-Q'+(Math.floor(m/3)+1):s==='jahr'?String(y):''};
 const zName=k=>/Q/.test(k)?k.slice(6)+'. Quartal '+k.slice(0,4):/-/.test(k)?new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('de-DE',{month:'long',year:'numeric'}):k;
-const zNow=()=>G.saison==='alle'?'alle':eZeit||zKey(Date.now(),G.saison);
-const isR=p=>p.k==='21',eK=()=>eKind||(S.race?'race':'set');
-const eList=()=>Object.entries(E.t).filter(x=>isR(x[1])===(eK()==='race')&&(zNow()==='alle'||zKey(x[1].d,G.saison)===zNow())).sort((a,b)=>b[1].d-a[1].d);
+const zNow=()=>G.saison==='alle'||eK()==='sum'?'alle':eZeit||zKey(Date.now(),G.saison);
+const isR=p=>p.k==='21',isP=p=>!!p&&p.k==='sum',eA=p=>isR(p)?'race':isP(p)?'sum':'set',eK=()=>eKind||(S.race?'race':CL()&&(S.list.length?!S.set:Object.values(E.t).some(isP))?'sum':'set');
+const eList=()=>Object.entries(E.t).filter(x=>eA(x[1])===eK()&&(zNow()==='alle'||zKey(x[1].d,G.saison)===zNow())).sort((a,b)=>b[1].d-a[1].d);
 const winner=p=>Object.values(tally([p])).sort(cmpE)[0];
 // Wertung: "einfach" = 1 Punkt pro Sieg wie bisher, "club" = 3 pro Sieg, 2 fuers Mitspielen, dazu 5/3/1 fuer die ersten drei eines beendeten Turniers
 const BON=[5,3,1];
@@ -1395,10 +1399,12 @@ const eRank=()=>werte(eList().map(x=>x[1]),eK()!=='race'&&G.wertung==='club');
 function renderEwig(){
   const ew=tMode==='ewig';$('#t-ew').hidden=!ew;$('#t-heute').hidden=ew;$('#p-mx').hidden=ew||!S.list.length;$$('#t-mode button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===tMode)));
   if(!ew)return;
-  const rc=eK()==='race';$('#e-kind').hidden=!S.race&&!Object.values(E.t).some(isR);$$('#e-kind button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.v==='race')===rc)));
-  const zs=$('#e-zeit');zs.hidden=G.saison==='alle';if(G.saison!=='alle'){const now=zKey(Date.now(),G.saison),a=[...new Set([now,...Object.values(E.t).map(p=>zKey(p.d,G.saison))])].filter(k=>k<=now).sort().reverse();if(eZeit&&eZeit!=='alle'&&!a.includes(eZeit))eZeit='';zs.innerHTML=a.map(k=>`<option value="${k}">${esc(zName(k))}${k===now?' (läuft)':''}</option>`).join('')+'<option value="alle">Alle Zeiten</option>';zs.value=zNow()}
+  const rc=eK()==='race',su=eK()==='sum',hr=S.race||Object.values(E.t).some(isR);$('#e-kind').hidden=!hr&&!CL();$('#e-kind [data-v=race]').hidden=!hr;$('#e-kind [data-v=sum]').hidden=!CL();$$('#e-kind button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===eK())));
+  $('#e-club').hidden=!su;$('#e-body').hidden=$('#e-rule').hidden=su;
+  if(su){if(window.Club)Club.zeig($('#e-club'),{t:Object.values(E.t).filter(isP),kz:n=>{const o={};n.forEach(x=>o[x]=kz(x));return o},key:'t'+E.team});else{clubLaden();$('#e-club').innerHTML='<p class="help">Rangliste wird geladen. Beim ersten Mal ist dafür Internet nötig.</p>'}}
+  const zs=$('#e-zeit');zs.hidden=su||G.saison==='alle';if(!su&&G.saison!=='alle'){const now=zKey(Date.now(),G.saison),a=[...new Set([now,...Object.values(E.t).map(p=>zKey(p.d,G.saison))])].filter(k=>k<=now).sort().reverse();if(eZeit&&eZeit!=='alle'&&!a.includes(eZeit))eZeit='';zs.innerHTML=a.map(k=>`<option value="${k}">${esc(zName(k))}${k===now?' (läuft)':''}</option>`).join('')+'<option value="alle">Alle Zeiten</option>';zs.value=zNow()}
   $('#e-teil').hidden=!E.code;
-  const L=eList(),R=eRank(),top=Math.max(1,...R.map(x=>x.p)),pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+  const L=eList(),R=su?[]:eRank(),top=Math.max(1,...R.map(x=>x.p)),pl=(n,a,b)=>`${n} ${n===1?a:b}`;
   const pf=VT()&&!rc;$('#t-ew').classList.toggle('pfok',pf);$('#t-sub').textContent=pl(L.length,'Turnier','Turniere');
   const eav=x=>{const q=K.names.findIndex(n=>same(n,x.n));return neon(kz(x.n),q>=0?q:[...x.k].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%PAL.length)},cup=x=>x.w?`<span class="cup" title="${x.w}× Turniersieg"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path d="${GL.trophy[1]}" fill="currentColor"/></svg>${x.w}</span>`:'';
   podium('#e-pod',R.map(x=>({av:eav(x),n:x.n,p:x.p,u:rc?(x.p===1?'Sieg':'Siege'):x.p===1?'Punkt':'Punkte',r:`${x.gf}:${x.ga} (${sg(x.gf-x.ga)})`,s:`${pl(x.t,'Turnier','Turniere')}${x.w?', '+x.w+'× gewonnen':''}`})),'#e-body');
@@ -1406,14 +1412,17 @@ function renderEwig(){
   $('#e-rule').textContent=!R.length?'Noch leer. Sobald das erste Ergebnis eines Turniers fertig ist, steht es hier.':rc?'Alle Turniere bis 21 zusammen: erst Siege, dann Punkteverhältnis. Fertige Spiele von heute sind schon drin.':(zNow()==='alle'?'Alle Turniere zusammen: ':zName(zNow())+': ')+`${wText(G.wertung==='club')}. Bei gleichen Punkten zählt das Spielverhältnis. Fertige Sätze von heute sind schon drin.`;
   if(pf){$$('#e-pod .pd').forEach(d=>{d.dataset.pf=d.querySelector('.pn').textContent;d.setAttribute('role','button');d.tabIndex=0});if(R.length)$('#e-rule').textContent='Tippe auf einen Namen für Profil und Abzeichen. '+$('#e-rule').textContent}
   $('#e-kart').hidden=!(pf&&K.names.length);$('#e-kc').innerHTML=pf?K.names.slice().sort((a,b)=>a.localeCompare(b,'de')).map(n=>`<button type="button" class="chip" data-pf="${esc(n)}">${kAv(n)}${esc(n)}</button>`).join(''):'';
-  $('#e-copy').hidden=$('#e-h').hidden=!R.length;
+  $('#e-copy').hidden=$('#e-h').hidden=!(su?L:R).length;
   const open=new Set($$('#e-list .tn[open]').map(d=>d.dataset.id)),tm2=t=>t.map(esc).join(' & ');
-  $('#e-list').innerHTML=L.map(([id,p])=>{const w=winner(p);return `<details class="tn" data-id="${esc(id)}"${open.has(id)?' open':''}><summary><span><b>${esc(new Date(p.d).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}))}</b><small>${esc(p.n)} · ${p.f?'Sieger: '+esc(w?w.n:'–'):'nicht zu Ende gespielt'}</small></span></summary>${p.m.map(([r,a,b,x,y])=>`<div class="mr"><i>R${+r}</i><span>${tm2(a)}</span><b>${+x}:${+y}</b><span>${tm2(b)}</span></div>`).join('')}<button type="button" class="btn sm" data-del="${esc(id)}">Turnier löschen</button></details>`}).join('');
+  $('#e-list').innerHTML=L.map(([id,p])=>{const w=su?window.Club&&{n:Club.sieger(p)}:winner(p);return `<details class="tn" data-id="${esc(id)}"${open.has(id)?' open':''}><summary><span><b>${esc(new Date(p.d).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'}))}</b><small>${esc(p.n)} · ${p.f?'Sieger: '+esc(w?w.n:'–'):'nicht zu Ende gespielt'}</small></span></summary>${p.m.map(([r,a,b,x,y])=>`<div class="mr"><i>R${+r}</i><span>${tm2(a)}</span><b>${+x}:${+y}</b><span>${tm2(b)}</span></div>`).join('')}<button type="button" class="btn sm" data-del="${esc(id)}">Turnier löschen</button></details>`}).join('');
 }
 // Extras nur fuer das eigene Team (Team 1): Spielerprofile, Abzeichen und Einlauf am Fernseher
 const VT=()=>!LV&&!!E.code&&E.team===1;
+// Club: jedes andere Team mit Code. Nur dort zaehlen Punkte-Turniere (feste Summe) fuer eine ewige Rangliste, siehe club.js
+const CL=()=>!LV&&!!E.code&&E.team>1;
+let clL=0;function clubLaden(){if(clL)return;clL=1;const s=document.createElement('script');s.src='club.js?'+VER;s.onload=()=>renderEwig();s.onerror=()=>{s.remove();setTimeout(()=>{clL=0},5000)};document.head.appendChild(s)}
 const pfAn=n=>VT()&&K.names.some(x=>same(x,n)); // hat im Team eine Karte
-const pfT=()=>Object.values(E.t).filter(p=>!isR(p)).sort((a,b)=>a.d-b.d);
+const pfT=()=>Object.values(E.t).filter(p=>eA(p)==='set').sort((a,b)=>a.d-b.d);
 function profil(k,T=pfT()){
   const q={n:'',g:0,s:0,gf:0,ga:0,t:0,w:0,f:[],ab:[],mit:{},geg:{},ser:0,null6:0,krimi:0,weiss:0};
   let c=0;const add=(o,n,w)=>{const x=String(n).toLocaleLowerCase('de');if(x===k)return;const z=o[x]=o[x]||{n:String(n),g:0,s:0};z.n=String(n);z.g++;if(w)z.s++};
@@ -1558,7 +1567,7 @@ function segs(){
   const k=S.next||kind();
   $$('#f-fixed button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===k)));
   $('#f-ptsw').hidden=k!=='sum';$('#f-tw').hidden=k!=='time';$('#f-comp').closest('label').hidden=k==='set'||k==='race';
-  $('#f-khelp').textContent=(k==='race'?'Wer zuerst 21 Punkte hat, gewinnt, z. B. 21:15. In der Tabelle zählen erst die Siege, dann das Punkteverhältnis.':k==='set'?'Ein echter Satz: 6 Spiele mit 2 Vorsprung, sonst 7:5 oder Tie-Break 7:6. Sieg = 1 Punkt, bei Gleichstand zählt das Spielverhältnis.'+(VT()?' In eurem Team startet jeder Satz bei 2:2.':''):k==='sum'?'Es wird eine feste Zahl an Punkten ausgespielt, z. B. 14:10 bei 24. Jeder Punkt zählt für die Tabelle.':'Beide Teams zählen Punkte, bis die Zeit um ist.')+(S.next?' Gilt ab dem nächsten Turnier.':'');
+  $('#f-khelp').textContent=(k==='race'?'Wer zuerst 21 Punkte hat, gewinnt, z. B. 21:15. In der Tabelle zählen erst die Siege, dann das Punkteverhältnis.':k==='set'?'Ein echter Satz: 6 Spiele mit 2 Vorsprung, sonst 7:5 oder Tie-Break 7:6. Sieg = 1 Punkt, bei Gleichstand zählt das Spielverhältnis.'+(VT()?' In eurem Team startet jeder Satz bei 2:2.':''):k==='sum'?'Es wird eine feste Zahl an Punkten ausgespielt, z. B. 14:10 bei 24. Jeder Punkt zählt für die Tabelle'+(CL()?' und für die ewige Rangliste.':'.'):'Beide Teams zählen Punkte, bis die Zeit um ist.'+(CL()?' Das zählt nicht für die ewige Rangliste.':''))+(S.next?' Gilt ab dem nächsten Turnier.':'');
   $('#f-mhelp').textContent=S.mode==='mexicano'?'Ab Runde 2 spielen ähnlich Starke zusammen: auf jedem Court Platz 1 und 4 gegen Platz 2 und 3.':'Jede Runde neue Partner, so verteilt, dass jeder mit möglichst vielen Verschiedenen spielt und gegen sie.';
 }
 function chips(){$('#f-chips').innerHTML=S.players.map(p=>`<button type="button" class="chip${p.off?' off':''}" data-id="${esc(p.id)}" aria-pressed="${!p.off}">${AV(p.id)}${esc(p.name)}</button>`).join('')}
@@ -1609,7 +1618,7 @@ $('#e-zeit').addEventListener('change',e=>{eZeit=e.target.value;renderEwig()});
 $('#e-kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eKind=b.dataset.v;renderEwig()}});
 $('#e-list').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
   confirmDlg('Alle Ergebnisse dieses Turniers verschwinden für das ganze Team aus der ewigen Tabelle. Das lässt sich nicht rückgängig machen.',()=>{if(id===S.tid)S.noEw=true;rmT(id);save();renderEwig()},'Turnier löschen?','Löschen')});
-$('#e-copy').addEventListener('click',()=>{const rc=eK()==='race',t='Ewige Tabelle'+(rc?' (bis 21)':zNow()==='alle'?'':', '+zName(zNow()))+'\n'+eRank().map((x,i)=>`${i+1}. ${x.n}  ${x.p} ${rc?(x.p===1?'Sieg':'Siege'):'Pkt'}, ${x.gf}:${x.ga} (${sg(x.gf-x.ga)}), ${x.t} Turnier${x.t===1?'':'e'}`).join('\n');
+$('#e-copy').addEventListener('click',()=>{const rc=eK()==='race',t=eK()==='sum'?window.Club?Club.text():'':'Ewige Tabelle'+(rc?' (bis 21)':zNow()==='alle'?'':', '+zName(zNow()))+'\n'+eRank().map((x,i)=>`${i+1}. ${x.n}  ${x.p} ${rc?(x.p===1?'Sieg':'Siege'):'Pkt'}, ${x.gf}:${x.ga} (${sg(x.gf-x.ga)}), ${x.t} Turnier${x.t===1?'':'e'}`).join('\n');
   try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert, ab in die WhatsApp-Gruppe'),()=>toast('Kopieren geht hier nicht'))}catch(e){toast('Kopieren geht hier nicht')}});
 $('#ren-ok').addEventListener('click',saveRen);$('#ren-no').addEventListener('click',closeRen);$('#ren-del').addEventListener('click',delRen);
 $('#ren-i').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();saveRen()}else if(e.key==='Escape')closeRen()});
@@ -1670,7 +1679,7 @@ $('#f-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#f-fixed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickKind(b.dataset.v);segs();render()});
 $('#f-new').addEventListener('click',()=>{
   const names=parseNames();if(names.length<4){toast('Mindestens 4 Spieler antippen');return}
-  confirmDlg(S.list.length&&!S.sample?S.set&&!S.noEw?'Das laufende Turnier wird ersetzt. Seine fertigen Ergebnisse bleiben in der ewigen Tabelle.':'Das laufende Turnier wird dabei ersetzt.':`${names.length} Spieler, jeder spielt ${perPick(names.length,Math.min(S.courts,names.length>>2),S.want).g} Mal.`,()=>{
+  confirmDlg(S.list.length&&!S.sample?(S.set||CL()&&S.fixed)&&!S.noEw?'Das laufende Turnier wird ersetzt. Seine fertigen Ergebnisse bleiben in der ewigen Tabelle.':'Das laufende Turnier wird dabei ersetzt.':`${names.length} Spieler, jeder spielt ${perPick(names.length,Math.min(S.courts,names.length>>2),S.want).g} Mal.`,()=>{
     const t=Date.now().toString(36);
     S.players=names.map((n,i)=>({id:'p'+t+i,name:n,off:false,c:Math.max(0,K.names.indexOf(n))}));S.list=[];if(S.next)applyKind(S.next);S.created=Date.now();S.sample=false;S.tid=mkid();S.noEw=false;delete S.left;eKind='';S.st=VT()?2:0;
     const b=perPick(names.length,Math.min(S.courts,names.length>>2),S.want);S.per=S.g=b.g;S.rounds=b.r;S.rest=0;

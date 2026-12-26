@@ -21,6 +21,7 @@ Kein Framework, kein Build-Schritt: Was im Ordner liegt, wird so ausgeliefert.
 | `index.html` | die ganze App: CSS, HTML und JavaScript, Schrift und Logo eingebettet |
 | `tv/index.html` | kurze Adresse für den Fernseher, leitet auf `/#tv` oder `/#tv=CODE` weiter |
 | `rangliste/index.html` | öffentliche Rangliste (`/rangliste/?NUMMER`). Enthält Kopien von Funktionen aus `index.html`, z. B. `werte`, `kzMap`, `neon`. Ändert sich dort die Wertung oder das Aussehen der Kürzel, hier mitändern |
+| `club.js` | Punkte-Rangliste für Clubs mit Level, Abzeichen, Spielerkarte und „Dein Abend“. Wird von `index.html` nur im Club (`CL()`) und von `rangliste/index.html` geladen, nie im eigenen Team |
 | `sw.js` | Offline-Speicher, zuerst Netz, dann Speicher |
 
 Sehr lange Zeilen (Schrift, Logo) nicht komplett ausgeben, lieber gezielt mit `grep` und `cut` suchen.
@@ -39,7 +40,8 @@ Sehr lange Zeilen (Schrift, Logo) nicht komplett ausgeben, lieber gezielt mit `g
 ## Regeln der App, die so bleiben sollen
 
 - Alle Spieler haben am Ende gleich viele Spiele.
-- „Satz bis 6“: 1 Punkt pro gewonnenem Satz, bei Gleichstand entscheidet das Spielverhältnis. Nur diese Turniere zählen für die ewige Tabelle, „Feste Summe“ nicht.
+- „Satz bis 6“: 1 Punkt pro gewonnenem Satz, bei Gleichstand entscheidet das Spielverhältnis. Nur diese Turniere zählen für die ewige Tabelle. „Feste Summe“ zählt nur im Club (`CL()`, jedes andere Team mit Code) für eine eigene Rangliste, im eigenen Team nicht.
+- Punkte-Rangliste im Club: jeder erspielte Punkt, 10 fürs Mitspielen, 15/10/5 für die ersten drei. Level gehen nie verloren.
 - Club-Wertung der Rangliste: 3 Punkte pro Sieg, 2 fürs Mitspielen, 5/3/1 für die ersten drei.
 - Ohne Team-Code kann jeder eigene Turniere spielen und live teilen, sieht aber nichts vom Team.
 - Handy und Team sind getrennte Räume: Beim Verbinden mit einem Team-Code wird nichts vom Handy hochgeladen (`connect`, `gastSave`, `gastLoad`). Spieler kommen nur ins Team, wenn sie danach eingetragen werden.
@@ -86,12 +88,12 @@ Mindestens prüfen:
 
 ## Veröffentlichen (nur nach Okay)
 
-1. Versionsnummer an **beiden** Stellen erhöhen: `const VER=` in `index.html` und der Name in der ersten Zeile von `sw.js` (`vamos-americano-31-2` → `vamos-americano-31-3`). Sonst holen sich Handys und Fernseher die neue Version nicht zuverlässig.
+1. Versionsnummer an **beiden** Stellen erhöhen: `const VER=` in `index.html` und der Name in der ersten Zeile von `sw.js` (`vamos-americano-31-2` → `vamos-americano-31-3`). Bei Änderungen an `club.js` auch die Nummer hinter `club.js?` in `rangliste/index.html`. Sonst holen sich Handys und Fernseher die neue Version nicht zuverlässig.
 2. `git fetch`, Branch auf den neuesten Stand bringen, dann nach `main` pushen.
 3. 1 bis 2 Minuten warten, dann `https://vamosamericano.github.io/tv` öffnen. Unten rechts am Code-Feld muss die neue Version stehen.
 4. Bei Problemen den letzten Commit mit `git revert` zurücknehmen und wieder pushen.
 
-Aktueller Stand beim Schreiben dieser Anleitung: Version 31.2.
+Aktueller Stand beim Schreiben dieser Anleitung: Version 32.0.
 
 ## Ideen für später
 
