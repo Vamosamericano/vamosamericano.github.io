@@ -60,8 +60,9 @@ Sehr lange Zeilen (Schrift, Logo) nicht komplett ausgeben, lieber gezielt mit `g
 
 ## Alte Fernseher
 
-Die TV-Seite muss ab **Chrome 69** laufen, viele Fernseher haben alte Browser. Deshalb:
+Die TV-Seite muss ab **Chrome 61** laufen, viele Fernseher haben alte Browser. Deshalb:
 
+- `AbortController` fehlt vor Chrome 66 (`rpc` kommt ohne aus). Vor `gap` immer auch `grid-gap` schreiben.
 - Kein `??`, `?.`, `??=`, `replaceAll`, `.at()`. **Ein einziges davon legt auf alten Geräten die ganze Seite lahm.**
 - `inset`, `aspect-ratio` und `gap` in Flexboxen fehlen dort. Ersatz steht unter den Klassen `.altb` und `.nogap`. Bei neuen TV-Teilen Grid mit `grid-gap` oder `top/right/bottom/left` nehmen.
 - Bewegungen nur mit `transform` und `opacity`.
@@ -79,7 +80,7 @@ Mindestens prüfen:
 2. Handy 390 × 844: ganzes Turnier durchspielen, Seite neu laden, Stand noch da.
 3. Fernseher 1920 × 1080 und 1280 × 720 mit 1, 2, 3 und 4 Courts, langen Namen, 4 bis 19 Spielern, laufend und beendet: nichts abgeschnitten, nichts überlappt.
 4. Bei Änderungen an der Auslosung: viele Kombinationen durchrechnen, alle müssen gleich viele Spiele haben.
-5. Bei TV-Änderungen auch in einem alten Browser, z. B. Electron 4.2.12 (Chrome 69) und 11.5.0 (Chrome 87) von den GitHub-Releases.
+5. Bei TV-Änderungen auch in einem alten Browser, z. B. Electron 2.0.18 (Chrome 61), 4.2.12 (Chrome 69) und 11.5.0 (Chrome 87) von den GitHub-Releases.
 
 ## Datenbank (Supabase)
 
@@ -94,7 +95,7 @@ Mindestens prüfen:
 3. 1 bis 2 Minuten warten, dann `https://vamosamericano.github.io/tv` öffnen. Unten rechts am Code-Feld muss die neue Version stehen.
 4. Bei Problemen den letzten Commit mit `git revert` zurücknehmen und wieder pushen.
 
-Aktueller Stand beim Schreiben dieser Anleitung: Version 32.2.
+Aktueller Stand beim Schreiben dieser Anleitung: Version 32.3.
 
 ## Ideen für später
 
