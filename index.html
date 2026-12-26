@@ -692,6 +692,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
       </div>
     </div>
     <button class="btn pri" id="f-new">Neues Turnier mit diesen Spielern starten</button>
+    <button type="button" class="btn" id="f-zu" hidden>Offenes Turnier schließen</button>
     <div class="panel" id="p-nach">
       <h3>Nachmelden oder rausnehmen</h3>
       <div class="addrow"><input id="f-add" placeholder="Name" maxlength="30" aria-label="Name zum Nachmelden"><button class="btn" id="f-addb">Nachmelden</button></div>
@@ -1246,6 +1247,13 @@ async function liveStart(){
   const b=$('#live-go');b.disabled=true;E.on=true;E.lh='';liveLast='';const ok=await liveSend();b.disabled=false;
   if(!ok){E.on=false;toast('Keine Verbindung, versuch es gleich nochmal')}else toast('Ihr seid live');eSave();liveDraw();
 }
+// Nur im Club: das offene Turnier vom Geraet nehmen, damit keine Namen und Ergebnisse stehen bleiben. Format-Einstellungen bleiben
+async function turnierZu(){
+  if(!CL()||!S.list.length&&!S.players.length)return;
+  const art=eK(),o=S;if(E.on)await liveStop();
+  S=base();['name','courts','pts','fixed','mode','want','set','race','timer','comp'].forEach(k=>S[k]=o[k]);S.tid=mkid();if(o.next)applyKind(o.next);
+  view.ri=0;view.story={kind:'winner',theme:'night',pid:null};eKind=art;tReset();save();fillSetup();render();cDraw();
+}
 async function liveStop(){
   const code=E.code;E.on=false;liveLast='';clearTimeout(liveT);eSave();liveDraw();
   try{await lvEnd(code);E.lv=false;toast('Live beendet')}catch(e){toast('Kein Internet. Versuch es gleich nochmal')}
@@ -1292,7 +1300,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='32.1';
+const VER='32.2';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1538,10 +1546,11 @@ function saveRen(){
   Object.values(E.t).forEach(p=>p.m.forEach(m=>{m[1]=m[1].map(f);m[2]=m[2].map(f)}));
   eSave();kSave();op({t:'ren',a,n});closeRen();chips();render();kDraw();toast(`Aus ${a} wurde ${n}`);
 }
-function delRen(){const n=rn;K.names=K.names.filter(x=>x!==n);K.here=K.here.filter(x=>x!==n);op({t:'del',n});kSave();closeRen();kDraw();toast(`${n} ist aus dem Kader`)}
+function delRen(){const n=rn;K.names=K.names.filter(x=>x!==n);K.here=K.here.filter(x=>x!==n);op({t:'del',n});kSave();closeRen();kDraw();toast(`${n} ist aus dem Kader`);if(CL()&&!K.names.length&&S.list.length)zuFrage()}
+const zuFrage=()=>confirmDlg(`Alle Namen und Ergebnisse des offenen Turniers verschwinden von diesem Handy. ${E.t[S.tid]?'In der ewigen Rangliste bleibt es stehen. Dort kannst du es unter „Tabelle“ löschen.':'Es ist nicht in der ewigen Rangliste gespeichert.'}`,turnierZu,'Offenes Turnier schließen?','Schließen');
 const kNorm=t=>t.toLocaleLowerCase('de').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function kDraw(){
-  $('#k-ptm').hidden=!CL();
+  $('#k-ptm').hidden=!CL();$('#f-zu').hidden=!CL()||!S.list.length;
   const L=K.names.slice().sort((a,b)=>a.localeCompare(b,'de'));if(!L.length)kEdit=false;
   const viel=L.length>14;$('#k-sw').hidden=!viel;const q=viel?kNorm($('#k-such').value.trim()):'',Z=q?L.filter(n=>kNorm(n).split(/\s+/).some(w=>w.startsWith(q))||kNorm(n).includes(q)):L;
   $('#k-chips').innerHTML=L.length&&!Z.length?`<p class="help" style="margin:0">Niemand gefunden. Neue Leute trägst du unten ein.</p>`:L.length?Z.map(n=>`<button type="button" class="chip kc${kEdit?' del':''}" data-n="${esc(n)}" ${kEdit?`aria-label="${esc(n)} bearbeiten"`:`aria-pressed="${K.here.includes(n)}"`}>${kAv(n)}${esc(n)}${kEdit?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>':''}</button>`).join(''):'<p class="help" style="margin:0">Noch leer. Trag unten einmal euren Kader ein, danach tippst du nur noch an, wer da ist.</p>';
@@ -1623,7 +1632,7 @@ $('#t-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(
 $('#e-zeit').addEventListener('change',e=>{eZeit=e.target.value;renderEwig()});
 $('#e-kind').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eKind=b.dataset.v;renderEwig()}});
 $('#e-list').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
-  confirmDlg('Alle Ergebnisse dieses Turniers verschwinden für das ganze Team aus der ewigen Tabelle. Das lässt sich nicht rückgängig machen.',()=>{if(id===S.tid)S.noEw=true;rmT(id);save();renderEwig()},'Turnier löschen?','Löschen')});
+  confirmDlg('Alle Ergebnisse dieses Turniers verschwinden für das ganze Team aus der ewigen Tabelle. Das lässt sich nicht rückgängig machen.',()=>{const zu=CL()&&id===S.tid;if(id===S.tid)S.noEw=true;rmT(id);save();if(zu)turnierZu();else renderEwig()},'Turnier löschen?','Löschen')});
 $('#e-copy').addEventListener('click',()=>{const rc=eK()==='race',t=eK()==='sum'?window.Club?Club.text():'':'Ewige Tabelle'+(rc?' (bis 21)':zNow()==='alle'?'':', '+zName(zNow()))+'\n'+eRank().map((x,i)=>`${i+1}. ${x.n}  ${x.p} ${rc?(x.p===1?'Sieg':'Siege'):'Pkt'}, ${x.gf}:${x.ga} (${sg(x.gf-x.ga)}), ${x.t} Turnier${x.t===1?'':'e'}`).join('\n');
   try{navigator.clipboard.writeText(t).then(()=>toast('Kopiert, ab in die WhatsApp-Gruppe'),()=>toast('Kopieren geht hier nicht'))}catch(e){toast('Kopieren geht hier nicht')}});
 $('#ren-ok').addEventListener('click',saveRen);$('#ren-no').addEventListener('click',closeRen);$('#ren-del').addEventListener('click',delRen);
@@ -1683,6 +1692,7 @@ $('#f-timer').addEventListener('change',e=>{S.timer=Math.max(1,Math.min(90,Math.
 ['comp'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{S[k]=e.target.checked;render()}));
 $('#f-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.v;segs();render()});
 $('#f-fixed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickKind(b.dataset.v);segs();render()});
+$('#f-zu').addEventListener('click',zuFrage);
 $('#f-new').addEventListener('click',()=>{
   const names=parseNames();if(names.length<4){toast('Mindestens 4 Spieler antippen');return}
   confirmDlg(S.list.length&&!S.sample?(S.set||CL()&&S.fixed)&&!S.noEw?'Das laufende Turnier wird ersetzt. Seine fertigen Ergebnisse bleiben in der ewigen Tabelle.':'Das laufende Turnier wird dabei ersetzt.':`${names.length} Spieler, jeder spielt ${perPick(names.length,Math.min(S.courts,names.length>>2),S.want).g} Mal.`,()=>{
