@@ -570,8 +570,10 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .pfd h4{margin:22px 0 9px;font-size:17px;font-weight:800}.pff{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-gap:5px}.pff i{display:grid;place-items:center;height:30px;border-radius:8px;font-style:normal;font-weight:800;font-size:14px;background:#22364f;color:#a9b7c8}.pff i.w{background:#e3bd74;color:#2b1f08}
 .pfa{display:flex;align-items:flex-end;height:104px;margin-top:14px;border-bottom:1px solid var(--edge)}.pfa div{flex:1;max-width:76px;margin:0 4px;text-align:center;font-size:12.5px;font-weight:700}.pfa i{display:block;border-radius:6px 6px 0 0;background:#6fa6de;margin-top:4px;min-height:2px}.pfl{display:flex;font-size:12px;color:var(--mut)}.pfl span{flex:1;max-width:76px;margin:5px 4px 0;text-align:center}
 .pfr{display:grid;grid-gap:7px}.pfr>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--card2);border-radius:13px;padding:10px 14px}.pfr small{display:block;font-size:13.5px;color:var(--mut)}.pfr b{font-size:17px}.pfr em{font-style:normal;font-weight:800;font-size:15px;text-align:right}
-.pfz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:14px 8px}.pfz>div{text-align:center;font-size:13.5px;font-weight:700;line-height:1.25}.pfz small{display:block;font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px}
-.pfz i{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 7px;border-radius:50%;font-style:normal;background:#22364f;border:3px solid #41587a;color:#7288a5}.pfz .an i{background:linear-gradient(150deg,#fff3cf,#e3bd74 55%,#c99a4b);border-color:#f6e2b3;color:#2b1f08;box-shadow:0 4px 12px rgba(6,12,22,.4)}.pfz svg{width:28px;height:28px}
+.pfz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-gap:16px 6px;align-items:start}.pfz button{border:0;background:none;padding:0;color:inherit;font:inherit;text-align:center;font-size:13.5px;font-weight:700;line-height:1.25;cursor:pointer}.pfz button:not(.an){color:#b9c6d6}.pfz svg{display:block;width:92px;height:92px;max-width:100%;margin:0 auto 3px}.pfz .an svg{filter:drop-shadow(0 4px 7px rgba(6,12,22,.45))}.pfz small{display:block;font-weight:500;font-size:12.5px;color:var(--mut);margin-top:2px}
+.abb{display:block;width:66px;height:5px;border-radius:9px;background:#1f3350;margin:6px auto 0;overflow:hidden}.abb i{display:block;height:100%;border-radius:9px;background:var(--pop)}
+.pft{display:flex;margin:8px 0 0 -4px}.pft button{border:0;background:none;padding:0;margin-right:2px;cursor:pointer}.pft svg{display:block;width:48px;height:48px;filter:drop-shadow(0 2px 4px rgba(6,12,22,.45))}
+#abz{z-index:22}.abc{text-align:center;width:min(340px,calc(100% - 40px))}.abc small{font-size:14px;font-weight:700;color:#f3d391}.abc h3{font-size:26px;margin:2px 0 0}.abc p{margin:5px 0 12px}.abd{display:block;font-size:16px}.abc .abb{width:190px;height:8px;margin-top:11px}.abc .tact{justify-content:center;margin-top:20px}.abm svg{display:block;width:210px;height:210px;margin:0 auto 4px}.abm.an svg{filter:drop-shadow(0 12px 20px rgba(6,12,22,.55));animation:abz .5s cubic-bezier(.3,1.5,.5,1) both}@keyframes abz{from{opacity:0;transform:scale(.6)}}
 [data-pf]{cursor:pointer}
 /* TV: Einlauf vor jeder Runde (nur im eigenen Team) */
 .einl{position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:34;overflow:hidden;background:radial-gradient(ellipse 60% 70% at 50% 40%,#27456c,#101d31);animation:einl var(--ed) linear both}.einl .wl{height:1300px;width:260px}.einl .l1{left:180px}.einl .l2{right:180px}
@@ -736,6 +738,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 <div class="back mid" id="prof"><div class="dlg pfd" role="dialog" aria-modal="true" aria-labelledby="pf-n"><div id="pf-b"></div>
   <div class="tact"><button class="btn pri" id="pf-x">Schließen</button></div>
 </div></div>
+<div class="back mid" id="abz"><div class="dlg abc" role="dialog" aria-modal="true" aria-labelledby="abz-n"><div id="abz-b"></div><div class="tact"><button class="btn pri" id="abz-x">Schließen</button></div></div></div>
 <div class="back mid" id="rang"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="rang-h">
   <h3 id="rang-h">Rangliste</h3>
   <div style="margin-top:14px"><label for="rg-s">Saison</label><select id="rg-s"><option value="alle">Keine, alles zählt zusammen</option><option value="monat">Jeden Monat neu</option><option value="quartal">Jedes Quartal neu</option><option value="jahr">Jedes Jahr neu</option></select></div>
@@ -1281,7 +1284,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='31.6';
+const VER='31.7';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1408,8 +1411,9 @@ function renderEwig(){
 // Extras nur fuer das eigene Team (Team 1): Spielerprofile, Abzeichen und Einlauf am Fernseher
 const VT=()=>!LV&&!!E.code&&E.team===1;
 const pfAn=n=>VT()&&K.names.some(x=>same(x,n)); // hat im Team eine Karte
-function profil(k){
-  const T=Object.values(E.t).filter(p=>!isR(p)).sort((a,b)=>a.d-b.d),q={n:'',g:0,s:0,gf:0,ga:0,t:0,w:0,f:[],ab:[],mit:{},geg:{},ser:0,null6:0,krimi:0,weiss:0};
+const pfT=()=>Object.values(E.t).filter(p=>!isR(p)).sort((a,b)=>a.d-b.d);
+function profil(k,T=pfT()){
+  const q={n:'',g:0,s:0,gf:0,ga:0,t:0,w:0,f:[],ab:[],mit:{},geg:{},ser:0,null6:0,krimi:0,weiss:0};
   let c=0;const add=(o,n,w)=>{const x=String(n).toLocaleLowerCase('de');if(x===k)return;const z=o[x]=o[x]||{n:String(n),g:0,s:0};z.n=String(n);z.g++;if(w)z.s++};
   T.forEach(p=>{let g=0,s=0;p.m.forEach(([,a,b,x,y])=>{
       const da=a.some(n=>String(n).toLocaleLowerCase('de')===k),db=!da&&b.some(n=>String(n).toLocaleLowerCase('de')===k);if(!da&&!db)return;
@@ -1418,17 +1422,62 @@ function profil(k){
     if(!g)return;q.t++;q.g+=g;q.s+=s;q.ab.push({d:p.d,v:Math.round(s/g*100)});if(p.f){const w=winner(p);if(w&&w.k===k)q.w++;if(g>=3&&s===g)q.weiss++}});
   return q;
 }
-const ABZ=[['bolt','Erster Sieg','1 Satz gewonnen',q=>q.s,1],['flame','Heiß gelaufen','3 Siege in Folge',q=>q.ser,3],['flame','Unaufhaltsam','5 Siege in Folge',q=>q.ser,5],['trophy','Champion','1 Turnier gewonnen',q=>q.w,1],['trophy','Seriensieger','3 Turniere gewonnen',q=>q.w,3],['star','Weiße Weste','Turnier ohne Niederlage',q=>q.weiss,1],['bolt','Zu null','Kein Spiel abgegeben',q=>q.null6,1],['pulse','Nervenstark','Satz 7:6 gewonnen',q=>q.krimi,1],['up','Teamplayer','Sieg mit 8 Partnern',q=>Object.values(q.mit).filter(x=>x.s).length,8],['star','Stammspieler','5 Abende dabei',q=>q.t,5],['star','Urgestein','20 Abende dabei',q=>q.t,20],['trophy','Halbes Hundert','50 Sätze gewonnen',q=>q.s,50]];
+// Motive auf 64x64, Farbe kommt ueber F (Metallverlauf) und D (dunkles Email)
+const MOT={
+schlaeger:F=>`<g transform="rotate(38 32 32)"><path d="M32 9c8.500 0 14 6 14 14 0 7-4.500 11-8.500 15.500L36 42h-8l-1.500-3.500C22.500 34 18 30 18 23c0-8 5.500-14 14-14z" fill="${F}"/><rect x="29.200" y="43" width="5.600" height="13" rx="2.400" fill="${F}"/><g fill="#13213a">${[[27,18],[32,18],[37,18],[24.500,23],[29.500,23],[34.500,23],[39.500,23],[27,28],[32,28],[37,28],[32,33]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.500"/>`).join('')}</g></g><circle cx="47" cy="44" r="6" fill="${F}"/><path d="M43 40c3 2 3 6 .6 9" fill="none" stroke="#13213a" stroke-width="1.500"/>`,
+flamme:F=>`<path d="M33 7c2 9 14 14 14 29a15 15 0 0 1-30 0c0-7 4-11 7-15 1 4 2 6 5 7 1-8 0-14 4-21z" fill="${F}"/><path d="M32 33c1 4 7 6 7 12a7 7 0 0 1-14 0c0-4 2-5 3-7 1 2 2 2 3 2 0-3 0-5 1-7z" fill="#13213a"/>`,
+komet:F=>`<path d="M6 12l22 14M10 28l14 7M22 6l12 19" stroke="${F}" stroke-width="4.600" stroke-linecap="round"/><circle cx="41" cy="41" r="16" fill="${F}"/><path d="M30 31c8 5 9 15 3 23M53 32c-7 3-11 12-7 23" fill="none" stroke="#13213a" stroke-width="2.600"/>`,
+pokal:F=>`<path d="M20 10h24v13c0 8-5 14-12 14s-12-6-12-14z" fill="${F}"/><path d="M19 14h-8c0 9 3 14 10 15M45 14h8c0 9-3 14-10 15" fill="none" stroke="${F}" stroke-width="3.400"/><path d="M29 36h6v8h-6zM22 44h20v3.500H22zM18 49h28v6H18z" fill="${F}"/><path d="M32 15l2.200 4.600 5 .6-3.700 3.500 1 5-4.500-2.500-4.500 2.500 1-5-3.700-3.500 5-.6z" fill="#13213a"/>`,
+pokal3:F=>`${[[14,15,.8],[32,10,1],[50,15,.8]].map(([x,y,k])=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0-7l2.200 4.600 5 .6-3.700 3.500 1 5L0 4.200-4.500 6.700l1-5-3.700-3.500 5-.6z" fill="${F}"/>`).join('')}<path d="M21 23h22v10c0 7-4.500 12-11 12s-11-5-11-12z" fill="${F}"/><path d="M20 26h-6c0 7 2.500 11 8 12M44 26h6c0 7-2.500 11-8 12" fill="none" stroke="${F}" stroke-width="3"/><path d="M29.500 44h5v6h-5zM21 50h22v6H21z" fill="${F}"/>`,
+weste:F=>`<path d="M23 9l-12 6-4 13 8 3 2-4v28h30V27l2 4 8-3-4-13-12-6c-1 5-4 8-9 8s-8-3-9-8z" fill="${F}"/><path d="M32 30l3 6.200 6.800.8-5 4.700 1.300 6.800L32 45.200l-6.100 3.300 1.300-6.800-5-4.700 6.800-.8z" fill="#13213a"/>`,
+null0:F=>`<path fill-rule="evenodd" d="M32 7c11 0 17 10 17 25S43 57 32 57 15 47 15 32 21 7 32 7zm0 9.500c-5 0-7.500 6-7.500 15.500S27 47.500 32 47.500 39.500 41.500 39.500 32 37 16.500 32 16.500z" fill="${F}"/><circle cx="32" cy="32" r="4.600" fill="${F}"/>`,
+herz:F=>`<path d="M32 56C15 44 8 35 8 24.500 8 16 14 10 21 10c5 0 9 3 11 7 2-4 6-7 11-7 7 0 13 6 13 14.500C56 35 49 44 32 56z" fill="${F}"/><path d="M8 32h13l4-9 7 19 5-13 2 3h17" fill="none" stroke="#13213a" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"/>`,
+team:F=>[38,-38].map((a,i)=>`<g transform="translate(${i?4:-4} 0) rotate(${a} 32 32)"><path d="M32 6c8 0 13 5.500 13 13 0 6.500-4 10.500-8 14.500L35.500 37h-7L27 33.500C23 29.500 19 25.500 19 19c0-7.500 5-13 13-13z" fill="${F}" stroke="#13213a" stroke-width="2"/><rect x="29.300" y="38" width="5.400" height="17" rx="2.400" fill="${F}" stroke="#13213a" stroke-width="1.500"/><g fill="#13213a">${[[28,15],[32,15],[36,15],[26,20],[30,20],[34,20],[38,20],[28,25],[32,25],[36,25]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.350"/>`).join('')}</g></g>`).join(''),
+kalender:F=>`<rect x="10" y="14" width="44" height="41" rx="7" fill="${F}"/><path d="M20 8v11M44 8v11" stroke="${F}" stroke-width="5" stroke-linecap="round"/><path d="M10 25h44" stroke="#13213a" stroke-width="3"/><path d="M21 40l8 8 15-16" fill="none" stroke="#13213a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`,
+berg:F=>`<path d="M4 54l19-33 9 14 6-9 22 28z" fill="${F}"/><path d="M23 21l-7.500 13 4.500-2 3.500 4 3.500-4.500 3.300 1.500z" fill="#13213a"/><path d="M23 21V7l12 4.500L23 16" fill="${F}" stroke="${F}" stroke-width="2" stroke-linejoin="round"/>`,
+fuenfzig:F=>`<text x="32" y="45" text-anchor="middle" font-family="Montserrat" font-weight="900" font-size="37" letter-spacing="-2" fill="${F}">50</text>`};
+const MET={b:['#ffe0c2','#c07a45','#f0b98c','#8f5227'],s:['#ffffff','#9aa7b7','#eef3f8','#74849a'],g:['#fff6d8','#d7a648','#fbe6ac','#a87625']};
+const FORM={b:'M60 5a55 55 0 1 0 .01 0z',s:'M60 3l47 27a6 6 0 0 1 3 5v50a6 6 0 0 1-3 5l-44 26a6 6 0 0 1-6 0L13 90a6 6 0 0 1-3-5V35a6 6 0 0 1 3-5L57 4a6 6 0 0 1 3-1z',g:'M60 2c14 9 29 12 46 12 3 0 4 2 4 4v38c0 30-20 50-50 62C30 106 10 86 10 56V18c0-2 1-4 4-4 17 0 32-3 46-12z'};
+let mNr=0;
+function medal(m,t,an){const i='m'+(++mNr),c=an?MET[t]:['#5b7192','#3b506f','#526886','#30435f'],F=an?`url(#${i}i)`:'#6f86a6';
+ return `<svg viewBox="-6 -6 132 132" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".4" stop-color="${c[1]}"/><stop offset=".62" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient><linearGradient id="${i}i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><radialGradient id="${i}e" cx=".38" cy=".25" r=".95"><stop offset="0" stop-color="${an?'#35568a':'#263a56'}"/><stop offset="1" stop-color="${an?'#0f1b30':'#1c2c44'}"/></radialGradient><clipPath id="${i}c"><path d="${FORM[t]}"/></clipPath></defs>
+ <path d="${FORM[t]}" fill="url(#${i})"/><g transform="translate(60 ${t==='g'?58:60}) scale(.85) translate(-60 -${t==='g'?58:60})"><path d="${FORM[t]}" fill="url(#${i}e)"/></g>${an?`<g transform="translate(60 ${t==='g'?58:60}) scale(.78) translate(-60 -${t==='g'?58:60})"><path d="${FORM[t]}" fill="none" stroke="${c[1]}" stroke-opacity=".55" stroke-width="1.400"/></g>`:''}
+ <g transform="translate(${60-32*1.02} ${(t==='g'?55:60)-32*1.02}) scale(1.02)">${MOT[m](F)}</g>${an?`<g clip-path="url(#${i}c)"><path d="M-10 40L70-20h26L-10 74z" fill="#fff" opacity=".13"/></g>`:''}</svg>`}
+// Abzeichen: Motiv, Stufe (b Bronze, s Silber, g Gold), Name, Bedingung, Zaehler, Ziel
+const ABZ=[['schlaeger','b','Erster Sieg','1 Satz gewonnen',q=>q.s,1],
+  ['flamme','b','Heiß gelaufen','3 Siege in Folge',q=>q.ser,3],
+  ['komet','s','Unaufhaltsam','5 Siege in Folge',q=>q.ser,5],
+  ['pokal','s','Champion','1 Turnier gewonnen',q=>q.w,1],
+  ['pokal3','g','Seriensieger','3 Turniere gewonnen',q=>q.w,3],
+  ['weste','s','Weiße Weste','Turnier ohne Niederlage',q=>q.weiss,1],
+  ['null0','b','Zu null','Kein Spiel abgegeben',q=>q.null6,1],
+  ['herz','b','Nervenstark','Satz 7:6 gewonnen',q=>q.krimi,1],
+  ['team','g','Teamplayer','Sieg mit 8 Partnern',q=>Object.values(q.mit).filter(x=>x.s).length,8],
+  ['kalender','s','Stammspieler','5 Abende dabei',q=>q.t,5],
+  ['berg','g','Urgestein','20 Abende dabei',q=>q.t,20],
+  ['fuenfzig','g','Halbes Hundert','50 Sätze gewonnen',q=>q.s,50]];
+// Stand jedes Abzeichens samt Datum des Turniers, in dem es geschafft wurde
+function abzStand(k,q){
+  const T=pfT().filter(p=>p.m.some(m=>m[1].concat(m[2]).some(n=>String(n).toLocaleLowerCase('de')===k))),Z=ABZ.map((a,i)=>{const v=Math.min(a[4](q),a[5]);return {a,i,v,an:v>=a[5],d:0}});
+  let off=Z.filter(z=>z.an);for(let n=1;n<=T.length&&off.length;n++){const p=profil(k,T.slice(0,n));off=off.filter(z=>{if(z.a[4](p)<z.a[5])return true;z.d=T[n-1].d;return false})}
+  return Z;
+}
+let abzZ=[];
+function abzShow(i){
+  const z=abzZ[i];if(!z)return;const a=z.a,rest=a[5]-z.v;
+  $('#abz-b').innerHTML=`<div class="abm${z.an?' an':''}">${medal(a[0],a[1],z.an)}</div><small>${{b:'Bronze',s:'Silber',g:'Gold'}[a[1]]}</small><h3 id="abz-n">${a[2]}</h3><p>${a[3]}</p>${z.an?`<b class="abd">Geschafft am ${new Date(z.d).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}</b>`:`<b class="abd">${a[5]>1?`${z.v} von ${a[5]}, noch ${rest}`:'Noch nicht geschafft'}</b>${a[5]>1?`<span class="abb"><i style="width:${Math.round(z.v/a[5]*100)}%"></i></span>`:''}`}`;
+  $('#abz').classList.add('show');$('#abz-x').focus();
+}
 function profShow(name){
   const k=String(name).toLocaleLowerCase('de'),q=profil(k);if(!VT()||!q.g&&!pfAn(name))return;if(!q.g)q.n=K.names.find(n=>same(n,name));
-  const pl=(n,a,b)=>`${n} ${n===1?a:b}`,pz=x=>x.s/x.g,ic=i=>{const g=GL[i];return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g[1]}" ${g[0]==='f'?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'}/></svg>`};
+  const pl=(n,a,b)=>`${n} ${n===1?a:b}`,pz=x=>x.s/x.g;
   const M=Object.values(q.mit).filter(x=>x.g>1),O=Object.values(q.geg).filter(x=>x.g>1),P=M.sort((a,b)=>pz(b)-pz(a)||b.g-a.g)[0],L=O.slice().sort((a,b)=>pz(b)-pz(a)||b.g-a.g)[0],A=O.slice().sort((a,b)=>pz(a)-pz(b)||b.g-a.g)[0];
   const row=(t,x)=>x?`<div><span><small>${t}</small><b>${esc(x.n)}</b></span><em>${x.s} von ${x.g}<small>gewonnen</small></em></div>`:'';
-  const R=row('Bester Partner',P&&P.s?P:null)+row('Lieblingsgegner',L&&L.s*2>L.g?L:null)+row('Angstgegner',A&&A.s*2<A.g?A:null),AB=q.ab.slice(-6),Z=ABZ.map(a=>{const v=Math.min(a[3](q),a[4]);return {a,v,an:v>=a[4]}}),z=Z.filter(x=>x.an).length;
-  $('#pf-b').innerHTML=`<div class="pfh">${neon(kz(q.n))}<div><h3 id="pf-n">${esc(q.n)}</h3><small>${q.g?`${pl(q.t,'Turnier','Turniere')}, ${pl(q.g,'Satz','Sätze')}`:'Noch kein Satz im Team gespielt'}</small></div></div>
+  const R=row('Bester Partner',P&&P.s?P:null)+row('Lieblingsgegner',L&&L.s*2>L.g?L:null)+row('Angstgegner',A&&A.s*2<A.g?A:null),AB=q.ab.slice(-6),Z=abzZ=abzStand(k,q),z=Z.filter(x=>x.an).length,top=Z.filter(x=>x.an).sort((x,y)=>'bsg'.indexOf(y.a[1])-'bsg'.indexOf(x.a[1])||y.d-x.d).slice(0,3);
+  $('#pf-b').innerHTML=`<div class="pfh">${neon(kz(q.n))}<div><h3 id="pf-n">${esc(q.n)}</h3><small>${q.g?`${pl(q.t,'Turnier','Turniere')}, ${pl(q.g,'Satz','Sätze')}`:'Noch kein Satz im Team gespielt'}</small>${top.length?`<div class="pft">${top.map(x=>`<button type="button" data-abz="${x.i}" aria-label="${x.a[2]}">${medal(x.a[0],x.a[1],true)}</button>`).join('')}</div>`:''}</div></div>
   <div class="pfs"><div><b>${q.g?Math.round(q.s/q.g*100)+' %':'–'}</b><small>Siege</small></div><div><b>${q.w}</b><small>Titel</small></div><div><b>${q.ser}</b><small>Serie</small></div><div><b>${sg(q.gf-q.ga)}</b><small>Spiele</small></div></div>
   ${!q.g?'':`<h4>Form</h4><div class="pff" role="img" aria-label="Letzte Sätze: ${q.f.slice(-10).map(w=>w?'Sieg':'Niederlage').join(', ')}">${q.f.slice(-10).map(w=>`<i${w?' class="w"':''}>${w?'S':'N'}</i>`).join('')}</div>${AB.length>1?`<div class="pfa">${AB.map(x=>`<div>${x.v} %<i style="height:${Math.round(x.v*.76)}px"></i></div>`).join('')}</div><div class="pfl">${AB.map(x=>`<span>${new Date(x.d).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})}</span>`).join('')}</div>`:''}`}
-  ${R?`<h4>Mit und gegen</h4><div class="pfr">${R}</div>`:''}<h4>Abzeichen: ${z} von ${Z.length}</h4><div class="pfz">${Z.map(({a,v,an})=>`<div${an?' class="an"':''}><i>${ic(a[0])}</i>${a[1]}<small>${a[2]}${!an&&a[4]>1?`<br>${v} von ${a[4]}`:''}</small></div>`).join('')}</div>`;
+  ${R?`<h4>Mit und gegen</h4><div class="pfr">${R}</div>`:''}<h4>Abzeichen: ${z} von ${Z.length}</h4><div class="pfz">${Z.map(({a,i,v,an})=>`<button type="button" data-abz="${i}"${an?' class="an"':''}>${medal(a[0],a[1],an)}${a[2]}${an?'':`<small>${a[5]>1?`${v} von ${a[5]}`:a[3]}</small>${a[5]>1?`<span class="abb"><i style="width:${Math.round(v/a[5]*100)}%"></i></span>`:''}`}</button>`).join('')}</div>`;
   const d=$('#prof');d.classList.add('show');d.firstElementChild.scrollTop=0;
 }
 const KK='americano-kader-v1';
@@ -1524,8 +1573,8 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.clos
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 $('#dlg-no').addEventListener('click',closeDlg);
 $('#dlg-ok').addEventListener('click',()=>{const f=dlgFn;closeDlg();if(f)f()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show');$('#vor').classList.remove('show');$('#prof').classList.remove('show')}});
-{const go=e=>{const x=e.target.closest('[data-pf]');if(x&&(e.type==='click'||e.key==='Enter'||e.key===' ')){e.preventDefault();profShow(x.dataset.pf)}};['#t-ew','#t-heute'].forEach(x=>{$(x).addEventListener('click',go);$(x).addEventListener('keydown',go)});$('#pf-x').addEventListener('click',()=>$('#prof').classList.remove('show'));$('#prof').addEventListener('click',e=>{if(e.target.id==='prof')$('#prof').classList.remove('show')})}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#abz').classList.contains('show')){$('#abz').classList.remove('show');return}closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show');$('#vor').classList.remove('show');$('#prof').classList.remove('show')}});
+{const go=e=>{const x=e.target.closest('[data-pf]');if(x&&(e.type==='click'||e.key==='Enter'||e.key===' ')){e.preventDefault();profShow(x.dataset.pf)}};['#t-ew','#t-heute'].forEach(x=>{$(x).addEventListener('click',go);$(x).addEventListener('keydown',go)});$('#pf-x').addEventListener('click',()=>$('#prof').classList.remove('show'));$('#abz').addEventListener('click',e=>{if(e.target.id==='abz'||e.target.id==='abz-x')$('#abz').classList.remove('show')});$('#prof').addEventListener('click',e=>{const x=e.target.closest('[data-abz]');if(x)return abzShow(+x.dataset.abz);if(e.target.id==='prof')$('#prof').classList.remove('show')})}
 $('#e-teil').addEventListener('click',()=>{$('#rg-m').textContent='';rgDraw();$('#rang').classList.add('show');rgLoad()});
 $('#rg-x').addEventListener('click',()=>$('#rang').classList.remove('show'));$('#rang').addEventListener('click',e=>{if(e.target.id==='rang')$('#rang').classList.remove('show')});
 ['#rg-s','#rg-b','#rg-a'].forEach(q=>$(q).addEventListener('change',rgSend));
