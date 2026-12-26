@@ -97,6 +97,7 @@ h1{margin:0;font-weight:850;font-size:clamp(25px,5vw,52px);line-height:1;letter-
 .sc:hover{border-color:rgba(243,230,217,.65)}
 .sc.empty{color:rgba(255,255,255,.45);text-shadow:none}
 .sc.lose{color:#c9c6c4;text-shadow:none}
+.sc.start{color:rgba(248,239,229,.62);text-shadow:none}
 .pop{animation:pop .35s ease}
 @keyframes pop{from{transform:scale(1.25)}to{transform:scale(1)}}
 .steps{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
@@ -768,7 +769,7 @@ const PAL=['#e4f25a','#ff8a5c','#5cc8ff','#c59bff','#5fe0a8','#ff7fb0','#ffd05c'
 const RING=339.3;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tkLast='';
-const base=()=>({name:'Vamos Americano',players:[],courts:2,pts:24,fixed:true,mode:'americano',rounds:8,want:6,per:0,g:0,rest:0,set:true,race:false,next:null,timer:0,comp:true,list:[],sample:false,club:'',created:Date.now()});
+const base=()=>({st:0,name:'Vamos Americano',players:[],courts:2,pts:24,fixed:true,mode:'americano',rounds:8,want:6,per:0,g:0,rest:0,set:true,race:false,next:null,timer:0,comp:true,list:[],sample:false,club:'',created:Date.now()});
 let S=null,popAt=null,sh=null,dlgFn=null,tt=0,ac=null;
 const view={tab:'round',ri:0,story:{kind:'winner',theme:'night',pid:null}};
 const tm={left:0,run:false,end:0,id:0};
@@ -804,6 +805,7 @@ const setDone=(a,b)=>{const h=Math.max(a,b),l=Math.min(a,b);return S.race?h===TO
 const setOk=(a,b)=>Math.max(a,b)<=(S.race?TO-1:6)||setDone(a,b);
 const isDone=m=>m.sa!=null&&m.sb!=null&&(!S.set||setDone(m.sa,m.sb));
 const six=()=>S.set&&!S.race;
+const ST=()=>six()&&S.st||0; // Startstand pro Satz: im eigenen Team 2:2, sonst 0:0
 const unit=()=>six()?'Spiele':'Punkte',unitD=n=>S.race&&S.set?(n===1?'Sieg':'Siegen'):n===1?'Punkt':'Punkten',tot=n=>S.race&&S.set?(n===1?'Sieg':'Siege'):n===1?'Punkt':'Punkte',sg=n=>(n>0?'+':'')+n,perM=()=>six()?'Spiele pro Satz':'Punkte pro Spiel';
 const kind=()=>S.set?(S.race?'race':'set'):S.fixed?'sum':'time';
 const rDone=r=>!!r&&r.m.every(isDone);
@@ -922,19 +924,19 @@ function tToggle(){
 
 function courtHTML(m,i){
   const done=isDone(m),wa=done&&m.sa>m.sb,wb=done&&m.sb>m.sa;
-  const sc=(t,v,lose)=>`<button class="sc${v==null?' empty':''}${lose?' lose':''}${v>9?' zwei':''}" data-m="${i}" data-t="${t}" aria-label="${unit()} für ${t==='a'?'Team links':'Team rechts'} eintragen">${v==null?'–':v}</button>`;
+  const sc=(t,v,lose)=>`<button class="sc${v==null?(ST()?' start':' empty'):''}${lose?' lose':''}${v>9?' zwei':''}" data-m="${i}" data-t="${t}" aria-label="${unit()} für ${t==='a'?'Team links':'Team rechts'} eintragen">${v==null?ST()||'–':v}</button>`;
   const pl=id=>{const n=nm(id),w=Math.max(...n.split(" ").map(x=>x.length));return `<span class="pl" style="--k:${w>8?Math.max(.5,8.4/w).toFixed(2):1}">${AV(id)}<span>${N(id)}</span></span>`};
   const half=(t,team,v,win,lose)=>`<div class="half${win?' win':''}">${pl(team[0])}${sc(t,v,lose)}${pl(team[1])}</div>`;
   const st=(t,d,l)=>`<button class="stp" data-m="${i}" data-s="${t}" data-d="${d}" aria-label="${l}">${d>0?'+':'−'}</button>`;
   const tag=done?`<span class="st ok">${IC.check}${m.sa===m.sb?'Unentschieden':'Fertig'}</span>`:'<span class="st"><i></i>Läuft</span>';
   return `<article class="match${isDone(m)?' fertig':''}"><div class="mh"><b>Court ${i+1}</b>${tag}</div>
-<div class="court"><svg class="cage" aria-hidden="true"><use href="#cage"/></svg><div class="turf">${half('a',m.a,m.sa,wa,wb)}${half('b',m.b,m.sb,wb,wa)}</div><i class="net"></i>${m.sa==null&&m.sb==null?'<i class="vs" aria-hidden="true">VS</i>':''}</div>
-<div class="steps"><div class="pair">${st('a',-1,'Team links minus 1')}${st('a',1,'Team links plus 1')}</div><span class="hint">${S.set?(done?(S.race?'Spiel beendet':'Satz beendet'):S.race?'Bis 21 Punkte':m.sa===6&&m.sb===6?'Tie-Break':'Satz bis 6'):S.fixed?'Summe '+S.pts:'Auf Zeit'}</span><div class="pair">${st('b',-1,'Team rechts minus 1')}${st('b',1,'Team rechts plus 1')}</div></div></article>`;
+<div class="court"><svg class="cage" aria-hidden="true"><use href="#cage"/></svg><div class="turf">${half('a',m.a,m.sa,wa,wb)}${half('b',m.b,m.sb,wb,wa)}</div><i class="net"></i>${m.sa==null&&m.sb==null&&!ST()?'<i class="vs" aria-hidden="true">VS</i>':''}</div>
+<div class="steps"><div class="pair">${st('a',-1,'Team links minus 1')}${st('a',1,'Team links plus 1')}</div><span class="hint">${S.set?(done?(S.race?'Spiel beendet':'Satz beendet'):S.race?'Bis 21 Punkte':m.sa===6&&m.sb===6?'Tie-Break':ST()?`Satz bis 6, ab ${ST()}:${ST()}`:'Satz bis 6'):S.fixed?'Summe '+S.pts:'Auf Zeit'}</span><div class="pair">${st('b',-1,'Team rechts minus 1')}${st('b',1,'Team rechts plus 1')}</div></div></article>`;
 }
 function renderHead(){
   $('#h-name').textContent=S.name||'Americano';
   const act=S.players.filter(p=>!p.off).length,c=Math.min(S.courts,Math.floor(act/4));
-  $('#h-meta').innerHTML=`<span class="mc hl">${S.mode==='mexicano'?'Mexicano':'Americano'}</span>${act?`<span class="mc">${act} Spieler</span><span class="mc">${c} Court${c===1?'':'s'}</span>`:''}${S.g&&S.list.length&&!S.rest&&!S.players.some(p=>!p.off&&p.cr)?`<span class="mc">${S.g} Spiele für jeden</span>`:''}<span class="mc">${S.set?(S.race?'Bis 21 Punkte':'Satz bis 6'):S.fixed?(+S.pts)+' Punkte gesamt':'auf Zeit'}</span>`;
+  $('#h-meta').innerHTML=`<span class="mc hl">${S.mode==='mexicano'?'Mexicano':'Americano'}</span>${act?`<span class="mc">${act} Spieler</span><span class="mc">${c} Court${c===1?'':'s'}</span>`:''}${S.g&&S.list.length&&!S.rest&&!S.players.some(p=>!p.off&&p.cr)?`<span class="mc">${S.g} Spiele für jeden</span>`:''}<span class="mc">${S.set?(S.race?'Bis 21 Punkte':ST()?`Satz bis 6, ab ${ST()}:${ST()}`:'Satz bis 6'):S.fixed?(+S.pts)+' Punkte gesamt':'auf Zeit'}</span>`;
   const L=S.list,total=Math.max(S.rounds,L.length);
   $('#track').innerHTML=Array.from({length:total},(_,i)=>`<i class="${rDone(L[i])?'d':i===L.length-1?'c':''}"></i>`).join('');
   $('#tl').textContent=finished()?'Turnier beendet':L.length?`Runde ${L.length} von ${total}`:'Noch nicht gestartet';
@@ -1062,7 +1064,7 @@ function setTab(t){const jump=view.tab!==t;view.tab=t;if(jump){const v=$('#views
 function showTable(){if(finished())setTimeout(confetti,250);if(matchMedia('(min-width:1000px)').matches){setTab('round');$('#v-table').scrollIntoView({behavior:'smooth',block:'start'})}else{setTab('table');window.scrollTo(0,0)}}
 function setScore(mi,t,v){
   const m=S.list[view.ri].m[mi],max=S.fixed?S.pts:99,was=isDone(m),wasFin=finished();
-  if(S.set){const o=t==='a'?'sb':'sa',ov=m[o]==null?0:m[o];if(v<0)return;if((was&&v>m['s'+t])||!setOk(v,ov)){toast((S.race?'Spiel':'Satz')+' ist entschieden. Zum Ändern Ergebnis antippen');return}m['s'+t]=v;m[o]=ov}
+  if(S.set){const o=t==='a'?'sb':'sa',b0=ST(),ov=m[o]==null?b0:m[o];if(v<b0)return;if((was&&v>m['s'+t])||!setOk(v,ov)){toast((S.race?'Spiel':'Satz')+' ist entschieden. Zum Ändern Ergebnis antippen');return}m['s'+t]=v;m[o]=ov;if(b0&&v===b0&&ov===b0)m.sa=m.sb=null}
   else{v=Math.max(0,Math.min(max,v));m['s'+t]=v;
   if(S.fixed)m[t==='a'?'sb':'sa']=S.pts-v}
   popAt={m:mi,t};render();
@@ -1091,9 +1093,9 @@ function openSheet(mi,t){
   const m=S.list[view.ri].m[mi],max=S.fixed?S.pts:40,cur=m['s'+t];sh={mi,t};
   $('#sh-n').classList.toggle('r21',S.set&&S.race);
   if(S.set){
-    const now=m.sa+':'+m.sb,W=S.race?Array.from({length:TO},(_,i)=>[TO,i]):[[6,0],[6,1],[6,2],[6,3],[6,4],[7,5],[7,6]],bt=r=>`<button type="button" data-r="${r}"${r===now?' class="cur"':''}>${r}</button>`;
+    const now=m.sa+':'+m.sb,W=S.race?Array.from({length:TO},(_,i)=>[TO,i]):[[6,0],[6,1],[6,2],[6,3],[6,4],[7,5],[7,6]].filter(w=>w[1]>=ST()),bt=r=>`<button type="button" data-r="${r}"${r===now?' class="cur"':''}>${r}</button>`;
     $('#sh-t').textContent=S.race?'Endstand':'Satzergebnis';
-    $('#sh-h').textContent=S.race?'Wer zuerst 21 Punkte hat, gewinnt.':'Bis 6 Spiele mit 2 Vorsprung, bei 6:6 Tie-Break.';
+    $('#sh-h').textContent=S.race?'Wer zuerst 21 Punkte hat, gewinnt.':(ST()?`Der Satz startet bei ${ST()}:${ST()}. `:'')+'Bis 6 Spiele mit 2 Vorsprung, bei 6:6 Tie-Break.';
     $('#sh-n').innerHTML=`<span class="nl">${esc(T2(m.a))} gewinnen</span>`+W.map(w=>bt(w[0]+':'+w[1])).join('')+`<span class="nl">${esc(T2(m.b))} gewinnen</span>`+W.map(w=>bt(w[1]+':'+w[0])).join('')+(m.sa!=null?'<button type="button" class="wide" data-r="">Ergebnis löschen</button>':'');
     $('#sheet').classList.add('show');($('#sh-n .cur')||$('#sh-n button')).focus();return;
   }
@@ -1125,7 +1127,7 @@ function record(){
   const m=[];S.list.forEach((r,i)=>r.m.forEach(x=>{if(isDone(x))m.push([i+1,x.a.map(nm),x.b.map(nm),x.sa,x.sb])}));
   const old=E.t[S.tid];
   if(!m.length){if(old)rmT(S.tid);return}
-  const p={n:S.name||'Americano',d:S.created,f:finished(),m,...(S.race?{k:'21'}:{})},key=x=>JSON.stringify([x.n,x.d,x.f,x.m,x.k]);
+  const p={n:S.name||'Americano',d:S.created,f:finished(),m,...(S.race?{k:'21'}:{}),...(ST()?{st:ST()}:{})},key=x=>JSON.stringify([x.n,x.d,x.f,x.m,x.k]);
   if(old&&key(old)===key(p))return;
   E.t[S.tid]=p;eSave();op({t:'save',id:S.tid});
 }
@@ -1215,7 +1217,7 @@ const lvOut=(code,d)=>code?rpc('live_senden',{p_code:code,p_data:d}):rpc('gast_l
 const lvEnd=code=>code?rpc('live_ende',{p_code:code}):rpc('gast_live_ende',{p_schluessel:gKey()});
 const liveUrl=id=>location.origin+location.pathname+'#live='+id;
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR-Code zur Live-Ansicht" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16253a"/></svg>`}
-function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const v=vorGet(false);if(v)o.vor={m:v.m,s:v.s}}if(VT())o.ein=1;o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
+function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const v=vorGet(false);if(v)o.vor={m:v.m,s:v.s}}if(VT())o.ein=1;if(ST())o.st=ST();o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
 function liveQ(){
   if(LV||!E.on||!S||!S.list.length)return;
   clearTimeout(liveT);liveT=setTimeout(liveSend,400);
@@ -1249,7 +1251,7 @@ function lvClean(d){
   const S2=Object.assign(base(),{tid:String(d.tid||''),name:String(d.name||'').slice(0,60),club:String(d.club||'').slice(0,40),rounds:int(d.rounds,1,40),courts:int(d.courts,1,8),timer:int(d.timer,0,90),pts:int(d.pts,1,99),set:!!d.set,race:!!d.race,fixed:!!d.fixed,comp:!!d.comp,mode:d.mode==='mexicano'?'mexicano':'americano',created:+d.created||Date.now()});
   S2.players=d.players.slice(0,60).map(p=>({id:id(p.id),name:(rein(p.name)||'?').slice(0,30),off:!!p.off,c:p.c==null?undefined:int(p.c,0,999),k:p.k?String(p.k).slice(0,3):''}));
   S2.list=d.list.slice(0,60).map(r=>({m:r.m.map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])],sa:pts(m.sa),sb:pts(m.sb)})),s:r.s.map(id)}));
-  S2.ein=!!d.ein;
+  S2.ein=!!d.ein;S2.st=d.st?int(d.st,0,5):0;
   if(d.vor)try{S2.vor={m:d.vor.m.slice(0,8).map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])]})),s:d.vor.s.slice(0,60).map(id)}}catch(e){}
   return S2;
 }
@@ -1278,7 +1280,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='31.4';
+const VER='31.5';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1409,11 +1411,11 @@ function profil(k){
   T.forEach(p=>{let g=0,s=0;p.m.forEach(([,a,b,x,y])=>{
       const da=a.some(n=>String(n).toLocaleLowerCase('de')===k),db=!da&&b.some(n=>String(n).toLocaleLowerCase('de')===k);if(!da&&!db)return;
       const M=da?a:b,O=da?b:a,f=da?x:y,h=da?y:x,w=f>h;q.n=String(M.find(n=>String(n).toLocaleLowerCase('de')===k));g++;if(w)s++;q.gf+=f;q.ga+=h;q.f.push(w);c=w?c+1:0;q.ser=Math.max(q.ser,c);
-      if(w&&h===0&&f>=6)q.null6++;if(w&&f===7&&h===6)q.krimi++;M.forEach(n=>add(q.mit,n,w));O.forEach(n=>add(q.geg,n,w))});
+      if(w&&h<=(p.st||0)&&f===6)q.null6++;if(w&&f===7&&h===6)q.krimi++;M.forEach(n=>add(q.mit,n,w));O.forEach(n=>add(q.geg,n,w))});
     if(!g)return;q.t++;q.g+=g;q.s+=s;q.ab.push({d:p.d,v:Math.round(s/g*100)});if(p.f){const w=winner(p);if(w&&w.k===k)q.w++;if(g>=3&&s===g)q.weiss++}});
   return q;
 }
-const ABZ=[['bolt','Erster Sieg','1 Satz gewonnen',q=>q.s,1],['flame','Heiß gelaufen','3 Siege in Folge',q=>q.ser,3],['flame','Unaufhaltsam','5 Siege in Folge',q=>q.ser,5],['trophy','Champion','1 Turnier gewonnen',q=>q.w,1],['trophy','Seriensieger','3 Turniere gewonnen',q=>q.w,3],['star','Weiße Weste','Turnier ohne Niederlage',q=>q.weiss,1],['bolt','Zu null','Satz 6:0 gewonnen',q=>q.null6,1],['pulse','Nervenstark','Satz 7:6 gewonnen',q=>q.krimi,1],['up','Teamplayer','Sieg mit 8 Partnern',q=>Object.values(q.mit).filter(x=>x.s).length,8],['star','Stammspieler','5 Abende dabei',q=>q.t,5],['star','Urgestein','20 Abende dabei',q=>q.t,20],['trophy','Halbes Hundert','50 Sätze gewonnen',q=>q.s,50]];
+const ABZ=[['bolt','Erster Sieg','1 Satz gewonnen',q=>q.s,1],['flame','Heiß gelaufen','3 Siege in Folge',q=>q.ser,3],['flame','Unaufhaltsam','5 Siege in Folge',q=>q.ser,5],['trophy','Champion','1 Turnier gewonnen',q=>q.w,1],['trophy','Seriensieger','3 Turniere gewonnen',q=>q.w,3],['star','Weiße Weste','Turnier ohne Niederlage',q=>q.weiss,1],['bolt','Zu null','Kein Spiel abgegeben',q=>q.null6,1],['pulse','Nervenstark','Satz 7:6 gewonnen',q=>q.krimi,1],['up','Teamplayer','Sieg mit 8 Partnern',q=>Object.values(q.mit).filter(x=>x.s).length,8],['star','Stammspieler','5 Abende dabei',q=>q.t,5],['star','Urgestein','20 Abende dabei',q=>q.t,20],['trophy','Halbes Hundert','50 Sätze gewonnen',q=>q.s,50]];
 function profShow(name){
   const k=String(name).toLocaleLowerCase('de'),q=profil(k);if(!VT()||!q.g)return;
   const pl=(n,a,b)=>`${n} ${n===1?a:b}`,pz=x=>x.s/x.g,ic=i=>{const g=GL[i];return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g[1]}" ${g[0]==='f'?'fill="currentColor"':'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"'}/></svg>`};
@@ -1493,7 +1495,7 @@ function segs(){
   const k=S.next||kind();
   $$('#f-fixed button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===k)));
   $('#f-ptsw').hidden=k!=='sum';$('#f-tw').hidden=k!=='time';$('#f-comp').closest('label').hidden=k==='set'||k==='race';
-  $('#f-khelp').textContent=(k==='race'?'Wer zuerst 21 Punkte hat, gewinnt, z. B. 21:15. In der Tabelle zählen erst die Siege, dann das Punkteverhältnis.':k==='set'?'Ein echter Satz: 6 Spiele mit 2 Vorsprung, sonst 7:5 oder Tie-Break 7:6. Sieg = 1 Punkt, bei Gleichstand zählt das Spielverhältnis.':k==='sum'?'Es wird eine feste Zahl an Punkten ausgespielt, z. B. 14:10 bei 24. Jeder Punkt zählt für die Tabelle.':'Beide Teams zählen Punkte, bis die Zeit um ist.')+(S.next?' Gilt ab dem nächsten Turnier.':'');
+  $('#f-khelp').textContent=(k==='race'?'Wer zuerst 21 Punkte hat, gewinnt, z. B. 21:15. In der Tabelle zählen erst die Siege, dann das Punkteverhältnis.':k==='set'?'Ein echter Satz: 6 Spiele mit 2 Vorsprung, sonst 7:5 oder Tie-Break 7:6. Sieg = 1 Punkt, bei Gleichstand zählt das Spielverhältnis.'+(VT()?' In eurem Team startet jeder Satz bei 2:2.':''):k==='sum'?'Es wird eine feste Zahl an Punkten ausgespielt, z. B. 14:10 bei 24. Jeder Punkt zählt für die Tabelle.':'Beide Teams zählen Punkte, bis die Zeit um ist.')+(S.next?' Gilt ab dem nächsten Turnier.':'');
   $('#f-mhelp').textContent=S.mode==='mexicano'?'Ab Runde 2 spielen ähnlich Starke zusammen: auf jedem Court Platz 1 und 4 gegen Platz 2 und 3.':'Jede Runde neue Partner, so verteilt, dass jeder mit möglichst vielen Verschiedenen spielt und gegen sie.';
 }
 function chips(){$('#f-chips').innerHTML=S.players.map(p=>`<button type="button" class="chip${p.off?' off':''}" data-id="${esc(p.id)}" aria-pressed="${!p.off}">${AV(p.id)}${esc(p.name)}</button>`).join('')}
@@ -1512,7 +1514,7 @@ $('#trs').addEventListener('click',tReset);
 $('#courts').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const mi=+b.dataset.m;
   if(b.classList.contains('sc'))openSheet(mi,b.dataset.t);
-  else if(b.dataset.s){const m=S.list[view.ri].m[mi],cur=m['s'+b.dataset.s];setScore(mi,b.dataset.s,(cur!=null?cur:(!S.set&&S.fixed?Math.floor(S.pts/2):0))+Number(b.dataset.d))}
+  else if(b.dataset.s){const m=S.list[view.ri].m[mi],cur=m['s'+b.dataset.s];setScore(mi,b.dataset.s,(cur!=null?cur:(!S.set&&S.fixed?Math.floor(S.pts/2):ST()))+Number(b.dataset.d))}
 });
 $('#sh-n').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!sh)return;if(b.dataset.r!=null)setResult(sh.mi,b.dataset.r);else setScore(sh.mi,sh.t,+b.dataset.v);closeSheet()});
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('#sh-x'))closeSheet()});
@@ -1607,7 +1609,7 @@ $('#f-new').addEventListener('click',()=>{
   const names=parseNames();if(names.length<4){toast('Mindestens 4 Spieler antippen');return}
   confirmDlg(S.list.length&&!S.sample?S.set&&!S.noEw?'Das laufende Turnier wird ersetzt. Seine fertigen Ergebnisse bleiben in der ewigen Tabelle.':'Das laufende Turnier wird dabei ersetzt.':`${names.length} Spieler, jeder spielt ${perPick(names.length,Math.min(S.courts,names.length>>2),S.want).g} Mal.`,()=>{
     const t=Date.now().toString(36);
-    S.players=names.map((n,i)=>({id:'p'+t+i,name:n,off:false,c:Math.max(0,K.names.indexOf(n))}));S.list=[];if(S.next)applyKind(S.next);S.created=Date.now();S.sample=false;S.tid=mkid();S.noEw=false;delete S.left;eKind='';
+    S.players=names.map((n,i)=>({id:'p'+t+i,name:n,off:false,c:Math.max(0,K.names.indexOf(n))}));S.list=[];if(S.next)applyKind(S.next);S.created=Date.now();S.sample=false;S.tid=mkid();S.noEw=false;delete S.left;eKind='';S.st=VT()?2:0;
     const b=perPick(names.length,Math.min(S.courts,names.length>>2),S.want);S.per=S.g=b.g;S.rounds=b.r;S.rest=0;
     const R=genRound();if(R)S.list.push(R);view.ri=0;tReset();setTab('round');render();window.scrollTo(0,0);wipe('Runde 1');deal();rollNames();
   });
