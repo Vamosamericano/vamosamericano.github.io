@@ -127,13 +127,100 @@ function klick(e){
   else if(d.bz)abzeichen(+d.bz);
   else if(d.k)karte(d.k);
   else if(b.classList.contains('q-zu'))zu()}
+function stil(){if(!document.getElementById('q-css')){const s=document.createElement('style');s.id='q-css';s.textContent=CSS;document.head.appendChild(s)}}
 function bau(el){
-  if(!document.getElementById('q-css')){const s=document.createElement('style');s.id='q-css';s.textContent=CSS;document.head.appendChild(s)}
+  stil();
   if(!dlg){dlg=document.createElement('div');dlg.className='clb q-dlg';['role:dialog','aria-modal:true','aria-labelledby:q-t'].forEach(x=>dlg.setAttribute(...x.split(':')));dlg.innerHTML='<div class="q-sc"><div class="q-in"></div></div><div class="q-un"><button type="button" class="q-b q-hell q-zu">Schließen</button></div>';document.body.appendChild(dlg);dlg.addEventListener('click',klick);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlg.classList.contains('q-an'))zu()})}
   box=document.createElement('div');box.className='clb';const d=new Date();
   box.innerHTML=`<div class="q-sg"><button type="button" data-z="monat">${d.toLocaleDateString('de-DE',{month:'long'})}</button><button type="button" data-z="jahr">${d.getFullYear()}</button><button type="button" data-z="ewig">Ewig</button></div><div class="q-ab"></div><div class="q-pod"></div><input type="search" class="q-such" placeholder="Name suchen" autocomplete="off" aria-label="Name suchen"><ol class="q-li"></ol><p class="q-ft"></p>`;
   box.addEventListener('click',klick);box.querySelector('.q-such').addEventListener('input',e=>{such=e.target.value.trim();malen()});el.textContent='';el.appendChild(box)}
+/* Namen aus Playtomic uebernehmen: Datei (CSV) oder kopierte Liste. Es bleiben nur Namen uebrig, alles andere wird verworfen.
+   Welcher volle Name zu welchem Kurznamen gehoert, merkt sich nur dieses Geraet (PK). */
+const PK='americano-ptm-v1',nk=t=>norm(t).replace(/ß/g,'ss').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const TEIL=['von','van','der','den','de','del','della','di','da','dos','du','la','le','el','al','ten','ter','zu','zum','zur','und','y'];
+const KOPF={vor:/^(first ?name|vorname|nombre|given ?name|prenom|nome)$/,nach:/^(last ?name|surname|nachname|family ?name|apellidos?|nom|cognome|zuname)$/,
+  voll:/^((full|player|customer|user|participant|spieler|teilnehmer|kunden?|voller|vollstandiger)?s? ?names?|(player|spieler|jugador|participant|teilnehmer|partner)s? ?\d*( (full )?name)?|jugador(es)?|name und nachname|nombre completo|nombre y apellidos)$/,
+  weg:/mail|phone|telefon|movil|mobil|handy|\bid\b|level|niveau|nivel|team|club|status|date|datum|preis|price|geschlecht|gender|city|stadt|country|land/,stat:/status|estado|state$/};
+const AB=/cancel|storn|withdr|abgesagt|abgemeldet|abgelehnt|reject|declin|waiting|wartel|warteschl/i;
+const MULL=/^(players?|spieler(in|innen)?|teilnehmer(in|innen|liste)?|participants?|jugadores|names?|vorname|nachname|level|niveau|status|bestatigt|confirmed|bezahlt|paid|offen|pending|frei|freier platz|available|verfugbar|gast|guest|warteliste|waiting list|playtomic|americano|mexicano|turnier|tournament|alle|all|chat|details?|teilen|share|einladen|invite|hinzufugen|add|heute|today|uhr|court|padel|links|rechts|beidseitig|admin|organisator|organizer)( \d+)*$/;
+const schoen=t=>{const alles=t===t.toUpperCase()&&/\p{L}{3}/u.test(t)||t===t.toLowerCase();return alles?t.toLowerCase().replace(/(^|[\s\-'’])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).split(' ').map((w,i)=>i&&TEIL.includes(w.toLowerCase())?w.toLowerCase():w).join(' '):t};
+// Eine Zelle oder Zeile auf den Namen eindampfen: E-Mail, Telefon, Nummerierung, Level und Zeichen weg
+function name1(t){
+  t=String(t).replace(/[\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g,'').replace(/\S+@\S+/g,' ').replace(/\([^)]*\)|\[[^\]]*\]/g,' ').replace(/^\s*(\d+\s*[.):\-]?\s+|\d+[.)]|[-•*·✓✔]+)\s*/,'').replace(/\b(level|niveau|nivel|lvl)\b.*$/i,'').replace(/[+(]?\d[\d\s().,/%:\-]*$/,'').replace(/[<>"“”„;,|•·✓✔\t]+/g,' ').replace(/\p{Extended_Pictographic}|\uFE0F/gu,'').replace(/\s+/g,' ').trim().slice(0,60);
+  return /\p{L}{2}/u.test(t)&&!MULL.test(nk(t))?schoen(t):''}
+function zellen(t,z){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}else if(x==='"'&&!c.trim()){q=true;c=''}else if(x===z){r.push(c);c=''}else if(x==='\n'){r.push(c);R.push(r);r=[];c=''}else c+=x}r.push(c);R.push(r);return R.map(r=>r.map(c=>c.trim())).filter(r=>r.some(Boolean))}
+// Ergebnis: [{v: Vorname(n), n: Nachname, ab: abgesagt}]
+function lesen(t){
+  t=String(t).replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^sep=.\n/i,'').replace(/[\u00A0\u202F]/g,' ').trim();if(!t)return [];
+  const Z=t.split('\n').filter(x=>x.trim()),o=[],komma=x=>{const m=x.match(/^([^,]+),\s*([^,]+)$/);return m?m[2]+' '+m[1]:x};
+  const push=(v,n,ab)=>{v=name1(v);n=name1(n||'');if(!v&&n){v=n;n=''}if(!v)return;if(!n){const w=v.split(' ');if(w.length>1){let i=w.length-1;while(i>1&&TEIL.includes(w[i-1].toLowerCase()))i--;v=w.slice(0,i).join(' ');n=w.slice(i).join(' ')}}o.push({v,n,ab:!!ab})};
+  const zahl=z=>Z.slice(0,20).map(x=>zellen(x,z)[0]||[]).map(x=>x.length),tr=['\t',';',',','|'].map(z=>{const a=zahl(z),m=Math.max(...a);return {z,m,g:a.filter(x=>x===m).length/a.length}}).filter(x=>x.m>1&&x.g>=.6&&Z.length>1).sort((a,b)=>b.m*b.g-a.m*a.g)[0];
+  if(tr){
+    const R=zellen(t,tr.z),H=R[0].map(nk),n=Math.max(...R.map(r=>r.length)),f=k=>H.map((h,i)=>KOPF[k].test(h)?i:-1).filter(i=>i>=0),vo=f('vor'),na=f('nach'),vl=f('voll').filter(i=>!KOPF.weg.test(H[i])),st=f('stat')[0];
+    const ab=r=>st!=null&&AB.test(r[st]||'');
+    if(vo.length&&na.length){R.slice(1).forEach(r=>push(r[vo[0]]||'',r[na[0]]||'',ab(r)));return o}
+    if(vl.length||vo.length){const s=vl.length?vl:vo;R.slice(1).forEach(r=>s.forEach(i=>push(komma(r[i]||''),'',ab(r))));return o}
+    // Keine bekannte Ueberschrift: Spalten suchen, die wie Namen aussehen
+    const kopf=H.some(h=>KOPF.weg.test(h)),D=kopf?R.slice(1):R,gut=[];for(let i=0;i<n;i++){const a=D.map(r=>r[i]||'').filter(Boolean),w=a.filter(x=>!/[@\d]/.test(x)&&/^\p{L}[\p{L}\s.'’,\-]+$/u.test(x)&&name1(x));if(!KOPF.weg.test(H[i]||'')&&a.length>=D.length*.5&&w.length>=a.length*.8)gut.push({i,ein:w.filter(x=>x.split(/\s+/).length===1).length/w.length,versch:new Set(a.map(nk)).size/a.length})}
+    const L=gut.filter(x=>x.versch>.4),s=L.find(x=>x.ein<.5);if(s){D.forEach(r=>push(komma(r[s.i]||'')));return o}
+    if(L.length>1&&L[1].i===L[0].i+1&&(kopf||tr.z!==','||tr.m===2)){D.forEach(r=>push(r[L[0].i],r[L[1].i]));return o}
+    if(L.length){D.forEach(r=>push(r[L[0].i]));return o}
+  }
+  Z.forEach(x=>(/[,;]/.test(x)?x.split(/[,;]+/):[x]).forEach(y=>push(y)));return o}
+const voll=p=>(p.v+' '+p.n).trim(),kern=n=>{const w=n.split(' ');let i=0;while(i<w.length-1&&TEIL.includes(w[i].toLowerCase()))i++;return w.slice(i).join(' ')};
+const kurz=(p,l)=>{const n=kern(p.n);return !n?p.v.slice(0,30):p.v.slice(0,24)+' '+(l>=n.length?n:n.slice(0,l)+(n[l-1]==='.'?'':'.'))};
+// Passt ein Name aus dem Kader zu diesem vollen Namen? "Lukas B.", "Lukas Be" oder ganz ausgeschrieben
+const passt=(p,k)=>{const a=nk(k),v=nk(p.v);if(a===nk(voll(p)))return true;if(!p.n)return false;for(const x of [v,v.split(' ')[0]])if(a.indexOf(x+' ')===0){const r=a.slice(x.length+1);if(nk(kern(p.n)).indexOf(r)===0||nk(p.n).indexOf(r)===0)return true}return false};
+function zuordnen(L,kader,merk){
+  const seen={},Z=[];L.forEach(p=>{const k=nk(voll(p));if(!k)return;if(seen['_'+k]){if(!p.ab)seen['_'+k].an=true;seen['_'+k].dop=true;return}Z.push(seen['_'+k]={p,k,an:!p.ab,ab:p.ab,dop:false,wahl:null,neu:'',kand:[]})});
+  const wem={};Object.keys(merk).forEach(k=>{const x=kader.find(n=>kl(n)===kl(merk[k]));if(x)wem[kl(x)]=k});
+  Z.forEach(z=>{const m=merk[z.k]&&kader.find(n=>kl(n)===kl(merk[z.k])),g=kader.find(n=>nk(n)===z.k);
+    if(m){z.wahl=m;z.fest=true;z.kand=[m]}else if(g&&(!wem[kl(g)]||wem[kl(g)]===z.k)){z.wahl=g;z.fest=true;z.kand=[g]}else z.kand=kader.filter(n=>passt(z.p,n)&&!wem[kl(n)])});
+  const belegt=n=>Z.some(z=>z.fest&&z.wahl===n);
+  Z.forEach(z=>{if(z.fest)return;z.kand=z.kand.filter(n=>!belegt(n));const eins=z.kand.length===1&&Z.filter(y=>!y.fest&&y.kand.includes(z.kand[0])).length===1;z.frage=z.kand.length>0&&!eins;if(eins)z.wahl=z.kand[0]});
+  // Neue Kurznamen so lang, dass sie im Kader und in der Liste eindeutig sind
+  Z.forEach(z=>{if(z.fest)return;const n=kern(z.p.n).length||1;for(let l=1;l<=n;l++){z.neu=kurz(z.p,l);const a=kl(z.neu);if(!kader.some(k=>kl(k)===a)&&!Z.some(y=>y!==z&&!y.fest&&kl(kurz(y.p,l))===a))break}});
+  Z.forEach((z,i)=>{if(z.fest)return;let b=z.neu,j=2;while(kader.some(k=>kl(k)===kl(z.neu))||Z.some((y,m)=>m<i&&!y.fest&&kl(y.neu)===kl(z.neu)))z.neu=b+' '+j++});
+  return Z}
+
+let pd=null,PO=null,PL=[],PZ=[],PT='';
+const pMerk=()=>{try{const j=JSON.parse(localStorage.getItem(PK)||'{}');return j&&j[PO.key]&&typeof j[PO.key]==='object'?j[PO.key]:{}}catch(e){return {}}};
+function pBau(){if(pd)return;stil();pd=document.createElement('div');pd.className='clb q-dlg';pd.setAttribute('role','dialog');pd.setAttribute('aria-modal','true');pd.setAttribute('aria-labelledby','p-t');pd.innerHTML='<div class="q-sc"><div class="q-in"></div></div><div class="q-un"></div>';document.body.appendChild(pd);
+  pd.addEventListener('click',pKlick);pd.addEventListener('change',pAend);pd.addEventListener('input',e=>{if(e.target.dataset.n!=null){PZ[+e.target.dataset.n].neu=e.target.value;pFuss()}else if(e.target.id==='p-l')PT=e.target.value});document.addEventListener('keydown',e=>{if(e.key==='Escape')pZu()})}
+const pZu=()=>{pd.classList.remove('q-an');pd.querySelector('.q-in').textContent='';PL=[];PZ=[];PT=''};
+function pStart(m){pd.querySelector('.q-in').innerHTML=`<h2 class="q-h1" id="p-t">Aus Playtomic übernehmen</h2><p class="p-tx">Es werden nur die Namen übernommen. Aus „Lukas Berger“ wird „Lukas B.“. E-Mails und alles andere bleiben draußen.</p>
+  ${m?`<p class="p-warn" role="alert">${esc(m)}</p>`:''}<div class="q-ka"><b class="p-ue">Mit der Datei</b><p class="p-tx">In Playtomic Manager bei „Tournaments“ auf die drei Punkte neben dem Turnier und dann auf „Export Players“.</p><label class="q-b q-hell p-dat"><input type="file" id="p-f" accept=".csv,.txt,text/csv,text/plain,text/comma-separated-values,application/vnd.ms-excel">Datei auswählen</label></div>
+  <div class="q-ka"><label class="p-ue" for="p-l">Oder Liste einfügen</label><p class="p-tx">Zum Beispiel aus einem Screenshot kopiert, ein Name pro Zeile.</p><textarea id="p-l" rows="6" autocomplete="off" spellcheck="false" placeholder="Lukas Berger&#10;Mia Schneider">${esc(PT)}</textarea></div>`;
+  pd.querySelector('.q-un').innerHTML='<div class="p-zw"><button type="button" class="q-b" data-p="zu">Abbrechen</button><button type="button" class="q-b q-hell" data-p="weiter">Weiter</button></div>';pd.querySelector('.q-sc').scrollTop=0}
+function pLes(t){let L=[];try{L=lesen(t)}catch(e){}if(!L.length)return pStart('Darin habe ich keine Namen gefunden. Kopiere am besten nur die Namen und füge sie unten ein.');if(L.length>200)return pStart('Das sind mehr als 200 Namen. Nimm bitte nur die Teilnehmer eines Turniers.');PL=L;PZ=zuordnen(PL,PO.kader,pMerk());pListe()}
+function pListe(){
+  const alt=PZ.filter(z=>z.wahl).length,fr=PZ.filter(z=>z.frage).length,ab=PZ.filter(z=>z.ab).length;
+  pd.querySelector('.q-in').innerHTML=`<h2 class="q-h1" id="p-t">${pl(PZ.length,'Spieler','Spieler')} gefunden</h2><p class="p-tx">${[fr?`${fr===1?'einer ist':fr+' sind'} unklar`:'',alt?`${alt} schon im Kader`:'',PZ.length-alt-fr?`${PZ.length-alt-fr} neu`:''].filter(Boolean).join(', ').replace(/^./,x=>x.toUpperCase())}.${ab?` ${ab===1?'Einer hat':ab+' haben'} abgesagt oder ${ab===1?'steht':'stehen'} auf der Warteliste und ${ab===1?'ist':'sind'} nicht angehakt.`:''} Neue Namen kannst du antippen und ändern.</p>
+  <ul class="p-li">${PZ.map((z,i)=>[z,i]).sort((a,b)=>!!b[0].frage-!!a[0].frage).map(([z,i])=>`<li class="${z.frage?'p-fr':''}${z.an?'':' p-aus'}" data-i="${i}">${pZeile(z,i)}</li>`).join('')}</ul>${PL.some(p=>p.n)?'<button type="button" class="p-link" data-p="tausch">Vor- und Nachname sind vertauscht</button>':''}`;pFuss()}
+const pZeile=(z,i)=>`<label class="p-hk"><input type="checkbox" data-an="${i}"${z.an?' checked':''} aria-label="${esc(voll(z.p))} spielt mit"><i></i></label><div class="p-wer"><small>${esc(voll(z.p))}</small>${z.wahl?`<b>${esc(z.wahl)}</b>`:z.frage?'<b>Wer ist das?</b>':`<input type="text" data-n="${i}" value="${esc(z.neu)}" maxlength="30" autocomplete="off" spellcheck="false" aria-label="Kurzname für ${esc(voll(z.p))}">`}</div><span class="p-st${z.wahl||z.frage?'':' p-neu'}">${z.wahl?'im Kader':z.frage?'':'neu'}</span>${!z.fest&&z.kand.length?`<div class="p-wa" role="group" aria-label="Wer ist ${esc(voll(z.p))}?">${z.kand.slice(0,4).map((k,j)=>`<button type="button" data-w="${i}" data-j="${j}" aria-pressed="${z.wahl===k}">Ist ${esc(k)}</button>`).join('')}<button type="button" data-w="${i}" data-j="-1" aria-pressed="${!z.wahl&&!z.frage}">Jemand Neues</button></div>`:''}`;
+function pMal(i){const l=pd.querySelector(`li[data-i="${i}"]`),z=PZ[i];l.className=(z.frage?'p-fr':'')+(z.an?'':' p-aus');l.innerHTML=pZeile(z,i)}
+const pZiel=z=>z.wahl||z.neu.replace(/[,;\n]/g,' ').replace(/\s+/g,' ').trim();
+function pFehl(){const A=PZ.filter(z=>z.an),o=A.filter(z=>z.frage).length;if(!A.length)return 'Hake mindestens einen Spieler an';if(o)return o===1?'Noch eine Frage offen':`Noch ${o} Fragen offen`;const s={};for(const z of A){const n=pZiel(z),k='_'+kl(n);if(!n)return 'Ein Name ist leer';if(s[k])return `${n} gibt es zweimal in der Liste`;s[k]=1;if(!z.wahl&&PO.kader.some(x=>kl(x)===kl(n)))return `${n} gibt es schon im Kader`}return ''}
+function pFuss(){const f=pFehl(),n=PZ.filter(z=>z.an).length;pd.querySelector('.q-un').innerHTML=`<p class="p-hin" role="status">${f?esc(f):'Danach sind nur diese Spieler für heute angetippt'}</p><div class="p-zw"><button type="button" class="q-b" data-p="start">Zurück</button><button type="button" class="q-b q-hell" data-p="ok"${f?' disabled':''}>${pl(n,'Spieler','Spieler')} übernehmen</button></div>`}
+function pOk(){
+  if(pFehl())return;const A=PZ.filter(z=>z.an),m=pMerk();A.forEach(z=>{m[z.k]=pZiel(z)});
+  try{const j=JSON.parse(localStorage.getItem(PK)||'{}')||{};j[PO.key]=m;localStorage.setItem(PK,JSON.stringify(j))}catch(e){}
+  const N=A.map(pZiel),f=PO.fertig;pZu();f(N)}
+function pKlick(e){
+  const b=e.target.closest('button'),d=b&&b.dataset;if(!b||b.disabled)return;
+  if(d.p==='zu')pZu();else if(d.p==='start')pStart();else if(d.p==='ok')pOk();
+  else if(d.p==='weiter'){if(PT.trim())pLes(PT);else pStart('Wähle eine Datei aus oder füge eine Liste ein.')}
+  else if(d.p==='tausch'){PL=PL.map(p=>p.n?{v:p.n,n:p.v,ab:p.ab}:p);PZ=zuordnen(PL,PO.kader,pMerk());pListe()}
+  else if(d.w!=null){const i=+d.w,z=PZ[i];z.frage=false;z.wahl=+d.j<0?null:z.kand[+d.j];
+    // Ein Kadername kann nur einem gehoeren: wer ihn auch wollte, ist dann jemand anderes
+    if(z.wahl)PZ.forEach((y,k)=>{if(y!==z&&!y.fest&&y.kand.includes(z.wahl)){if(y.wahl===z.wahl)y.wahl=null;if(y.frage&&y.kand.length===1)y.frage=false;pMal(k)}});pMal(i);pFuss()}}
+function pAend(e){
+  const t=e.target;if(t.dataset.an!=null){const i=+t.dataset.an;PZ[i].an=t.checked;pd.querySelector(`li[data-i="${i}"]`).classList.toggle('p-aus',!t.checked);pFuss()}
+  else if(t.id==='p-f'&&t.files[0]){const f=t.files[0];if(/\.(xlsx?|pdf|numbers|png|jpe?g|heic|zip)$/i.test(f.name)||f.size>2e6)return pStart('Diese Datei kann ich nicht lesen. Es muss die CSV-Datei aus Playtomic sein, oder du fügst die Namen unten ein.');
+    const r=new FileReader();r.onerror=()=>pStart('Die Datei ließ sich nicht öffnen.');r.onload=()=>{const u=new Uint8Array(r.result);let x='';try{x=u[0]===255&&u[1]===254?new TextDecoder('utf-16le').decode(u):u[0]===254&&u[1]===255?new TextDecoder('utf-16be').decode(u):new TextDecoder('utf-8',{fatal:true}).decode(u)}catch(y){x=new TextDecoder('windows-1252').decode(u)}pLes(x)};r.readAsArrayBuffer(f)}}
 window.Club={
+  // o: key, kader = Namen im Kader, fertig = bekommt die Liste der Kurznamen
+  playtomic(o){PO=o;pBau();PT='';pStart();pd.classList.add('q-an')},
   // o: t = Punkte-Turniere, kz = Namen zu Kuerzeln, key = Merker fuer "Das bin ich"
   zeig(el,o){
     const g=JSON.stringify([o.key,mon(now()),o.t]);if(box&&el.contains(box)&&g===sig)return;
@@ -144,7 +231,7 @@ window.Club={
     malen()},
   sieger:t=>{const x=abend(t)[0];return x?x.n:''},
   text:()=>`Rangliste ${zeit==='ewig'?'ewig':zeit==='jahr'?new Date().getFullYear():monN(mon(now()),1)}\n`+liste().slice(0,20).map((x,i)=>`${i+1}. ${x.n}  ${zahl(x.p)} Punkte, ${pl(x.t,'Turnier','Turniere')}`).join('\n'),
-  pruef:{abend,stand,fertig,lvl,LEV,BZ,stufe}
+  pruef:{lesen,zuordnen,voll,abend,stand,fertig,lvl,LEV,BZ,stufe}
 };
 const CSS=`
 .clb{color:#fff8ef;font:500 15px/1.4 Montserrat,system-ui,sans-serif;text-align:left}.clb *{box-sizing:border-box}.clb button{font:inherit;color:inherit;border:0;background:none;padding:0;margin:0;text-align:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.clb button:focus-visible{outline:3px solid #e3bd74;outline-offset:2px}.clb small,.clb .q-mu{color:#bccadb;font-size:13.5px;font-weight:500}.clb [hidden]{display:none!important}
@@ -172,5 +259,12 @@ const CSS=`
 .q-zwei{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:10px;margin:10px 0}.q-zwei .q-ka{text-align:center;padding:13px 6px}.q-zwei b{display:block;font-size:25px;font-weight:900;line-height:1.2}
 .q-zn{margin-bottom:7px}.q-zn b{display:block;font-size:17px;font-weight:800}.clb .q-ft{margin:14px 2px 0;font-size:13.5px;color:#bccadb}.q-ft b{color:#fff8ef;font-weight:700}
 .q-dlg{position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;display:none;flex-direction:column;background:#1f324c}.q-dlg.q-an{display:flex}.q-sc{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:18px 16px 24px;padding-top:calc(18px + env(safe-area-inset-top))}.q-in{max-width:480px;margin:0 auto;overflow-wrap:anywhere}.q-un{padding:10px 16px 12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));background:#1a2b44;border-top:1px solid rgba(243,230,217,.12)}.clb .q-zu{display:block;width:100%;max-width:480px;margin:0 auto}
+.clb .p-tx{margin:6px 0 14px;color:#d5dfea}.clb .p-ue{display:block;font-size:17px;font-weight:800}.clb .q-in>.q-ka+.q-ka{margin-top:10px}.clb .p-warn{margin:0 0 12px;padding:12px 15px;border-radius:14px;background:#5a3430;font-weight:700}
+.clb .p-dat{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}.p-dat input{position:absolute;width:100%;height:100%;top:0;left:0;opacity:0;cursor:pointer;font-size:16px}.p-dat:focus-within{outline:3px solid #e3bd74;outline-offset:2px}
+.clb textarea,.clb .p-wer input{width:100%;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:#182840;color:#fff8ef;font:600 16px/1.45 Montserrat,system-ui,sans-serif}.clb textarea{padding:11px 13px;resize:vertical}.clb .p-wer input{min-height:42px;padding:6px 11px;margin-top:3px;font-weight:800}.clb textarea::placeholder{color:#8ea0b6}
+.p-zw{display:flex;max-width:480px;margin:0 auto}.p-zw .q-b+.q-b{margin-left:9px;flex:1.7}.clb .q-b:disabled{opacity:.45;cursor:default}.clb .p-hin{margin:0 auto 9px;max-width:480px;text-align:center;font-size:13.5px;color:#d5dfea}
+.clb .p-li{list-style:none;margin:0;padding:0}.p-li li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-gap:0 11px;align-items:center;margin-bottom:7px;padding:10px 13px 10px 10px;border-radius:15px;background:#2b4262}.p-li .p-fr{background:#36547c;box-shadow:inset 0 0 0 2px #e3bd74}.p-li .p-aus .p-wer,.p-li .p-aus .p-st{opacity:.45}.p-wer small{display:block}.p-wer b{font-size:16.5px;font-weight:800}
+.p-hk{position:relative;display:block;width:34px;height:44px;margin:0;cursor:pointer}.p-hk input{position:absolute;opacity:0;top:0;left:0;width:100%;height:100%;margin:0;cursor:pointer}.p-hk i{position:absolute;left:3px;top:8px;width:28px;height:28px;border-radius:9px;border:2px solid #7f93ab}.p-hk input:checked+i{background:#f3e6d9;border-color:#f3e6d9}.p-hk input:checked+i:after{content:'';position:absolute;left:8px;top:3px;width:6px;height:12px;border:solid #1f324c;border-width:0 3px 3px 0;transform:rotate(45deg)}.p-hk input:focus-visible+i{outline:3px solid #e3bd74;outline-offset:2px}
+.p-st{font-size:12.5px;font-weight:700;color:#bccadb}.p-neu{color:#e3bd74}.p-wa{grid-column:2/-1;display:flex;flex-wrap:wrap;margin:7px 0 0 -3px}.clb .p-wa button{min-height:42px;margin:3px;padding:0 14px;border-radius:99px;background:#1f324c;font-weight:700;font-size:14px}.clb .p-wa [aria-pressed=true]{background:#f3e6d9;color:#1f324c}.clb .p-link{display:block;min-height:44px;margin:6px auto 0;text-decoration:underline;font-weight:600;color:#d5dfea}
 `;
 })();

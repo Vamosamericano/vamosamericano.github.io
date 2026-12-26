@@ -675,6 +675,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
         <div class="ksuch" id="k-sw" hidden><input id="k-such" type="search" placeholder="Name suchen" autocomplete="off" aria-label="Im Kader suchen"></div><div class="chips" id="k-chips"></div><p class="help" id="f-hint"></p>
         <div class="tact" id="k-act"><button type="button" class="btn sm" id="k-all">Alle da</button><button type="button" class="btn sm" id="k-none">Keiner</button><button type="button" class="btn sm" id="k-edit" aria-pressed="false">Kader bearbeiten</button></div></div>
       <div><label for="k-add">Neu in den Kader</label><div class="addrow"><input id="k-add" placeholder="Name" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" id="k-addb">Hinzufügen</button></div><p class="help">Mehrere auf einmal: mit Komma trennen oder eine Liste einfügen. Über „Kader bearbeiten“ änderst oder löschst du Namen.</p></div>
+      <button type="button" class="btn" id="k-ptm" hidden>Aus Playtomic übernehmen</button>
     </div>
     <div class="panel">
       <h3>Format</h3>
@@ -1190,6 +1191,7 @@ async function leaveTeam(){
   record();await sync();b.disabled=false;
   if(E.pend.length&&!/Code/.test(syErr)){toast('Noch nicht alles übertragen. Verlass das Team, sobald du Internet hast');return}
   if(E.on)await liveStop();
+  if(CL())try{localStorage.removeItem('americano-ptm-v1')}catch(e){}
   clearTimeout(syT);clearTimeout(liveT);tReset();S=base();S.tid=mkid();view.ri=0;view.story={kind:'winner',theme:'night',pid:null};
   E={code:'',t:{},pend:[],skip:false,on:false,lid:'',lh:'',team:0,gk:E.gk||''};K={names:[],here:[]};kEdit=false;syErr='';syAt=0;tMode='heute';eKind='';
   G={wertung:'einfach',saison:'alle',an:false,id:'',name:''};eZeit='';gSave();$('#k-such').value='';
@@ -1290,7 +1292,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='32.0';
+const VER='32.1';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1420,7 +1422,10 @@ function renderEwig(){
 const VT=()=>!LV&&!!E.code&&E.team===1;
 // Club: jedes andere Team mit Code. Nur dort zaehlen Punkte-Turniere (feste Summe) fuer eine ewige Rangliste, siehe club.js
 const CL=()=>!LV&&!!E.code&&E.team>1;
-let clL=0;function clubLaden(){if(clL)return;clL=1;const s=document.createElement('script');s.src='club.js?'+VER;s.onload=()=>renderEwig();s.onerror=()=>{s.remove();setTimeout(()=>{clL=0},5000)};document.head.appendChild(s)}
+let clL=0,ptmWart=false;
+// Namen aus Playtomic: danach sind genau diese Spieler fuer heute angetippt
+function ptmAuf(){if(!CL())return;if(!window.Club){ptmWart=true;clubLaden();return}Club.playtomic({key:'t'+E.team,kader:K.names.slice(),fertig:n=>{K.here=[];const a=kAdd(n.join('\n'));toast(`${n.length} Spieler für heute angetippt${a.length?`, ${a.length} davon neu`:''}`)}})}
+function clubLaden(){if(clL)return;clL=1;const s=document.createElement('script');s.src='club.js?'+VER;s.onload=()=>{renderEwig();if(ptmWart){ptmWart=false;ptmAuf()}};s.onerror=()=>{if(ptmWart){ptmWart=false;toast('Dafür ist beim ersten Mal Internet nötig')}s.remove();setTimeout(()=>{clL=0},5000)};document.head.appendChild(s)}
 const pfAn=n=>VT()&&K.names.some(x=>same(x,n)); // hat im Team eine Karte
 const pfT=()=>Object.values(E.t).filter(p=>eA(p)==='set').sort((a,b)=>a.d-b.d);
 function profil(k,T=pfT()){
@@ -1536,6 +1541,7 @@ function saveRen(){
 function delRen(){const n=rn;K.names=K.names.filter(x=>x!==n);K.here=K.here.filter(x=>x!==n);op({t:'del',n});kSave();closeRen();kDraw();toast(`${n} ist aus dem Kader`)}
 const kNorm=t=>t.toLocaleLowerCase('de').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 function kDraw(){
+  $('#k-ptm').hidden=!CL();
   const L=K.names.slice().sort((a,b)=>a.localeCompare(b,'de'));if(!L.length)kEdit=false;
   const viel=L.length>14;$('#k-sw').hidden=!viel;const q=viel?kNorm($('#k-such').value.trim()):'',Z=q?L.filter(n=>kNorm(n).split(/\s+/).some(w=>w.startsWith(q))||kNorm(n).includes(q)):L;
   $('#k-chips').innerHTML=L.length&&!Z.length?`<p class="help" style="margin:0">Niemand gefunden. Neue Leute trägst du unten ein.</p>`:L.length?Z.map(n=>`<button type="button" class="chip kc${kEdit?' del':''}" data-n="${esc(n)}" ${kEdit?`aria-label="${esc(n)} bearbeiten"`:`aria-pressed="${K.here.includes(n)}"`}>${kAv(n)}${esc(n)}${kEdit?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>':''}</button>`).join(''):'<p class="help" style="margin:0">Noch leer. Trag unten einmal euren Kader ein, danach tippst du nur noch an, wer da ist.</p>';
@@ -1662,7 +1668,7 @@ $('#k-such').addEventListener('input',kDraw);
 $('#k-none').addEventListener('click',()=>{K.here=[];kSave();kDraw()});
 $('#k-edit').addEventListener('click',()=>{kEdit=!kEdit;kDraw()});
 const kSubmit=()=>{const v=$('#k-add').value;if(!v.trim())return;const a=kAdd(v);$('#k-add').value='';toast(a.length?(a.length===1?`${a[0]} ist im Kader`:`${a.length} Spieler im Kader`):'Schon im Kader')};
-$('#k-addb').addEventListener('click',kSubmit);
+$('#k-addb').addEventListener('click',kSubmit);$('#k-ptm').addEventListener('click',ptmAuf);
 $('#k-add').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();kSubmit()}});
 $('#k-add').addEventListener('paste',e=>{const t=e.clipboardData?e.clipboardData.getData('text'):'';if(!/\n/.test(t.trim()))return;e.preventDefault();const a=kAdd(t);toast(`${a.length} Spieler im Kader`)});
 $('#f-courts').addEventListener('change',e=>{S.courts=+e.target.value;if(!finished())replan();hint();render();if(S.list.length)toast('Gilt ab der nächsten Runde')});
