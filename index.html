@@ -575,6 +575,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .pft{display:flex;margin:8px 0 0 -4px}.pft button{border:0;background:none;padding:0;margin-right:2px;cursor:pointer}.pft svg{display:block;width:48px;height:48px;filter:drop-shadow(0 2px 4px rgba(6,12,22,.45))}
 #abz{z-index:22}.abc{text-align:center;width:min(340px,calc(100% - 40px))}.abc small{font-size:14px;font-weight:700;color:#f3d391}.abc h3{font-size:26px;margin:2px 0 0}.abc p{margin:5px 0 12px}.abd{display:block;font-size:16px}.abc .abb{width:190px;height:8px;margin-top:11px}.abc .tact{justify-content:center;margin-top:20px}.abm svg{display:block;width:210px;height:210px;margin:0 auto 4px}.abm.an svg{filter:drop-shadow(0 12px 20px rgba(6,12,22,.55));animation:abz .5s cubic-bezier(.3,1.5,.5,1) both}@keyframes abz{from{opacity:0;transform:scale(.6)}}
 [data-pf]{cursor:pointer}
+.tv .lr .who{display:flex;align-items:center}.tv .lr .who>b{flex:0 1 auto;min-width:0}.abk{display:flex;flex:none;margin-left:7px}.abk svg{display:block;width:40px;height:40px;margin-right:-1px}.eng .abk svg{width:37px;height:37px}.eng2 .abk svg{width:33px;height:33px}
 /* TV: Einlauf vor jeder Runde (nur im eigenen Team) */
 .einl{position:absolute;top:0;left:0;width:1920px;height:1080px;z-index:34;overflow:hidden;background:radial-gradient(ellipse 60% 70% at 50% 40%,#27456c,#101d31);animation:einl var(--ed) linear both}.einl .wl{height:1300px;width:260px}.einl .l1{left:180px}.einl .l2{right:180px}
 .einl h2{position:relative;margin:0;padding:44px 0 0;text-align:center;font-size:84px;font-weight:900;line-height:1;letter-spacing:-.03em}
@@ -1002,7 +1003,7 @@ function renderTable(){
   let pi=-1;L.forEach((r,i)=>{if(r.m.some(isDone))pi=i});
   const prev={};if(pi>0)ranked(stats(pi)).filter(x=>!x.off||x.g).forEach((x,i)=>prev[x.id]=i+1);
   const mv=(x,i)=>{const d=prev[x.id]?prev[x.id]-(i+1):0;return d>0?`<span class="mv up" title="${d} ${d===1?'Platz':'Plätze'} hoch">▲${d}</span>`:d<0?`<span class="mv dn" title="${-d} ${d===-1?'Platz':'Plätze'} runter">▼${-d}</span>`:''};
-  $('#t-body').innerHTML=R.map((x,i)=>`<li class="lr${S.set?' r5':''}${i===0&&doneN?' lead':''}" data-id="${esc(x.id)}" data-v="${x.total}"${pfAn(x.name)?` data-pf="${esc(x.name)}" role="button" tabindex="0" aria-label="Karte von ${esc(x.name)}"`:''}><span class="rk">${i+1}</span>${AV(x.id)}<div class="who"><b>${esc(x.name)}${mv(x,i)}</b><span class="sub">${S.set?`${x.g} ${six()?(x.g===1?'Satz':'Sätze'):x.g===1?'Spiel':'Spiele'} gespielt`:`${x.g} Sp · ${x.w}–${x.l} · ${sg(x.diff)}`}${x.comp?` · +${x.comp} Pause`:''}${x.off?' · raus':''}</span><span class="bar"><i style="width:${Math.round(Math.max(0,x.total)/top*100)}%"></i></span></div>${S.set?`<span class="rat"><b>${x.rat}</b><small${x.diff>0?' class="up"':''}>${sg(x.diff)}</small></span>`:''}<span class="pts"><b>${x.total}</b><small>${S.set?tot(x.total):'Pkt'}</small></span></li>`).join('');
+  $('#t-body').innerHTML=R.map((x,i)=>`<li class="lr${S.set?' r5':''}${i===0&&doneN?' lead':''}" data-id="${esc(x.id)}" data-v="${x.total}"${pfAn(x.name)?` data-pf="${esc(x.name)}" role="button" tabindex="0" aria-label="Karte von ${esc(x.name)}"`:''}><span class="rk">${i+1}</span>${AV(x.id)}<div class="who"><b>${esc(x.name)}${mv(x,i)}</b>${abzTV(x.id)}<span class="sub">${S.set?`${x.g} ${six()?(x.g===1?'Satz':'Sätze'):x.g===1?'Spiel':'Spiele'} gespielt`:`${x.g} Sp · ${x.w}–${x.l} · ${sg(x.diff)}`}${x.comp?` · +${x.comp} Pause`:''}${x.off?' · raus':''}</span><span class="bar"><i style="width:${Math.round(Math.max(0,x.total)/top*100)}%"></i></span></div>${S.set?`<span class="rat"><b>${x.rat}</b><small${x.diff>0?' class="up"':''}>${sg(x.diff)}</small></span>`:''}<span class="pts"><b>${x.total}</b><small>${S.set?tot(x.total):'Pkt'}</small></span></li>`).join('');
   if(!RM&&old.size)$$('#t-body .lr').forEach(el=>{const o=old.get(el.dataset.id);if(!o)return;const dy=o.top-el.getBoundingClientRect().top;if(dy&&Math.abs(dy)<2000)el.animate([{transform:`translateY(${dy}px)`},{transform:'none'}],{duration:650,easing:'cubic-bezier(.2,.7,.2,1)'});const nv=+el.dataset.v;if(o.v!==nv)countUp(el.querySelector('.pts b'),o.v,nv)});
   podium('#t-pod',doneN||pi>=0?R.map(x=>({av:AV(x.id),n:x.name,p:x.total,u:S.set?tot(x.total):'Pkt',r:S.set?`${x.rat} (${sg(x.diff)})`:'',s:`${x.g} gespielt`})):[],'#t-body');
   if(VT())$$('#t-pod .pd').forEach(d=>{const n=d.querySelector('.pn').textContent;if(pfAn(n)){d.dataset.pf=n;d.setAttribute('role','button');d.tabIndex=0}});
@@ -1221,7 +1222,7 @@ const lvOut=(code,d)=>code?rpc('live_senden',{p_code:code,p_data:d}):rpc('gast_l
 const lvEnd=code=>code?rpc('live_ende',{p_code:code}):rpc('gast_live_ende',{p_schluessel:gKey()});
 const liveUrl=id=>location.origin+location.pathname+'#live='+id;
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR-Code zur Live-Ansicht" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16253a"/></svg>`}
-function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const v=vorGet(false);if(v)o.vor={m:v.m,s:v.s}}if(VT())o.ein=1;if(ST())o.st=ST();o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
+function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const v=vorGet(false);if(v)o.vor={m:v.m,s:v.s}}if(VT()){o.ein=1;const z=abzNeu();if(z.length)o.abz=z}if(ST())o.st=ST();o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
 function liveQ(){
   if(LV||!E.on||!S||!S.list.length)return;
   clearTimeout(liveT);liveT=setTimeout(liveSend,400);
@@ -1255,6 +1256,7 @@ function lvClean(d){
   const S2=Object.assign(base(),{tid:String(d.tid||''),name:String(d.name||'').slice(0,60),club:String(d.club||'').slice(0,40),rounds:int(d.rounds,1,40),courts:int(d.courts,1,8),timer:int(d.timer,0,90),pts:int(d.pts,1,99),set:!!d.set,race:!!d.race,fixed:!!d.fixed,comp:!!d.comp,mode:d.mode==='mexicano'?'mexicano':'americano',created:+d.created||Date.now()});
   S2.players=d.players.slice(0,60).map(p=>({id:id(p.id),name:(rein(p.name)||'?').slice(0,30),off:!!p.off,c:p.c==null?undefined:int(p.c,0,999),k:p.k?String(p.k).slice(0,3):''}));
   S2.list=d.list.slice(0,60).map(r=>({m:r.m.map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])],sa:pts(m.sa),sb:pts(m.sb)})),s:r.s.map(id)}));
+  if(Array.isArray(d.abz))try{S2.abz=d.abz.slice(0,200).map(x=>[id(x[0]),int(x[1],0,ABZ.length-1)])}catch(e){}
   S2.ein=!!d.ein;S2.st=d.st?int(d.st,0,5):0;
   if(d.vor)try{S2.vor={m:d.vor.m.slice(0,8).map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])]})),s:d.vor.s.slice(0,60).map(id)}}catch(e){}
   return S2;
@@ -1284,7 +1286,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='31.7';
+const VER='31.8';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1439,10 +1441,10 @@ fuenfzig:F=>`<text x="32" y="45" text-anchor="middle" font-family="Montserrat" f
 const MET={b:['#ffe0c2','#c07a45','#f0b98c','#8f5227'],s:['#ffffff','#9aa7b7','#eef3f8','#74849a'],g:['#fff6d8','#d7a648','#fbe6ac','#a87625']};
 const FORM={b:'M60 5a55 55 0 1 0 .01 0z',s:'M60 3l47 27a6 6 0 0 1 3 5v50a6 6 0 0 1-3 5l-44 26a6 6 0 0 1-6 0L13 90a6 6 0 0 1-3-5V35a6 6 0 0 1 3-5L57 4a6 6 0 0 1 3-1z',g:'M60 2c14 9 29 12 46 12 3 0 4 2 4 4v38c0 30-20 50-50 62C30 106 10 86 10 56V18c0-2 1-4 4-4 17 0 32-3 46-12z'};
 let mNr=0;
-function medal(m,t,an){const i='m'+(++mNr),c=an?MET[t]:['#5b7192','#3b506f','#526886','#30435f'],F=an?`url(#${i}i)`:'#6f86a6';
+function medal(m,t,an,mini){const z=mini?1.42:1.02,i='m'+(++mNr),c=an?MET[t]:['#5b7192','#3b506f','#526886','#30435f'],F=an?`url(#${i}i)`:'#6f86a6';
  return `<svg viewBox="-6 -6 132 132" aria-hidden="true"><defs><linearGradient id="${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".4" stop-color="${c[1]}"/><stop offset=".62" stop-color="${c[2]}"/><stop offset="1" stop-color="${c[3]}"/></linearGradient><linearGradient id="${i}i" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient><radialGradient id="${i}e" cx=".38" cy=".25" r=".95"><stop offset="0" stop-color="${an?'#35568a':'#263a56'}"/><stop offset="1" stop-color="${an?'#0f1b30':'#1c2c44'}"/></radialGradient><clipPath id="${i}c"><path d="${FORM[t]}"/></clipPath></defs>
- <path d="${FORM[t]}" fill="url(#${i})"/><g transform="translate(60 ${t==='g'?58:60}) scale(.85) translate(-60 -${t==='g'?58:60})"><path d="${FORM[t]}" fill="url(#${i}e)"/></g>${an?`<g transform="translate(60 ${t==='g'?58:60}) scale(.78) translate(-60 -${t==='g'?58:60})"><path d="${FORM[t]}" fill="none" stroke="${c[1]}" stroke-opacity=".55" stroke-width="1.400"/></g>`:''}
- <g transform="translate(${60-32*1.02} ${(t==='g'?55:60)-32*1.02}) scale(1.02)">${MOT[m](F)}</g>${an?`<g clip-path="url(#${i}c)"><path d="M-10 40L70-20h26L-10 74z" fill="#fff" opacity=".13"/></g>`:''}</svg>`}
+ <path d="${FORM[t]}" fill="url(#${i})"/><g transform="translate(60 ${t==='g'?58:60}) scale(.85) translate(-60 -${t==='g'?58:60})"><path d="${FORM[t]}" fill="url(#${i}e)"/></g>${an&&!mini?`<g transform="translate(60 ${t==='g'?58:60}) scale(.78) translate(-60 -${t==='g'?58:60})"><path d="${FORM[t]}" fill="none" stroke="${c[1]}" stroke-opacity=".55" stroke-width="1.400"/></g>`:''}
+ <g transform="translate(${60-32*z} ${(t==='g'?55:60)-32*z}) scale(${z})">${MOT[m](F)}</g>${an?`<g clip-path="url(#${i}c)"><path d="M-10 40L70-20h26L-10 74z" fill="#fff" opacity=".13"/></g>`:''}</svg>`}
 // Abzeichen: Motiv, Stufe (b Bronze, s Silber, g Gold), Name, Bedingung, Zaehler, Ziel
 const ABZ=[['schlaeger','b','Erster Sieg','1 Satz gewonnen',q=>q.s,1],
   ['flamme','b','Heiß gelaufen','3 Siege in Folge',q=>q.ser,3],
@@ -1462,6 +1464,15 @@ function abzStand(k,q){
   let off=Z.filter(z=>z.an);for(let n=1;n<=T.length&&off.length;n++){const p=profil(k,T.slice(0,n));off=off.filter(z=>{if(z.a[4](p)<z.a[5])return true;z.d=T[n-1].d;return false})}
   return Z;
 }
+// Abzeichen, die erst durch das laufende Turnier dazugekommen sind: [Spieler, Abzeichen]
+function abzNeu(){
+  const p=E.t[S.tid];if(!VT()||!six()||!finished()||!p||S.noEw)return [];
+  const alle=pfT(),ohne=alle.filter(x=>x!==p),o=[];
+  S.players.forEach(x=>{const k=x.name.toLocaleLowerCase('de'),a=profil(k,alle),b=profil(k,ohne);ABZ.forEach((z,i)=>{if(z[4](a)>=z[5]&&z[4](b)<z[5])o.push([x.id,i])})});
+  return o.slice(0,200);
+}
+// Endstand am Fernseher: neue Abzeichen klein hinter dem Namen, das wertvollste zuerst
+const abzTV=id=>{const L=TV&&S.abz&&finished()?S.abz.filter(x=>x[0]===id).map(x=>x[1]).sort((x,y)=>'bsg'.indexOf(ABZ[y][1])-'bsg'.indexOf(ABZ[x][1])||x-y):[];return L.length?`<span class="abk">${L.slice(0,3).map(i=>medal(ABZ[i][0],ABZ[i][1],true,1)).join('')}</span>`:''};
 let abzZ=[];
 function abzShow(i){
   const z=abzZ[i];if(!z)return;const a=z.a,rest=a[5]-z.v;
