@@ -95,7 +95,7 @@ Mindestens prüfen:
 3. 1 bis 2 Minuten warten, dann `https://vamosamericano.github.io/tv` öffnen. Unten rechts am Code-Feld muss die neue Version stehen.
 4. Bei Problemen den letzten Commit mit `git revert` zurücknehmen und wieder pushen.
 
-Aktueller Stand beim Schreiben dieser Anleitung: Version 32.3.
+Aktueller Stand beim Schreiben dieser Anleitung: Version 32.4.
 
 ## Ideen für später
 
