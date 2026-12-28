@@ -45,7 +45,7 @@ const okT=p=>p&&Array.isArray(p.m)&&+p.d>0&&p.m.every(x=>Array.isArray(x)&&x.len
 let D=null,letzt='',art='',neuDa=true,clL=0;
 // Punkte-Turniere (k = sum) malt club.js, Saetze bleiben wie bisher
 function zeigArt(){const P=D.alle.filter(p=>p.k==='sum'),n=P.length,s=D.turniere.length;if(!art||!n)art=n?'sum':'set';$('#art').hidden=!n||!s;document.querySelectorAll('#art button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.a===art)));$('#club').hidden=art!=='sum';$('#satz').hidden=art==='sum';if(art!=='sum')return zeig();
-  $('#sub').textContent=D.name;document.title='Rangliste '+D.name;if(window.Club)Club.zeig($('#club'),{t:P,kz:kzMap,key:id});else if(!clL){clL=1;const x=document.createElement('script');x.src='../club.js?32.4';x.onload=zeigArt;x.onerror=()=>{clL=0;x.remove()};document.head.appendChild(x)}}
+  $('#sub').textContent=D.name;document.title='Rangliste '+D.name;if(window.Club)Club.zeig($('#club'),{t:P,kz:kzMap,key:id});else if(!clL){clL=1;const x=document.createElement('script');x.src='../club.js?32.5';x.onload=zeigArt;x.onerror=()=>{clL=0;x.remove()};document.head.appendChild(x)}}
 const farbe=k=>[...k].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 function zeig(){
   const now=D.saison==='alle'?'alle':zKey(Date.now(),D.saison),z=$('#z'),alt=z.value;

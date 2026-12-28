@@ -35,6 +35,7 @@ Sehr lange Zeilen (Schrift, Logo) nicht komplett ausgeben, lieber gezielt mit `g
 - `liveData`, `lvClean`: was an Zuschauer geschickt und dort geprüft wird. Neue Felder in beiden ergänzen, alte Versionen müssen damit klarkommen.
 - `tvStart`, `tvFit`, `tvDraw`, `tvRows`, `tvSieg`, `tvAlt`: Fernseher. Die Bühne ist immer 1920 × 1080 und wird passend verkleinert.
 - `E`, `op`, `sync`, `merge`: ewige Tabelle. Alles liegt zuerst auf dem Gerät (`localStorage`) und wird hochgeladen, sobald Internet da ist.
+- `profil`, `profShow`: Spielerkarte im eigenen Team. `duell`, `duellShow`: direkter Vergleich zweier Spieler, wird aus den gespeicherten Turnieren gerechnet.
 - `werte`: Punkte der Rangliste, „einfach“ oder „club“.
 
 ## Regeln der App, die so bleiben sollen
@@ -95,7 +96,7 @@ Mindestens prüfen:
 3. 1 bis 2 Minuten warten, dann `https://vamosamericano.github.io/tv` öffnen. Unten rechts am Code-Feld muss die neue Version stehen.
 4. Bei Problemen den letzten Commit mit `git revert` zurücknehmen und wieder pushen.
 
-Aktueller Stand beim Schreiben dieser Anleitung: Version 32.4.
+Aktueller Stand beim Schreiben dieser Anleitung: Version 32.5.
 
 ## Ideen für später
 

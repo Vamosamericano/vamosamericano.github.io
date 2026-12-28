@@ -570,6 +570,10 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 /* Spielerprofil und Abzeichen (nur im eigenen Team) */
 .pfd{max-height:88vh;overflow:auto;width:min(480px,calc(100% - 24px))}.dlg .pfh{display:flex;align-items:center;margin-bottom:16px}.pfh .av.nv{width:74px;height:74px;font-size:28px;flex:none;margin-right:16px}.pfh h3{margin:0;font-size:26px;line-height:1.15;overflow-wrap:anywhere}.pfh small{display:block;font-size:15px;color:var(--mut);margin-top:3px}
 .pfs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:8px}.pfs>div{background:var(--card2);border-radius:14px;padding:11px 4px;text-align:center}.pfs b{display:block;font-size:22px;font-weight:900;line-height:1.15}.pfs small{display:block;line-height:1.3;margin-top:2px;font-size:12.5px;color:var(--mut)}
+.duh{margin:0 0 14px!important;font-size:22px;text-align:center}.dut{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;text-align:center;grid-gap:6px}.dut .av.nv{width:70px;height:70px;font-size:26px;margin:0 auto 7px;display:grid}.dut b{display:block;font-size:17px;line-height:1.2;overflow-wrap:anywhere}.dut strong{font-size:56px;font-weight:900;line-height:1;letter-spacing:-.03em}.dut strong i{font-style:normal;margin:0 5px;color:var(--mut)}
+.dub{height:10px;margin:16px 0 10px;border-radius:9px;overflow:hidden;background:#6fa6de}.dub i{display:block;height:100%;background:#e3bd74}.dus{margin:0;text-align:center;font-size:15px;line-height:1.45;color:var(--mut)}
+.dup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:8px;align-items:start}.dup>div{background:var(--card2);border-radius:14px;padding:11px 13px}.dup small{font-size:13.5px;color:var(--mut)}.dup p{display:flex;justify-content:space-between;margin:6px 0 0;font-size:15.5px}.dup p b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.dup em{flex:none;margin-left:8px;font-style:normal;font-weight:900}
+.duk{display:grid;grid-gap:7px}.duk>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;grid-gap:0 10px;background:var(--card2);border-radius:13px;padding:10px 12px;font-size:15px;line-height:1.3}.duk span{overflow-wrap:anywhere}.duk span+strong+span{text-align:right}.duk strong{font-size:22px;font-weight:900}.duk small{grid-column:1/-1;text-align:center;font-size:13.5px;color:var(--mut)}.duk+.btn{margin-top:10px}
 .pfd h4{margin:22px 0 9px;font-size:17px;font-weight:800}.pff{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-gap:5px}.pff i{display:grid;place-items:center;height:30px;border-radius:8px;font-style:normal;font-weight:800;font-size:14px;background:#22364f;color:#a9b7c8}.pff i.w{background:#e3bd74;color:#2b1f08}
 .pfa{display:flex;align-items:flex-end;height:104px;margin-top:14px;border-bottom:1px solid var(--edge)}.pfa div{flex:1;max-width:76px;margin:0 4px;text-align:center;font-size:12.5px;font-weight:700}.pfa i{display:block;border-radius:6px 6px 0 0;background:#6fa6de;margin-top:4px;min-height:2px}.pfl{display:flex;font-size:12px;color:var(--mut)}.pfl span{flex:1;max-width:76px;margin:5px 4px 0;text-align:center}
 .pfr{display:grid;grid-gap:7px}.pfr>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:var(--card2);border-radius:13px;padding:10px 14px}.pfr small{display:block;font-size:13.5px;color:var(--mut)}.pfr b{font-size:17px}.pfr em{font-style:normal;font-weight:800;font-size:15px;text-align:right}
@@ -1305,7 +1309,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='32.4';
+const VER='32.5';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1506,17 +1510,40 @@ function abzShow(i){
   $('#abz-b').innerHTML=`<div class="abm${z.an?' an':''}">${medal(a[0],a[1],z.an)}</div><small>${{b:'Bronze',s:'Silber',g:'Gold'}[a[1]]}</small><h3 id="abz-n">${a[2]}</h3><p>${a[3]}</p>${z.an?`<b class="abd">Geschafft am ${new Date(z.d).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})}</b>`:`<b class="abd">${a[5]>1?`${z.v} von ${a[5]}, noch ${rest}`:'Noch nicht geschafft'}</b>${a[5]>1?`<span class="abb"><i style="width:${Math.round(z.v/a[5]*100)}%"></i></span>`:''}`}`;
   $('#abz').classList.add('show');$('#abz-x').focus();
 }
+// Direkter Vergleich zweier Spieler ueber alle Saetze im Team: gegeneinander, Kombinationen, zusammen
+function duell(a,b,T=pfT()){
+  const kl=n=>String(n).toLocaleLowerCase('de'),q={a:'',b:'',g:0,s:0,gf:0,ga:0,zg:0,zs:0,S:[],pa:{},pb:{},K:[]},K={};
+  const add=(o,n,w)=>{const z=o[kl(n)]=o[kl(n)]||{n:String(n),g:0,s:0};z.n=String(n);z.g++;if(w)z.s++};
+  T.forEach(p=>p.m.forEach(([,A,B,x,y])=>{
+    const ia=A.some(n=>kl(n)===a)?1:B.some(n=>kl(n)===a)?2:0,ib=A.some(n=>kl(n)===b)?1:B.some(n=>kl(n)===b)?2:0;if(!ia||!ib)return;
+    const M=ia===1?A:B,O=ia===1?B:A,f=+(ia===1?x:y),h=+(ia===1?y:x),w=f>h;q.a=String(M.find(n=>kl(n)===a));q.b=String((ia===ib?M:O).find(n=>kl(n)===b));
+    if(ia===ib){q.zg++;if(w)q.zs++;return}
+    const pa=String(M.find(n=>kl(n)!==a)||''),pb=String(O.find(n=>kl(n)!==b)||'');q.g++;q.gf+=f;q.ga+=h;if(w)q.s++;q.S.push(w);add(q.pa,pa,w);add(q.pb,pb,!w);
+    const i=kl(pa)+'|'+kl(pb),z=K[i]=K[i]||{pa,pb,g:0,s:0,e:[],d:0};z.pa=pa;z.pb=pb;z.g++;if(w)z.s++;z.e.push([f,h]);z.d=p.d}));
+  q.K=Object.values(K).sort((x,y)=>y.g-x.g||y.d-x.d);return q}
+let duAlle=false;
+function duellShow(a,b,alle){
+  const kl=n=>n.toLocaleLowerCase('de'),q=duell(kl(a),kl(b));if(!q.g&&!q.zg)return;duAlle=!!alle;const n=q.g-q.s,pl=(x,e,m)=>`${x} ${x===1?e:m}`,A=esc(q.a),B=esc(q.b);
+  const part=(o,x)=>`<div><small>${x} mit</small>${Object.values(o).sort((u,v)=>v.s/v.g-u.s/u.g||v.g-u.g).map(z=>`<p><b>${esc(z.n)}</b><em>${z.s}:${z.g-z.s}</em></p>`).join('')}</div>`;
+  const KK=duAlle?q.K:q.K.slice(0,6);
+  $('#pf-b').innerHTML=`<h3 id="pf-n" class="duh">Direkter Vergleich</h3><div class="dut"><div>${neon(kz(q.a))}<b>${A}</b></div><strong>${q.s}<i>:</i>${n}</strong><div>${neon(kz(q.b))}<b>${B}</b></div></div>
+  ${q.g?`<div class="dub"><i style="width:${Math.round(q.s/q.g*100)}%"></i></div><p class="dus">${q.s===n?'Gleichstand':`${q.s>n?A:B} liegt vorn`} nach ${pl(q.g,'Satz','Sätzen')}<br>Spiele ${q.gf}:${q.ga}</p>
+  <h4>Letzte Duelle aus Sicht von ${A}</h4><div class="pff" role="img" aria-label="${q.S.slice(-10).map(w=>w?'Sieg':'Niederlage').join(', ')}">${q.S.slice(-10).map(w=>`<i${w?' class="w"':''}>${w?'S':'N'}</i>`).join('')}</div>
+  <h4>Mit welchem Partner?</h4><div class="dup">${part(q.pa,A)}${part(q.pb,B)}</div>
+  <h4>Alle Kombinationen</h4><div class="duk">${KK.map(z=>`<div><span><b>${A}</b>${z.pa?` &amp; ${esc(z.pa)}`:''}</span><strong>${z.s}:${z.g-z.s}</strong><span><b>${B}</b>${z.pb?` &amp; ${esc(z.pb)}`:''}</span><small>${z.e.map(e=>`${e[0]}:${e[1]}`).join(', ')}</small></div>`).join('')}</div>${q.K.length>KK.length?`<button type="button" class="btn" data-du-alle="1">Alle ${q.K.length} zeigen</button>`:''}`:'<p class="dus">Die beiden haben noch nie gegeneinander gespielt.</p>'}
+  ${q.zg?`<h4>Als Team zusammen</h4><div class="pfr"><div><span><b>${A} &amp; ${B}</b></span><em>${q.zs} von ${q.zg}<small>gewonnen</small></em></div></div>`:''}`;
+  const d=$('#prof');d.dataset.du=q.a+'\n'+q.b;$('#pf-x').textContent='Zurück';d.classList.add('show');if(!alle)d.firstElementChild.scrollTop=0}
 function profShow(name){
   const k=String(name).toLocaleLowerCase('de'),q=profil(k);if(!VT()||!q.g&&!pfAn(name))return;if(!q.g)q.n=K.names.find(n=>same(n,name));
   const pl=(n,a,b)=>`${n} ${n===1?a:b}`,pz=x=>x.s/x.g;
   const M=Object.values(q.mit).filter(x=>x.g>1),O=Object.values(q.geg).filter(x=>x.g>1),P=M.sort((a,b)=>pz(b)-pz(a)||b.g-a.g)[0],L=O.slice().sort((a,b)=>pz(b)-pz(a)||b.g-a.g)[0],A=O.slice().sort((a,b)=>pz(a)-pz(b)||b.g-a.g)[0];
   const row=(t,x)=>x?`<div><span><small>${t}</small><b>${esc(x.n)}</b></span><em>${x.s} von ${x.g}<small>gewonnen</small></em></div>`:'';
-  const R=row('Bester Partner',P&&P.s?P:null)+row('Lieblingsgegner',L&&L.s*2>L.g?L:null)+row('Angstgegner',A&&A.s*2<A.g?A:null),AB=q.ab.slice(-6),Z=abzZ=abzStand(k,q),z=Z.filter(x=>x.an).length,top=Z.filter(x=>x.an).sort((x,y)=>'bsg'.indexOf(y.a[1])-'bsg'.indexOf(x.a[1])||y.d-x.d).slice(0,3);
+  const R=row('Bester Partner',P&&P.s?P:null)+row('Lieblingsgegner',L&&L.s*2>L.g?L:null)+row('Angstgegner',A&&A.s*2<A.g?A:null),DU=Object.values(Object.assign({},q.mit,q.geg)).map(x=>x.n).sort((x,y)=>x.localeCompare(y,'de')),AB=q.ab.slice(-6),Z=abzZ=abzStand(k,q),z=Z.filter(x=>x.an).length,top=Z.filter(x=>x.an).sort((x,y)=>'bsg'.indexOf(y.a[1])-'bsg'.indexOf(x.a[1])||y.d-x.d).slice(0,3);
   $('#pf-b').innerHTML=`<div class="pfh">${neon(kz(q.n))}<div><h3 id="pf-n">${esc(q.n)}</h3><small>${q.g?`${pl(q.t,'Turnier','Turniere')}, ${pl(q.g,'Satz','Sätze')}`:'Noch kein Satz im Team gespielt'}</small>${top.length?`<div class="pft">${top.map(x=>`<button type="button" data-abz="${x.i}" aria-label="${x.a[2]}">${medal(x.a[0],x.a[1],true)}</button>`).join('')}</div>`:''}</div></div>
   <div class="pfs"><div><b>${q.g?Math.round(q.s/q.g*100)+' %':'–'}</b><small>Siege</small></div><div><b>${q.w}</b><small>Titel</small></div><div><b>${q.ser}</b><small>Serie</small></div><div><b>${sg(q.gf-q.ga)}</b><small>Spiele</small></div></div>
   ${!q.g?'':`<h4>Form</h4><div class="pff" role="img" aria-label="Letzte Sätze: ${q.f.slice(-10).map(w=>w?'Sieg':'Niederlage').join(', ')}">${q.f.slice(-10).map(w=>`<i${w?' class="w"':''}>${w?'S':'N'}</i>`).join('')}</div>${AB.length>1?`<div class="pfa">${AB.map(x=>`<div>${x.v} %<i style="height:${Math.round(x.v*.76)}px"></i></div>`).join('')}</div><div class="pfl">${AB.map(x=>`<span>${new Date(x.d).toLocaleDateString('de-DE',{day:'numeric',month:'numeric'})}</span>`).join('')}</div>`:''}`}
-  ${R?`<h4>Mit und gegen</h4><div class="pfr">${R}</div>`:''}<h4>Abzeichen: ${z} von ${Z.length}</h4><div class="pfz">${Z.map(({a,i,v,an})=>`<button type="button" data-abz="${i}"${an?' class="an"':''}>${medal(a[0],a[1],an)}${a[2]}${an?'':`<small>${a[5]>1?`${v} von ${a[5]}`:a[3]}</small>${a[5]>1?`<span class="abb"><i style="width:${Math.round(v/a[5]*100)}%"></i></span>`:''}`}</button>`).join('')}</div>`;
-  const d=$('#prof');d.classList.add('show');d.firstElementChild.scrollTop=0;
+  ${R?`<h4>Mit und gegen</h4><div class="pfr">${R}</div>`:''}${DU.length?`<h4>Direkter Vergleich</h4><p class="help" style="margin:-4px 0 10px">Tippe auf einen Namen</p><div class="chips">${DU.map(x=>`<button type="button" class="chip" data-du="${esc(x)}">${neon(kz(x))}${esc(x)}</button>`).join('')}</div>`:''}<h4>Abzeichen: ${z} von ${Z.length}</h4><div class="pfz">${Z.map(({a,i,v,an})=>`<button type="button" data-abz="${i}"${an?' class="an"':''}>${medal(a[0],a[1],an)}${a[2]}${an?'':`<small>${a[5]>1?`${v} von ${a[5]}`:a[3]}</small>${a[5]>1?`<span class="abb"><i style="width:${Math.round(v/a[5]*100)}%"></i></span>`:''}`}</button>`).join('')}</div>`;
+  const d=$('#prof');d.dataset.du='';d.dataset.n=q.n;$('#pf-x').textContent='Schließen';d.classList.add('show');d.firstElementChild.scrollTop=0;
 }
 const KK='americano-kader-v1';
 let K={names:[],here:[]},kEdit=false;
@@ -1614,7 +1641,7 @@ $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 $('#dlg-no').addEventListener('click',closeDlg);
 $('#dlg-ok').addEventListener('click',()=>{const f=dlgFn;closeDlg();if(f)f()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#abz').classList.contains('show')){$('#abz').classList.remove('show');return}closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show');$('#vor').classList.remove('show');$('#prof').classList.remove('show')}});
-{const go=e=>{const x=e.target.closest('[data-pf]');if(x&&(e.type==='click'||e.key==='Enter'||e.key===' ')){e.preventDefault();profShow(x.dataset.pf)}};['#t-ew','#t-heute'].forEach(x=>{$(x).addEventListener('click',go);$(x).addEventListener('keydown',go)});$('#pf-x').addEventListener('click',()=>$('#prof').classList.remove('show'));$('#abz').addEventListener('click',e=>{if(e.target.id==='abz'||e.target.id==='abz-x')$('#abz').classList.remove('show')});$('#prof').addEventListener('click',e=>{const x=e.target.closest('[data-abz]');if(x)return abzShow(+x.dataset.abz);if(e.target.id==='prof')$('#prof').classList.remove('show')})}
+{const go=e=>{const x=e.target.closest('[data-pf]');if(x&&(e.type==='click'||e.key==='Enter'||e.key===' ')){e.preventDefault();profShow(x.dataset.pf)}};['#t-ew','#t-heute'].forEach(x=>{$(x).addEventListener('click',go);$(x).addEventListener('keydown',go)});$('#pf-x').addEventListener('click',()=>{const d=$('#prof');if(d.dataset.du)profShow(d.dataset.n);else d.classList.remove('show')});$('#pf-b').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=$('#prof').dataset;if(b.dataset.du)duellShow(d.n,b.dataset.du);else if(b.dataset.duAlle)duellShow(...d.du.split('\n'),true)});$('#abz').addEventListener('click',e=>{if(e.target.id==='abz'||e.target.id==='abz-x')$('#abz').classList.remove('show')});$('#prof').addEventListener('click',e=>{const x=e.target.closest('[data-abz]');if(x)return abzShow(+x.dataset.abz);if(e.target.id==='prof')$('#prof').classList.remove('show')})}
 $('#e-teil').addEventListener('click',()=>{$('#rg-m').textContent='';rgDraw();$('#rang').classList.add('show');rgLoad()});
 $('#rg-x').addEventListener('click',()=>$('#rang').classList.remove('show'));$('#rang').addEventListener('click',e=>{if(e.target.id==='rang')$('#rang').classList.remove('show')});
 ['#rg-s','#rg-b','#rg-a'].forEach(q=>$(q).addEventListener('change',rgSend));
