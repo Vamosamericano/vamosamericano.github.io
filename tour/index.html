@@ -75,7 +75,7 @@ tr.zone td{border:0;text-align:left;padding:22px 0 6px;font:800 italic 21px/1 Mo
 .pr.out,.kt .out{background:var(--out)}
 /* Rennen und Spielerkarte */
 .race{display:grid;gap:30px;margin-top:38px}@media(min-width:700px){.race{grid-template-columns:1fr 1fr}}.race h3{font-size:24px}ul{list-style:none;margin:0;padding:0}.race ul{margin-top:10px;display:grid;gap:6px}
-.race button{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 14px;min-height:50px;overflow:hidden;border-radius:0;font-weight:500;font-size:15px}.race button i{position:absolute;inset:0 auto 0 -12px;background:var(--ball);transform:skewX(-10deg);z-index:0}.race button b,.race button span{position:relative;z-index:1}.race button b{color:var(--coal)}.race button span{font-size:14px;font-weight:700;background:var(--bg);padding:3px 9px;white-space:nowrap}
+.race button{position:relative;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:10px 14px;min-height:50px;overflow:hidden;border-radius:0;font-weight:500;font-size:15px}.race button i{position:absolute;inset:0 auto 0 -12px;background:var(--ball);transform:skewX(-10deg);z-index:0}.race button b,.race button span{position:relative;z-index:1}.race button b{color:var(--coal)}.race button span{font-size:14px;font-weight:700;background:var(--bg);padding:4px 9px;text-align:right;line-height:1.3}
 dialog{border:0;padding:0;margin:auto;width:min(100%,520px);max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overscroll-behavior:contain}dialog::backdrop{background:#000a}dialog[open]{animation:karte .4s cubic-bezier(.2,.9,.3,1)}@keyframes karte{from{transform:translateY(40%);opacity:0}}body:has(dialog[open]){overflow:hidden}
 .kopf{background:var(--coal);color:#fff;position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 22px}.kopf svg{position:absolute;width:290px;height:250px;right:-92px;top:-22px}.kopf>:not(svg){position:relative}.kopf button{background:#454541;color:#fff;font-size:14px}
 .kpl{font:800 italic 96px/.9 Montserrat,sans-serif;color:#fff;margin-top:16px;letter-spacing:-.05em}.kopf h2{font-size:40px;margin-top:8px;background:var(--coal);display:table;padding:4px 14px 4px 0}.kopf h2+p{font-weight:700;color:var(--ball);background:var(--coal);display:table;padding-right:12px}
@@ -84,8 +84,13 @@ dialog{border:0;padding:0;margin:auto;width:min(100%,520px);max-width:none;heigh
 .form{display:flex;gap:4px;padding-left:4px}.form li{flex:0 1 62px;height:54px;display:grid;place-items:center;transform:skewX(-10deg);background:var(--soft);font:800 italic 24px/1 Montserrat,sans-serif}.form b{transform:skewX(10deg)}.form .f3{background:var(--ball);color:var(--coal)}.form .f2{background:var(--slab);color:var(--slabink)}
 .auss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.auss li{background:var(--soft);padding:12px 6px;text-align:center}.auss i{display:block;font:800 italic 30px/1.15 Montserrat,sans-serif;margin-top:2px}.auss .z1{background:var(--ball);color:var(--coal)}.auss .z2{background:var(--slab);color:var(--slabink)}.auss b{font-size:14px}
 .wer{display:grid;gap:6px}.wer div{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--soft);padding:10px 14px;align-items:baseline}.wer small{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--mute)}.wer strong{font:800 italic 20px/1.2 Montserrat,sans-serif;overflow-wrap:anywhere}.wer span{font-size:14px}
-.kurve{display:block;width:100%;height:auto;background:var(--soft)}.kurve rect{fill:var(--ball)}.kurve polyline{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}.kurve circle{fill:var(--ink)}.kurve text{fill:var(--bg);font:700 12px Montserrat,sans-serif;text-anchor:middle}
-@media(prefers-color-scheme:dark){.kurve rect{fill:#6b5a24}}
+.lauf{background:var(--coal);color:#fff;margin:0 -20px;padding:16px 20px 18px}
+#laufT{display:flex;gap:14px;align-items:center;min-height:48px;margin-bottom:12px}#laufT strong{font:800 italic 38px/1 Montserrat,sans-serif;color:var(--ball);letter-spacing:-.03em}#laufT span{font-size:14px;font-weight:700;line-height:1.35}
+#laufS{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;cursor:pointer}
+.zf{fill:#4d452d}.zh{fill:#333331}.zt{fill:#fff;font:800 italic 13px Montserrat,sans-serif;paint-order:stroke;stroke:#262625;stroke-width:5px;stroke-linejoin:round}
+.an{fill:none;stroke:#77756d;stroke-width:1.500}#laufW{fill:none;stroke:var(--ball);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#laufL{stroke:#fff;stroke-width:1;stroke-dasharray:3 4;opacity:.6}
+#laufS>circle{fill:var(--ball);stroke:var(--coal);stroke-width:2}#laufS>circle.aus{fill:var(--coal);stroke:var(--ball)}#laufB{transition:transform .25s cubic-bezier(.2,.8,.2,1);--cr:#fff}#laufB>circle{fill:var(--coal)}
+.lz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;font-size:13px;font-weight:700}.lz strong{display:block;font:800 italic 26px/1.2 Montserrat,sans-serif;color:#fff}
 .kt{margin-top:8px}.kt li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:8px;font-size:14px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.kt li span+span{text-align:right}
 .empty{background:var(--soft);padding:26px 20px;display:grid;gap:14px;justify-items:start}
 /* Spieltage als Anzeigetafel */
@@ -195,8 +200,6 @@ function aussicht(rows,id,w,c){
   const platz=x=>{const t={w:0,sd:0,g:0};[...me.list,x].sort(cmp).slice(0,c.best).forEach(o=>{t.w+=o.w;t.sd+=o.sd;t.g+=o.g});return 1+rows.filter(r=>r.n&&r.id!==id&&cmp(r,t)<0).length};
   return[platz({w,sd:2*w-v,g:diff?14*w+4*v:24*w+15*v}),platz({w,sd:w-2*v,g:diff?-4*w-14*v:6*w})];
 }
-// Abstand zweier Zeilen in der Einheit, die gerade entscheidet
-const abstand=(x,y)=>x.w!==y.w?[Math.abs(x.w-y.w),'Sieg','Siege']:x.sd!==y.sd?[Math.abs(x.sd-y.sd),'Satz','Sätze']:[Math.abs(x.g-y.g),'Spiel','Spiele'];
 /*END*/
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -282,13 +285,58 @@ function renderTable(){
   $('table').insertAdjacentHTML('beforeend',rennen(rows));
   gleiten(rows);if(S.karte)karte();
 }
-const zahl=([n,a,b])=>n+' '+(n===1?a:b);
+const siege=n=>n+(n===1?' Sieg':' Siege'),sp=x=>S.cfg.games==='diff'?sg(x):x;
+// kurz fuer den Balken: r jagt t
+const jagd=(t,r)=>t.w!==r.w?siege(t.w-r.w)+(t.w-r.w===1?' fehlt':' fehlen'):'Gleich viele Siege<br>'+(t.sd!==r.sd?`Sätze ${sg(r.sd)} gegen ${sg(t.sd)}`:`Spiele ${sp(r.g)} gegen ${sp(t.g)}`);
+// ganzer Satz: x verglichen mit y
+function vergleich(x,y){
+  const b=`${esc(y.name)} auf Platz ${y.rank}`,d=x.w-y.w,gut=cmp(x,y)<0;
+  if(d)return`${siege(Math.abs(d))} ${d>0?'mehr':'weniger'} als ${b}.`;
+  if(x.sd!==y.sd)return`Gleich viele Siege wie ${b}, ${gut?'aber die bessere':'aber die schlechtere'} Satzdifferenz (${sg(x.sd)} gegen ${sg(y.sd)}).`;
+  return`Siege und Sätze gleich mit ${b}, aber ${gut?'mehr':'weniger'} Spiele gewonnen (${sp(x.g)} gegen ${sp(y.g)}).`;
+}
 function rennen(rows){
   const f=S.cfg.fin,h=f+S.cfg.semi,da=rows.filter(r=>r.rank);
   const teil=(cut,titel)=>{const t=cut&&da.filter(r=>r.rank<=cut).pop(),l=da.filter(r=>r.rank>cut).slice(0,3);if(!t||!l.length||da.filter(r=>r.rank<=cut).length<cut)return'';
     const max=Math.max(...l.map(r=>t.w-r.w),1);
-    return`<div><h3>${titel}</h3><p class="mute">Zu schlagen: ${esc(t.name)} auf Platz ${t.rank}</p><ul>${l.map(r=>`<li><button data-open="${esc(r.id)}" aria-haspopup="dialog"><b>${esc(r.name)}</b><span>${zahl(abstand(t,r))} zurück</span><i style="width:${Math.round(100-62*(t.w-r.w)/max)}%"></i></button></li>`).join('')}</ul></div>`};
+    return`<div><h3>${titel}</h3><p class="mute">Zu schlagen: ${esc(t.name)} auf Platz ${t.rank}</p><ul>${l.map(r=>`<li><button data-open="${esc(r.id)}" aria-haspopup="dialog"><b>${esc(r.name)}</b><span>${jagd(t,r)}</span><i style="width:${Math.round(100-62*(t.w-r.w)/max)}%"></i></button></li>`).join('')}</ul></div>`};
   const x=teil(f,'Rennen ums Finale')+(S.cfg.semi?teil(h,'Rennen ums Halbfinale'):'');return x?`<div class="race">${x}</div>`:'';
+}
+// Platzverlauf: alle Spieler als graue Linien, die Person in Gelb mit dem Ball vorn
+let L=null;
+function lauf(id,rows){
+  const tage=[...new Set(S.days.filter(d=>d.groups.some(g=>group(g,S.cfg))).map(d=>d.date))].sort(),W=Math.min(innerWidth,520)-40,mx=Math.max(rows.filter(x=>x.rank).length,2),H=Math.max(190,Math.min(300,mx*22+56)),f=S.cfg.fin,h=f+S.cfg.semi;
+  const alle=tage.map(t=>new Map(standings(S.players,S.days.filter(d=>d.date<=t),S.cfg).map(x=>[x.id,x.rank]))),erst=alle.findIndex(m=>m.get(id));
+  L=null;if(erst<0||tage.length-erst<2)return'';
+  const n=tage.length-erst,X=i=>20+i*((W-44)/(n-1)),Y=v=>24+(v-1)*((H-48)/(mx-1)),ich=rows.find(x=>x.id===id);
+  const weg=q=>{const a=[];for(let i=0;i<n;i++){const v=alle[erst+i].get(q);if(v)a.push([X(i),Y(v)])}return a.map(([x,y],i)=>i?`C${(a[i-1][0]+x)/2} ${a[i-1][1]} ${(a[i-1][0]+x)/2} ${y} ${x} ${y}`:`M${x} ${y}`).join('')};
+  const P=Array.from({length:n},(_,i)=>{const t=tage[erst+i],v=alle[erst+i].get(id),o=ich.list.filter(x=>x.date===t);return{t,v,x:X(i),y:Y(v),spielt:o.length>0,w:o.reduce((a,x)=>a+x.w,0)}});
+  const grenze=v=>v<mx?(Y(v)+Y(v+1))/2:H,best=Math.min(...P.map(p=>p.v));let sprung=0,wann='';P.forEach((p,i)=>{const d=i?P[i-1].v-p.v:0;if(d>sprung){sprung=d;wann=p.t}});
+  const datum=t=>String(t).split('-').reverse().slice(0,2).join('.')+'.';
+  L={P,datum,i:n-1};
+  const zone=(a,b,k)=>b>a?`<rect class="${k}" x="0" y="${a}" width="${W}" height="${b-a}"/>`:'',name=(b,t)=>h?`<text class="zt" x="8" y="${b-7}">${t}</text>`:'';
+  return`<h3>Lauf durch die Saison</h3><div class="lauf"><p id="laufT" aria-live="polite"></p>
+  <svg id="laufS" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plätze nach jedem Spieltag: ${P.map(p=>p.v).join(', ')}">${h?zone(0,grenze(f),'zf')+(mx>f?zone(grenze(f),grenze(Math.min(h,mx)),'zh'):''):''}
+  <line id="laufL" y1="0" y2="${H}"/>${rows.filter(x=>x.rank&&x.id!==id).map(x=>`<path class="an" d="${weg(x.id)}"/>`).join('')}<path id="laufW" pathLength="1" d="${weg(id)}"/>
+  ${name(grenze(f),'Finale')+(mx>f&&S.cfg.semi?name(grenze(Math.min(h,mx)),'Halbfinale'):'')}${P.map(p=>`<circle class="${p.spielt?'':'aus'}" cx="${p.x}" cy="${p.y}" r="5"/>`).join('')}<g id="laufB"><circle r="19"/><use href="#ball" x="-17" y="-14.6" width="34" height="29.2"/></g></svg>
+  <div class="lz"><p><strong>${best}.</strong>bester Platz</p><p><strong>${sprung?'▲ '+sprung:'–'}</strong>${sprung?'größter Sprung, '+datum(wann):'noch kein Sprung'}</p></div></div>
+  <p class="mute">Tippe auf einen Punkt. Grau sind die anderen Spieler, hohle Punkte heißen: nicht dabei.</p>`;
+}
+function laufZeig(i){
+  if(!L)return;const p=L.P[i],v=i?L.P[i-1].v-p.v:0;L.i=i;
+  $('laufT').innerHTML=`<strong>Platz ${p.v}</strong><span>${i===L.P.length-1?'Jetzt, ':''}${L.datum(p.t)}<br>${p.spielt?siege(p.w):'nicht dabei'}${v>0?`, ▲ ${v} hoch`:v<0?`, ▼ ${-v} runter`:''}</span>`;
+  $('laufB').style.transform=`translate(${p.x}px,${p.y}px)`;$('laufL').setAttribute('x1',p.x);$('laufL').setAttribute('x2',p.x);
+}
+function laufStart(neu){
+  const v=$('laufS');if(!v||!L)return;laufZeig(L.i);const wo=L;
+  const tipp=e=>{const b=v.getBoundingClientRect(),x=(e.clientX-b.left)*v.viewBox.baseVal.width/b.width;let k=0;L.P.forEach((p,i)=>{if(Math.abs(p.x-x)<Math.abs(L.P[k].x-x))k=i});if(k!==L.i)laufZeig(k)};
+  v.onpointerdown=tipp;v.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')tipp(e)};
+  if(!neu||calm()||!window.IntersectionObserver)return;
+  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();if(L!==wo)return;
+    const w=$('laufW'),n=w.getTotalLength(),t={duration:900+Math.min(n*2.2,1300),easing:'cubic-bezier(.45,.05,.3,1)'};
+    w.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],t);
+    $('laufB').animate(Array.from({length:61},(_,i)=>{const q=w.getPointAtLength(n*i/60);return{transform:`translate(${q.x}px,${q.y}px) rotate(${i*18}deg)`}}),t);
+    v.querySelectorAll(':scope>circle').forEach((c,i,a)=>c.animate([{opacity:0},{opacity:1}],{duration:250,delay:t.duration*i/a.length,fill:'backwards'}))},{root:$('karte'),threshold:.6});io.observe(v);
 }
 function karte(){
   const rows=standings(S.players,S.days,S.cfg),r=rows.find(x=>x.id===S.karte),K=$('karte');if(!r){S.karte=null;if(K.open)K.close();return}
@@ -298,15 +346,12 @@ function karte(){
   if(r.rank&&h){
     const z=r.rank<=f?0:r.rank<=h?1:2,vor=da.filter(x=>x.rank<=[0,f,h][z]).pop(),nach=da.find(x=>x.rank>[f,h][z]);
     lage=['Kurs aufs Finale','Kurs aufs Halbfinale','Noch nicht im Halbfinale'][z];
-    ziel=(vor?`${zahl(abstand(vor,r))} fehlen auf ${esc(vor.name)}, Platz ${vor.rank}. `.replace(/^1 (\S+) fehlen/,'1 $1 fehlt'):'')+(nach?`${zahl(abstand(r,nach))} Vorsprung auf ${esc(nach.name)}, Platz ${nach.rank}.`:'');
+    ziel=[vor&&vergleich(r,vor),nach&&vergleich(r,nach)].filter(Boolean).join('<br>');
   }
   const frei=S.cfg.best-r.n,schwach=r.list[S.cfg.best-1];
   const hebel=frei>0?`Noch ${frei} ${frei===1?'freier Platz':'freie Plätze'} in der Wertung, der nächste Spieltag zählt also auf jeden Fall.`:`Schwächster gewerteter Spieltag: ${schwach.w} ${schwach.w===1?'Sieg':'Siege'}, Sätze ${sg(schwach.sd)}. Nur ein besserer bringt noch etwas.`;
   const auss=r.n?[3,2,1].map(w=>{const[a,z]=aussicht(rows,r.id,w,S.cfg),k=a<=f?1:a<=h?2:3;return`<li class="z${h?k:3}"><b>${w} ${w===1?'Sieg':'Siege'}</b><i>${a===z?a:a+'–'+z}</i></li>`}).join(''):'';
-  // Platz nach jedem Spieltag
-  const tage=[...new Set(S.days.filter(d=>d.groups.some(g=>group(g,S.cfg))).map(d=>d.date))].sort(),kurve=tage.map(t=>standings(S.players,S.days.filter(d=>d.date<=t),S.cfg).find(x=>x.id===r.id)?.rank||null);
-  const st=kurve.findIndex(x=>x),pk=kurve.slice(Math.max(st,0)),mx=Math.max(da.length,2),X=i=>14+i*(292/Math.max(pk.length-1,1)),Y=v=>12+(v-1)*(76/(mx-1));
-  const linie=pk.length>1?`<h3>Platz im Lauf der Saison</h3><svg class="kurve" viewBox="0 0 320 100" role="img" aria-label="Plätze nach jedem Spieltag: ${pk.join(', ')}">${h&&mx>f?`<rect x="0" y="0" width="320" height="${(Y(f)+Y(f+1))/2}"/>`:''}<polyline points="${pk.map((v,i)=>X(i)+','+Y(v)).join(' ')}"/>${pk.map((v,i)=>i===pk.length-1||i===0?`<circle cx="${X(i)}" cy="${Y(v)}" r="10"/><text x="${X(i)}" y="${Y(v)+4.5}">${v}</text>`:`<circle cx="${X(i)}" cy="${Y(v)}" r="3.500"/>`).join('')}</svg>${h&&mx>f?'<p class="mute">Gelber Bereich: Finalplätze</p>':''}`:'';
+  const linie=lauf(r.id,rows);
   const wer=(t,e,leer)=>`<div><small>${t}</small>${e?`<strong>${esc(nm(e.id))}</strong><span>${e.w} von ${e.n} gewonnen</span>`:`<strong>–</strong><span>${leer}</span>`}</div>`;
   $('karteIn').innerHTML=`<div class="kopf"><svg aria-hidden="true"><use href="#ball"/></svg><button id="karteX" aria-label="Schließen">Schließen</button><p class="kpl">${r.rank?r.rank+'.':'–'}</p><h2 id="karteT">${esc(r.name)}</h2><p>${lage||(r.n?'':'Wartet auf den ersten Spieltag')}</p></div>
   ${r.n?`<div class="kz"><div><strong>${Math.round(100*b.w/b.m)}%</strong><span>Siegquote</span></div><div><strong>${b.w}<em>/${b.m}</em></strong><span>Matches gewonnen</span></div><div><strong>${b.tb?b.tbw+'<em>/'+b.tb+'</em>':'–'}</strong><span>Tiebreaks gewonnen</span></div></div>
@@ -314,7 +359,7 @@ function karte(){
   <h3>So geht es weiter</h3>${ziel?`<p>${ziel}</p>`:''}<p class="hebel">${hebel}</p><ul class="auss">${auss}</ul><p class="mute">Möglicher Platz nach dem nächsten Spieltag, wenn die anderen nicht punkten. Es kommt auch auf Sätze und Spiele an.</p>
   <h3>Mit und gegen wen</h3><div class="wer">${wer('Lieblingspartner',b.partner,'ab 2 Matches zusammen')}${wer('Lieblingsgegner',b.lieb,'noch keiner')}${wer('Angstgegner',b.angst,'noch keiner')}</div>
   ${linie}<h3>Spieltage</h3><p class="mute">${Math.min(r.n,S.cfg.best)} von ${r.n} gewertet${r.n>S.cfg.best?', die orangen zählen nicht':''}</p><ul class="kt">${[...chron].reverse().map(x=>`<li class="${x.counts?'':'out'}"><span>${esc(String(x.date).split('-').reverse().join('.'))}</span><span>${x.w} ${x.w===1?'Sieg':'Siege'}, Sätze ${sg(x.sd)}, Spiele ${spiele(x.g)}</span></li>`).join('')}</ul></div>`:'<div class="kb"><p>Nach dem ersten vollständigen Spieltag stehen hier Siegquote, Form und Lieblingspartner.</p></div>'}`;
-  $('karteX').onclick=()=>K.close();if(!K.open){K.showModal();K.scrollTop=0}
+  $('karteX').onclick=()=>K.close();const neu=!K.open;if(neu){K.showModal();K.scrollTop=0}laufStart(neu)
 }
 function renderDays(){
   const l=[...S.days].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
