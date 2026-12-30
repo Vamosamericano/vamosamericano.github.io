@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Padel Club Tour</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Tabelle und Spieltage der Padel Club Tour">
+<meta name="theme-color" content="#1657d0">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<!-- Eigene kleine Seite, gehoert nicht zur Americano-App. Daten: Schema "tour" in Supabase, nur ueber tour_laden, tour_pruefen, tour_speichern.
+     Namen und Codes stehen nur in der Datenbank, nie hier. Fruehere Staende liegen in tour.verlauf. -->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(barlow-400.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(barlow-600.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(barlow-700.woff2) format('woff2')}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-700.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1730);--ink:light-dark(#0c1a36,#eef3ff);--soft:light-dark(#edf3ff,#142549);--line:light-dark(#c9d7f2,#2b4176);--mute:light-dark(#4b5b7c,#a9b9dc);--court:light-dark(#1657d0,#1246ab);--link:light-dark(#1657d0,#9dc0ff);--ball:#dcf23c;--bad:light-dark(#b3261e,#ffb1a8);--out:light-dark(#ffc067,#8a4b00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0;overflow-wrap:anywhere}
+h2{font-size:32px}h3{font-size:23px}p{margin:0}
+.band{padding:28px max(5vw,16px)}.in{max-width:860px;margin:auto}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:6px}
+button{border:0;background:var(--soft);padding:8px 16px;font-weight:600;cursor:pointer}
+button.go{background:var(--ball);color:#0c1a36}button.bare{background:none;color:var(--link);padding-inline:8px}button.del{background:none;color:var(--bad);padding-inline:8px}
+input,select{width:100%;background:var(--bg);border:1px solid var(--line);padding:8px 10px;font-size:16px}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sp{justify-content:space-between}.mute{color:var(--mute);font-size:15px}
+label{display:block;font-weight:600;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--court);color:#fff;position:relative;overflow:hidden}
+header svg{position:absolute;inset:0;width:100%;height:100%}header .in{position:relative}
+h1{font-size:clamp(38px,8vw,52px)}header p{margin-top:6px;max-width:34em}
+nav{display:flex;gap:6px;margin-top:22px}nav button{background:#0c1a3655;color:#fff;flex:0 1 auto;padding-inline:14px}nav button[aria-selected=true]{background:#fff;color:#0c1a36}
+#login{background:var(--soft);padding:16px max(5vw,16px)}#login form{margin:auto;display:block}#login input{width:auto;flex:1 1 170px;text-transform:uppercase;letter-spacing:.04em}#login label{margin-bottom:6px}#codeMsg{color:var(--bad);margin-top:8px}#codeMsg:empty{display:none}
+#auth{background:none;color:#fff;text-decoration:underline;text-underline-offset:4px;padding:8px 0;margin-top:8px}
+#note{background:var(--ball);color:#0c1a36;padding:12px max(5vw,16px)}#note .in{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}#note button{background:#0c1a36;color:#fff}
+</style>
+<header class="band"><svg aria-hidden="true" preserveAspectRatio="xMidYMid slice" viewBox="0 0 800 260"><g fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="4"><path d="M470-20 330 280M640-20 640 280M400 130H820"/></g><circle cx="716" cy="66" r="21" fill="#dcf23c"/><path d="M700 53q16 12 7 32M733 78q-17-10-9-31" fill="none" stroke="#fff" stroke-width="3"/></svg>
+<div class="in"><h1 id="title">Padel Club Tour</h1><p id="sub">Daten werden geladen …</p>
+<nav role="tablist" aria-label="Bereiche"><button role="tab" id="t-table" data-tab="table">Tabelle</button><button role="tab" id="t-days" data-tab="days">Spieltage</button><button role="tab" class="ad" id="t-setup" data-tab="setup">Verwaltung</button></nav><button id="auth">Ergebnisse eintragen: Code eingeben</button></div></header>
+<div id="login" hidden><form class="in" id="codeForm"><label for="code">Liga-Code</label><div class="row"><input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><button class="go">Freischalten</button><button type="button" class="bare" id="codeX">Abbrechen</button></div><p id="codeMsg" role="alert"></p></form></div>
+<div id="note" role="status" hidden><div class="in"><span id="noteText"></span><button id="noteBtn"></button></div></div>
+<style>
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th{font-size:14px;color:var(--mute);text-align:right;font-weight:600;padding:8px 6px}td{border-top:1px solid var(--line);padding:6px;text-align:right}
+th.n,td.n{text-align:left}td:first-child,th:first-child{width:34px;text-align:center;padding-inline:2px;font-weight:700}
+td.w{font:700 25px "Barlow Condensed",sans-serif}td.n button{background:none;padding:4px 0;text-align:left;width:100%;font-weight:600;overflow-wrap:anywhere}
+td i{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;font-style:normal}.z1 i{background:#1d8a45;color:#fff}.z2 i{background:#ffd52e;color:#0c1a36}.z3 i{background:#c62f26;color:#fff}
+tr.zone td{border:0;text-align:left;padding:18px 2px 5px;font:700 20px "Barlow Condensed",sans-serif}
+.det td{background:var(--soft);text-align:left;font-weight:400;padding:12px}
+.det ul{list-style:none;margin:8px 0 0;padding:0}.det li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:5px 0}.det li.out,.pr.out{background:var(--out);border-radius:4px}.det li{padding-inline:8px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) 62px 44px 72px;gap:6px;padding:4px 8px;font-variant-numeric:tabular-nums;font-size:15px}.pr span+span{text-align:right}.sum{margin-top:8px;background:var(--soft);border-radius:6px;padding:6px 2px}
+.empty{background:var(--soft);padding:26px 20px;border-radius:8px;display:grid;gap:14px;justify-items:start}
+.day{border-top:3px solid var(--court);padding:18px 0 26px}.gr{margin-top:14px;display:grid;gap:4px}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:7px 0;border-top:1px solid var(--line)}.mt b{font-weight:700}.mt span:last-child{white-space:pre!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+</style>
+<main>
+<section class="band" id="p-table" role="tabpanel" aria-labelledby="t-table"><div class="in"><div id="table"></div></div></section>
+<section class="band" id="p-days" role="tabpanel" aria-labelledby="t-days" hidden><div class="in">
+<div class="row sp" id="daysHead"><h2>Spieltage</h2><button class="go ed" id="newDay">Spieltag anlegen</button></div>
+<div id="editor" hidden></div><div id="days" style="margin-top:18px"></div></div></section>
+<style>
+#editor{background:var(--soft);border-radius:8px;padding:18px 14px}
+.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.grp{border-top:2px solid var(--court);margin-top:20px;padding-top:16px}
+.score{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,52px);grid-template-rows:auto 46px 46px auto;grid-auto-flow:column;gap:5px 6px;align-items:center;margin-top:14px;font-weight:600}
+.score>:nth-child(3n+1){grid-row:1}.score>:nth-child(3n+2){grid-row:2}.score>:nth-child(3n){grid-row:3}
+.score small{font-size:14px;color:var(--mute);text-align:center}.score small:first-child{text-align:left}.score input{text-align:center;padding:4px;font-weight:700;font-size:18px}.score input:disabled{opacity:.35}
+.score span{line-height:1.2;overflow-wrap:anywhere}.score .hint{grid-column:1/-1;grid-row:4;font-weight:500;font-size:14px;color:var(--bad)}.score .hint:empty{display:none}
+.pre{margin-top:14px;font-size:15px}.pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.pl.off input{opacity:.55}
+form{display:grid;gap:12px;margin-top:14px}.half{display:grid;gap:36px}@media(min-width:760px){.half{grid-template-columns:1fr 1fr}}
+</style>
+<section class="band" id="p-setup" role="tabpanel" aria-labelledby="t-setup" hidden><div class="in half">
+<div><h2>Spieler</h2><form id="addForm" class="ad"><label for="names">Namen hinzufügen, mehrere mit Komma</label><input id="names" autocomplete="off" placeholder="z. B. Alex, Ben, Chris"><button class="go">Hinzufügen</button></form><div id="players" style="margin-top:18px"></div></div>
+<div><h2>Wertung</h2><form id="cfgForm">
+<label>Name der Liga<input id="c-name" maxlength="40"></label>
+<label>Beste Spieltage, die pro Person zählen<input id="c-best" inputmode="numeric" maxlength="2"></label>
+<label>Spalte „Spiele“ zeigt<select id="c-games"><option value="won">gewonnene Spiele</option><option value="diff">Differenz der Spiele</option></select></label>
+<label>Champions-Tiebreak zählt bei den Spielen<select id="c-tb"><option value="two">als 2:0</option><option value="one">als 1:0</option><option value="none">gar nicht</option><option value="points">mit allen Punkten</option></select></label>
+<label>Plätze im Finale<input id="c-fin" inputmode="numeric" maxlength="2"></label>
+<label>Weitere Plätze im Halbfinale<input id="c-semi" inputmode="numeric" maxlength="2"></label>
+<button class="go ad">Wertung speichern</button></form>
+<p class="mute" style="margin-top:14px">Reihenfolge: Siege, Satzdifferenz, Spiele. Ein gewonnener Champions-Tiebreak zählt immer als Satz. Ein Spieltag zählt erst, wenn alle drei Matches der Gruppe eingetragen sind.</p></div>
+</div></section>
+</main>
+<script>
+/*CALC*/
+const PAIRS=[[[0,1],[2,3]],[[0,2],[1,3]],[[0,3],[1,2]]];
+const DEF={name:'Padel Club Tour',best:7,games:'won',tb:'two',fin:2,semi:4};
+const full=x=>!!x&&Number.isInteger(x[0])&&Number.isInteger(x[1])&&x[0]!==x[1];
+const blank=x=>!x||x[0]==null&&x[1]==null;
+const only=m=>blank(m.s1)&&blank(m.s2)&&full(m.t);
+const split=m=>full(m.s1)&&full(m.s2)&&(m.s1[0]>m.s1[1])!==(m.s2[0]>m.s2[1]);
+function match(m,c){
+  if(!m)return null;
+  const o=only(m);
+  if(!o&&(!full(m.s1)||!full(m.s2)))return null;
+  const sets=o?[]:[m.s1,m.s2],tb=o||split(m),last=sets.length;
+  if(tb){if(!full(m.t))return null;sets.push(m.t)}
+  let sd=0,a=0,b=0;
+  sets.forEach((s,i)=>{const w=s[0]>s[1];sd+=w?1:-1;
+    if(i<last||c.tb==='points'){a+=s[0];b+=s[1]}else if(c.tb==='two'){w?a+=2:b+=2}else if(c.tb==='one'){w?a++:b++}});
+  return{sd,a,b};
+}
+function group(g,c){
+  const r=g.m.map(m=>match(m,c));
+  if(g.p.some(p=>!p)||r.some(x=>!x))return null;
+  return g.p.map((id,k)=>{const o={id,w:0,sd:0,g:0};
+    r.forEach((x,i)=>{const h=PAIRS[i][0].includes(k),d=h?x.sd:-x.sd,won=h?x.a:x.b,lost=h?x.b:x.a;
+      if(d>0)o.w++;o.sd+=d;o.g+=c.games==='diff'?won-lost:won});return o});
+}
+const cmp=(x,y)=>y.w-x.w||y.sd-x.sd||y.g-x.g;
+function standings(players,days,c){
+  const by={};
+  for(const d of days)for(const g of d.groups)for(const o of group(g,c)||[])(by[o.id]??=[]).push({...o,date:d.date,day:d.id});
+  const rows=players.filter(p=>p.active!==false||by[p.id]).map(p=>{
+    const l=(by[p.id]||[]).sort((x,y)=>cmp(x,y)||(x.date<y.date?-1:1));
+    const t={id:p.id,name:p.name,w:0,sd:0,g:0,n:l.length,list:l};
+    l.forEach((o,i)=>{o.counts=i<c.best;if(o.counts){t.w+=o.w;t.sd+=o.sd;t.g+=o.g}});return t});
+  rows.sort((x,y)=>(y.n>0)-(x.n>0)||cmp(x,y)||x.name.localeCompare(y.name,'de'));
+  rows.forEach((r,i)=>{const q=rows[i-1];r.rank=!r.n?null:q&&!cmp(q,r)?q.rank:i+1});
+  return rows;
+}
+const okSet=([a,b])=>{const h=Math.max(a,b),l=Math.min(a,b);return h===6&&l<=4||h===7&&(l===5||l===6)};
+const okTb=([a,b])=>{const h=Math.max(a,b),l=Math.min(a,b);return h===10&&l<=8||h>10&&h-l===2};
+/*END*/
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const S={tab:'table',open:null,draft:null,demo:false,edit:false,admin:false,players:[],days:[],cfg:{...DEF},ready:false};
+const API='https://hxswwphiedsrorxrmxlh.supabase.co/rest/v1/rpc/',KEY='sb_publishable_4inWyCOPJuUpdLJCIRTMYw_CkVvR5XQ';
+const mem={get(k){try{return localStorage.getItem('tour-'+k)}catch{return null}},set(k,v){try{v==null?localStorage.removeItem('tour-'+k):localStorage.setItem('tour-'+k,v)}catch{}}};
+let code=mem.get('code')||'',ver={},busy=false,seq=0,real=null,noteFn=null,noteTimer=0,loadMsg='';
+const sg=n=>n>0?'+'+n:n<0?'−'+-n:'0';
+const day=d=>{const[y,m,t]=String(d).split('-').map(Number);const x=new Date(y,m-1,t);return isNaN(x)?'Ohne Datum':x.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'long',year:'numeric'})};
+const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const nm=id=>S.players.find(p=>p.id===id)?.name||'Offen';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const newGroup=()=>({p:['','','',''],m:[0,1,2].map(()=>({s1:[null,null],s2:[null,null],t:[null,null]}))});
+const clean=d=>({id:d.id,date:String(d.date||''),label:String(d.label||''),groups:(Array.isArray(d.groups)?d.groups:[]).map(g=>{const n=newGroup();n.p=n.p.map((_,i)=>String(g?.p?.[i]||''));n.m=n.m.map((_,i)=>Object.fromEntries(['s1','s2','t'].map(k=>[k,[0,1].map(j=>{const v=g?.m?.[i]?.[k]?.[j];return Number.isInteger(v)?v:null})])));return n})});
+
+function note(text,btn,fn,ms){clearTimeout(noteTimer);$('note').hidden=!text;$('noteText').textContent=text||'';$('noteBtn').hidden=!btn;$('noteBtn').textContent=btn||'';noteFn=fn;if(ms)noteTimer=setTimeout(base,ms)}
+function base(){if(S.demo)note('Beispieldaten zum Ausprobieren. Nichts davon wird gespeichert.','Beispiel beenden',endDemo);else if(loadMsg)note(loadMsg,'Beispiel ansehen',startDemo);else note('')}
+$('noteBtn').onclick=()=>noteFn&&noteFn();
+
+async function write(kind,id,data,baseV){
+  if(S.demo){
+    if(kind==='config')S.cfg={...DEF,...data};else{const l=S[kind],i=l.findIndex(x=>x.id===id);if(!data)l.splice(i,1);else if(i<0)l.push({id,...data});else l[i]={id,...data}}
+    render();return true}
+  const key=kind+'/'+id;busy=true;seq++;
+  try{
+    const x=await rpc('tour_speichern',{p_code:code,p_art:kind,p_id:id,p_inhalt:data,p_v:baseV??ver[key]??0});
+    if(x?.ok){await load(true);return true}
+    const f=x?.fehler;
+    if(f==='code'){setRole(null);note('Nicht gespeichert: Der Code gilt nicht mehr. Bitte neu eingeben.','Code eingeben',askCode)}
+    else if(f==='rolle')note('Nicht gespeichert: Das darf nur der Spielleiter.','Schließen',base);
+    else if(f==='veraltet'){await load(true);note('Nicht gespeichert: Das hat gerade jemand anderes geändert. Bitte den neuen Stand prüfen.','Neuen Stand laden',()=>{const d=S.draft&&S.days.find(d=>d.id===S.draft.id);base();if(S.draft)d?openEditor(d):closeEditor()})}
+    else note('Nicht gespeichert, die Angaben passen nicht.','Schließen',base);
+  }catch{note('Nicht gespeichert, keine Verbindung. Bitte gleich noch einmal versuchen.','Schließen',base)}
+  finally{busy=false}
+  return false}
+
+function render(){
+  if(!S.admin&&S.tab==='setup')S.tab='table';
+  $('title').textContent=S.cfg.name;
+  const done=S.days.filter(d=>d.groups.some(g=>group(g,S.cfg))).length;
+  $('sub').textContent=S.ready?`${done} ${done===1?'Spieltag':'Spieltage'} gewertet, pro Person ${S.cfg.best===1?'zählt der beste':'zählen die besten '+S.cfg.best}.`:'Daten werden geladen …';
+  for(const t of['table','days','setup']){$('p-'+t).hidden=S.tab!==t;$('t-'+t).setAttribute('aria-selected',S.tab===t)}
+  document.querySelectorAll('.ed').forEach(e=>e.hidden=!S.edit);document.querySelectorAll('.ad').forEach(e=>e.hidden=!S.admin);
+  $('auth').hidden=S.demo;$('auth').textContent=S.admin?'Als Spielleiter angemeldet. Abmelden':S.edit?'Eintragen ist freigeschaltet. Abmelden':'Ergebnisse eintragen: Code eingeben';
+  $('newDay').hidden=!S.edit||!!S.draft;
+  renderTable();renderDays();renderPlayers();
+  $('cfgForm').querySelectorAll('input,select').forEach(e=>{e.disabled=!S.admin});
+}
+function fillCfg(){if($('cfgForm').contains(document.activeElement))return;$('c-name').value=S.cfg.name;$('c-best').value=S.cfg.best;$('c-fin').value=S.cfg.fin;$('c-semi').value=S.cfg.semi;$('c-games').value=S.cfg.games;$('c-tb').value=S.cfg.tb}
+
+function renderTable(){
+  if(!S.ready){$('table').innerHTML='';return}
+  if(!S.players.length){$('table').innerHTML=`<div class="empty"><h2>Noch ist der Platz leer</h2><p>${S.admin?'Trag zuerst die Spieler ein und leg dann den ersten Spieltag an. Die Tabelle rechnet sich selbst.':'Der Spielleiter hat noch keine Spieler eingetragen.'}</p><div class="row">${S.admin?'<button class="go" data-go="setup">Spieler eintragen</button>':''}<button class="bare" data-demo>Beispiel ansehen</button></div></div>`;return}
+  const rows=standings(S.players,S.days,S.cfg),f=S.cfg.fin,h=f+S.cfg.semi;let last=0;
+  const zone=r=>!r.rank||!h?0:r.rank<=f?1:r.rank<=h?2:3;
+  $('table').innerHTML=`<table><thead><tr><th></th><th class="n">Name</th><th>Siege</th><th>Sätze</th><th>Spiele</th><th>Tage</th></tr></thead><tbody>${rows.map(r=>{const o=S.open===r.id,z=zone(r),head=z&&z!==last?`<tr class="zone"><td colspan="6">${['','Finale','Halbfinale','Raus'][z]}</td></tr>`:'';last=z;return`${head}<tr class="z${z}"><td><i>${r.rank??'–'}</i></td><td class="n"><button data-open="${esc(r.id)}" aria-expanded="${o}">${esc(r.name)}</button></td><td class="w">${r.w}</td><td>${sg(r.sd)}</td><td>${S.cfg.games==='diff'?sg(r.g):r.g}</td><td>${r.n}</td></tr>${o?`<tr class="det"><td colspan="6">${r.n?`${Math.min(r.n,S.cfg.best)} von ${r.n} Spieltagen gewertet${r.n>S.cfg.best?', die orangen zählen nicht':''}.<ul>${r.list.map(x=>`<li class="${x.counts?'':'out'}"><span>${esc(String(x.date).split("-").reverse().join("."))}</span><span>${x.w} ${x.w===1?'Sieg':'Siege'}, Sätze ${sg(x.sd)}, Spiele ${S.cfg.games==='diff'?sg(x.g):x.g}</span></li>`).join('')}</ul>`:'Noch kein vollständiger Spieltag.'}</td></tr>`:''}`}).join('')}</tbody></table>
+  <div class="row sp" style="margin-top:16px"><p class="mute">Tippe auf einen Namen, um seine Spieltage zu sehen.</p><button id="copy" data-copy>Tabelle kopieren</button></div>`;
+}
+function resText(m){if(only(m))return'nur Tiebreak '+m.t.join(':');if(!full(m.s1)||!full(m.s2))return'offen';if(split(m)&&!full(m.t))return'offen';return[m.s1,m.s2,...split(m)?[m.t]:[]].map(s=>s.join(':')).join('  ')}
+function renderDays(){
+  const l=[...S.days].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
+  const no={},cnt={};[...l].reverse().forEach((d,i)=>no[d.id]=i+1);
+  for(const r of standings(S.players,S.days,S.cfg))for(const x of r.list)cnt[x.day+'|'+r.id]=x.counts;
+  const sum=(d,g)=>{const r=group(g,S.cfg);return r?`<div class="sum"><div class="pr mute"><span>Wertung</span><span>Siege</span><span>Sätze</span><span>Spiele</span></div>${r.sort(cmp).map(o=>{const c=cnt[d.id+'|'+o.id]!==false;return`<div class="pr ${c?'':'out'}"><span>${esc(nm(o.id))}${c?'':', zählt nicht'}</span><span>${o.w}</span><span>${sg(o.sd)}</span><span>${S.cfg.games==='diff'?sg(o.g):o.g}</span></div>`}).join('')}</div>`:'<p class="mute">Noch nicht vollständig, zählt deshalb noch nicht.</p>'};
+  $('days').innerHTML=(l.length?`<p class="mute" style="margin-bottom:18px">Orange heißt: Dieser Spieltag zählt für die Person nicht, weil ${S.cfg.best} andere mindestens so gut sind.</p>`:'')+l.map(d=>`<article class="day"><div class="row sp"><div><h3>${no[d.id]}. Spieltag</h3><p class="mute">${esc(day(d.date))}${d.label?', '+esc(d.label):''}</p></div>${S.edit&&!S.draft?`<button data-edit="${esc(d.id)}">Bearbeiten</button>`:''}</div>${d.groups.map((g,gi)=>`<div class="gr">${d.groups.length>1?`<p class="mute">Gruppe ${gi+1}</p>`:''}${g.m.map((m,i)=>{const r=match(m,S.cfg),t=PAIRS[i].map(p=>p.map(k=>esc(nm(g.p[k]))).join(' & '));return`<div class="mt"><span>${r&&r.sd>0?`<b>${t[0]}</b>`:t[0]}<br>${r&&r.sd<0?`<b>${t[1]}</b>`:t[1]}</span><span>${resText(m)}</span></div>`}).join('')}${sum(d,g)}</div>`).join('')}</article>`).join('')||(S.ready&&!S.draft?`<div class="empty"><p>${S.players.length<4&&S.admin?'Für einen Spieltag brauchst du mindestens vier Spieler.':'Noch kein Spieltag eingetragen.'}</p>${S.players.length<4&&S.admin?'<button class="go" data-go="setup">Spieler eintragen</button>':''}</div>`:'');
+}
+function renderPlayers(){
+  if($('players').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const used=new Set(S.days.flatMap(d=>d.groups.flatMap(g=>g.p)));
+  $('players').innerHTML=[...S.players].sort((a,b)=>a.name.localeCompare(b.name,'de')).map(p=>`<div class="pl ${p.active===false?'off':''}"><input id="pn-${esc(p.id)}" data-name="${esc(p.id)}" aria-label="Name" maxlength="30" value="${esc(p.name)}" ${S.admin?'':'disabled'}>${S.admin?`<button class="bare" data-pause="${esc(p.id)}">${p.active===false?'Aktivieren':'Pausieren'}</button>${used.has(p.id)?'<span></span>':`<button class="del" data-rm="${esc(p.id)}" aria-label="${esc(p.name)} entfernen">Entfernen</button>`}`:''}</div>`).join('');
+}
+
+/* Editor */
+function openEditor(d){S.draft=d?{...structuredClone(d),v:ver['days/'+d.id]||0}:{v:0,id:uid(),date:today(),label:'',groups:[newGroup()],fresh:true};S.tab='days';drawEditor();render();$('editor').scrollIntoView({block:'start'})}
+const keep=()=>{if(!S.demo)mem.set('draft',S.draft?JSON.stringify({t:Date.now(),d:S.draft}):null)};
+function closeEditor(){S.draft=null;keep();$('editor').hidden=true;$('editor').innerHTML='';render()}
+function drawEditor(){
+  const d=S.draft;$('editor').hidden=!d;if(!d)return;
+  const taken=d.groups.flatMap(g=>g.p);
+  const opts=v=>'<option value="">Wählen</option>'+[...S.players].sort((a,b)=>a.name.localeCompare(b.name,'de')).filter(p=>p.active!==false||p.id===v).map(p=>`<option value="${esc(p.id)}" ${p.id===v?'selected':''} ${p.id!==v&&taken.includes(p.id)?'disabled':''}>${esc(p.name)}</option>`).join('');
+  $('editor').innerHTML=`<h3>${d.fresh?'Neuer Spieltag':'Spieltag bearbeiten'}</h3><div class="four"><label>Datum<input type="date" id="e-date" value="${esc(d.date)}"></label><label>Notiz (optional)<input id="e-label" maxlength="60" value="${esc(d.label)}"></label></div>
+  ${d.groups.map((g,gi)=>`<div class="grp"><div class="row sp"><h3>Gruppe ${gi+1}</h3>${d.groups.length>1?`<button class="del" data-rmg="${gi}">Gruppe entfernen</button>`:''}</div><div class="four">${g.p.map((v,k)=>`<label>Spieler ${k+1}<select id="e-p${gi}${k}" data-p="${gi},${k}">${opts(v)}</select></label>`).join('')}</div>
+  ${g.m.map((m,i)=>`<div class="score"><small>Match ${i+1}</small>${PAIRS[i].map(p=>`<span>${p.map(k=>g.p[k]?esc(nm(g.p[k])):'Spieler '+(k+1)).join(' & ')}</span>`).join('')}${[['s1','Satz 1'],['s2','Satz 2'],['t','Tiebr.']].map(([k,t])=>`<small>${t}</small>${[0,1].map(j=>`<input id="e-${gi}${i}${k}${j}" data-s="${gi},${i},${k},${j}" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="Match ${i+1}, ${k==='t'?'Champions-Tiebreak':t}, Team ${j+1}" value="${m[k][j]??''}">`).join('')}`).join('')}<div class="hint" id="h-${gi}${i}"></div></div>`).join('')}<div class="pre" id="pre-${gi}"></div></div>`).join('')}
+  <div class="row" style="margin-top:20px"><button data-addg>Weitere Vierergruppe</button></div>
+  <div class="row" style="margin-top:20px"><button class="go" id="save">Spieltag speichern</button><button class="bare" id="cancel">Abbrechen</button>${d.fresh||!S.admin?'':'<button class="del" id="delDay">Spieltag löschen</button>'}</div>`;
+  check();
+}
+function check(){
+  keep();
+  S.draft.groups.forEach((g,gi)=>{
+    g.m.forEach((m,i)=>{const o=blank(m.s1)&&blank(m.s2),sp=o||split(m);for(const j of[0,1])$(`e-${gi}${i}t${j}`).disabled=!sp;
+      const both=x=>x[0]!=null&&x[1]!=null,h=[];
+      for(const[k,t]of[['s1','Satz 1'],['s2','Satz 2']])if(both(m[k])){if(m[k][0]===m[k][1])h.push(t+' braucht einen Sieger.');else if(!okSet(m[k]))h.push(t+' ist ungewöhnlich, bitte prüfen.')}
+      if(o&&full(m.t))h.push('Nur der Tiebreak wird gewertet, als ein Satz.');if(sp&&both(m.t)){if(m.t[0]===m.t[1])h.push('Der Tiebreak braucht einen Sieger.');else if(!okTb(m.t))h.push('Tiebreak ist ungewöhnlich, bitte prüfen.')}
+      $(`h-${gi}${i}`).textContent=h.join(' ')});
+    const r=group(g,S.cfg);
+    $('pre-'+gi).textContent=r?'Ergebnis: '+[...r].sort(cmp).map(o=>`${nm(o.id)} ${o.w} ${o.w===1?'Sieg':'Siege'} (Sätze ${sg(o.sd)})`).join(', '):'Zählt für die Tabelle, sobald vier Spieler und alle drei Matches eingetragen sind.';
+  });
+}
+$('editor').addEventListener('input',e=>{const t=e.target,d=S.draft;if(!d)return;
+  if(t.dataset.s){const[a,b,k,j]=t.dataset.s.split(',');t.value=t.value.replace(/\D/g,'');d.groups[a].m[b][k][j]=t.value===''?null:+t.value;check()}
+  else if(t.id==='e-date'){d.date=t.value;keep()}else if(t.id==='e-label'){d.label=t.value;keep()}
+  else if(t.dataset.p){const[a,k]=t.dataset.p.split(',');d.groups[a].p[k]=t.value;const id=t.id;drawEditor();$(id).focus()}});
+$('editor').addEventListener('click',async e=>{const b=e.target.closest('button'),d=S.draft;if(!b||!d)return;
+  if('addg'in b.dataset){d.groups.push(newGroup());drawEditor()}
+  else if(b.dataset.rmg){d.groups.splice(+b.dataset.rmg,1);drawEditor()}
+  else if(b.id==='cancel')closeEditor();
+  else if(b.id==='save'){
+    if(!d.date){note('Bitte ein Datum wählen.','Schließen',base);$('e-date').focus();return}
+    b.disabled=true;b.textContent='Speichert …';
+    const o=clean(d);o.groups.forEach(g=>g.m.forEach(m=>{if(!split(m)&&!only(m))m.t=[null,null]}));
+    const id=o.id;delete o.id;
+    if(await write('days',id,o,d.v)){closeEditor();note('Spieltag gespeichert.','Zur Tabelle',()=>{S.tab='table';base();render()},6000)}else{b.disabled=false;b.textContent='Spieltag speichern'}}
+  else if(b.id==='delDay'){
+    if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich löschen?';return}
+    const old=clean(S.days.find(x=>x.id===d.id)||d),id=d.id;
+    if(await write('days',id,null)){closeEditor();delete old.id;note('Spieltag gelöscht.','Rückgängig',async()=>{if(await write('days',id,old))base()},10000)}}});
+
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.tab;render()}};
+$('newDay').onclick=()=>S.players.filter(p=>p.active!==false).length<4?note('Trag zuerst mindestens vier Spieler ein.',S.admin?'Zu den Spielern':'Schließen',()=>{S.tab=S.admin?'setup':S.tab;base();render()}):openEditor();
+document.querySelector('main').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const x=b.dataset;
+  if(x.open){S.open=S.open===x.open?null:x.open;render();document.querySelector(`[data-open="${CSS.escape(x.open)}"]`)?.focus()}
+  else if(x.go){S.tab=x.go;render()}
+  else if('demo'in x)startDemo();
+  else if(x.edit)openEditor(S.days.find(d=>d.id===x.edit));
+  else if(x.pause){const p=S.players.find(p=>p.id===x.pause);await write('players',p.id,{name:p.name,active:p.active===false})}
+  else if(x.rm){const p=S.players.find(p=>p.id===x.rm);if(await write('players',p.id,null))note(p.name+' entfernt.','Rückgängig',async()=>{if(await write('players',p.id,{name:p.name,active:p.active!==false}))base()},8000)}
+  else if('copy'in x){const txt=S.cfg.name+'\n'+standings(S.players,S.days,S.cfg).filter(r=>r.n).map(r=>`${r.rank}. ${r.name}: ${r.w} ${r.w===1?'Sieg':'Siege'}, Sätze ${sg(r.sd)}, Spiele ${S.cfg.games==='diff'?sg(r.g):r.g}, ${r.n} ${r.n===1?'Spieltag':'Spieltage'}`).join('\n');
+    try{await navigator.clipboard.writeText(txt);b.textContent='Kopiert'}catch{b.textContent='Kopieren nicht möglich'}setTimeout(()=>{if(b.isConnected)b.textContent='Tabelle kopieren'},2000)}});
+$('players').addEventListener('change',async e=>{const id=e.target.dataset.name;if(!id)return;const p=S.players.find(p=>p.id===id),v=e.target.value.trim();if(!v||S.players.some(q=>q.id!==id&&q.name.toLowerCase()===v.toLowerCase())){e.target.value=p.name;note(v?'Diesen Namen gibt es schon.':'Der Name darf nicht leer sein.','Schließen',base);return}await write('players',id,{name:v,active:p.active!==false})});
+$('addForm').onsubmit=async e=>{e.preventDefault();const have=new Set(S.players.map(p=>p.name.toLowerCase())),l=$('names').value.split(/[,;\n]/).map(s=>s.trim().slice(0,30)).filter(Boolean),left=[];
+  for(const n of l){if(have.has(n.toLowerCase()))continue;have.add(n.toLowerCase());if(!await write('players',uid(),{name:n,active:true}))left.push(n)}
+  $('names').value=left.join(', ')};
+$('cfgForm').onsubmit=async e=>{e.preventDefault();const n=parseInt($('c-best').value,10);if(!(n>0)){note('Bitte eine Zahl ab 1 für die besten Spieltage eingeben.','Schließen',base);return}
+  document.activeElement?.blur();if(await write('config','main',{name:$('c-name').value.trim()||DEF.name,best:n,fin:parseInt($('c-fin').value,10)||0,semi:parseInt($('c-semi').value,10)||0,games:$('c-games').value,tb:$('c-tb').value}))note('Wertung gespeichert.','Schließen',base,5000)};
+
+/* Beispiel */
+function startDemo(){
+  if(S.demo)return;real={players:S.players,days:S.days,cfg:S.cfg,ready:S.ready,edit:S.edit,admin:S.admin};
+  let s=7;const rnd=n=>(s=(s*48271)%2147483647)%n;
+  S.players=['Alex','Ben','Chris','Dennis','Erik','Felix','Jonas','Moritz'].map((n,i)=>({id:'d'+i,name:n,active:true}));
+  const set=w=>{const o=[[6,2],[6,3],[6,4],[7,5],[7,6],[6,1]][rnd(6)];return w?[...o]:[o[1],o[0]]};
+  S.days=Array.from({length:9},(_,i)=>{const ids=S.players.map(p=>p.id);for(let k=7;k>0;k--){const j=rnd(k+1);[ids[k],ids[j]]=[ids[j],ids[k]]}
+    const d=new Date();d.setDate(d.getDate()-7*(9-i));const g=o=>{const q=newGroup();q.p=ids.slice(o,o+4);q.m=PAIRS.map(([A,B])=>{const f=T=>T.reduce((a,k)=>a+8-+q.p[k].slice(1),0),w=rnd(20)<10+f(A)-f(B),x=rnd(3);return x?{s1:set(w),s2:set(w),t:[null,null]}:{s1:set(w),s2:set(!w),t:w?[10,7]:[8,10]}});return q};
+    return{id:'x'+i,date:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),label:'',groups:i%4===3?[g(0)]:[g(0),g(4)]}});
+  Object.assign(S,{cfg:{...DEF},demo:true,ready:true,edit:true,admin:true,tab:'table',open:null,draft:null});$('editor').hidden=true;fillCfg();base();render()}
+function endDemo(){Object.assign(S,real,{demo:false,draft:null,open:null,tab:'table'});$('editor').hidden=true;fillCfg();base();render()}
+
+/* Daten */
+async function rpc(f,b){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+  try{const r=await fetch(API+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b||{}),signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+function take(x){
+  const into=S.demo?real:S;ver={};
+  for(const k of['players','days'])for(const d of x[k])ver[k+'/'+d.id]=d.v;
+  ver['config/main']=x.config?.v||0;
+  into.players=x.players.map(p=>({id:String(p.id),name:String(p.name||'Ohne Namen'),active:p.active!==false}));
+  into.days=x.days.map(clean);
+  const c={...DEF,...x.config};delete c.v;c.best=Number.isInteger(c.best)&&c.best>0?c.best:DEF.best;for(const k of['fin','semi'])if(!Number.isInteger(c[k])||c[k]<0)c[k]=DEF[k];
+  into.cfg=c;into.ready=true;if(!S.demo){fillCfg();render()}
+}
+let last='';
+async function load(own){
+  if(busy&&!own)return;const n=++seq;
+  try{const x=await rpc('tour_laden');if(n!==seq)return;const t=JSON.stringify(x);if(t!==last){last=t;take(x);mem.set('stand',t)}if(loadMsg){loadMsg='';base()}}
+  catch{if(n===seq&&!loadMsg){loadMsg=last?'Keine Verbindung. Du siehst den zuletzt geladenen Stand.':'Die Daten sind gerade nicht erreichbar.';if($('note').hidden)base()}}
+}
+function setRole(r){const o=S.demo?real:S;o.edit=!!r;o.admin=r==='leiter';if(!r){code='';mem.set('code',null)}if(!S.demo)render()}
+function askCode(){base();$('login').hidden=false;$('codeMsg').textContent='';$('code').focus()}
+$('auth').onclick=()=>{if(S.edit){if(S.draft)closeEditor();setRole(null)}else askCode()};
+$('codeX').onclick=()=>{$('login').hidden=true};
+$('codeForm').onsubmit=async e=>{e.preventDefault();const v=$('code').value.trim();if(!v)return;$('codeMsg').textContent='';
+  try{const r=await rpc('tour_pruefen',{p_code:v});if(!r){$('codeMsg').textContent='Dieser Code stimmt nicht.';return}
+    code=v;mem.set('code',v);$('code').value='';$('login').hidden=true;setRole(r)}
+  catch{$('codeMsg').textContent='Keine Verbindung. Bitte gleich noch einmal versuchen.'}};
+async function start(){
+  try{const t=mem.get('stand');if(t){last=t;take(JSON.parse(t))}}catch{last=''}
+  fillCfg();render();
+  await Promise.all([load(),code&&rpc('tour_pruefen',{p_code:code}).then(setRole,()=>setRole('spieler'))]);
+  try{const k=JSON.parse(mem.get('draft'));if(k&&S.edit&&!S.demo&&!S.draft&&Date.now()-k.t<864e5){S.draft={...clean(k.d),v:k.d.v,fresh:k.d.fresh};S.tab='days';drawEditor();render()}}catch{}
+  setInterval(()=>{if(!document.hidden)load()},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+start();
+}
+</script></body></html>
