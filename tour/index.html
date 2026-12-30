@@ -81,7 +81,7 @@ dialog{border:0;padding:0;margin:auto;width:min(100%,520px);max-width:none;heigh
 .kpl{font:800 italic 96px/.9 Montserrat,sans-serif;color:#fff;margin-top:16px;letter-spacing:-.05em}.kopf h2{font-size:40px;margin-top:8px;background:var(--coal);display:table;padding:4px 14px 4px 0}.kopf h2+p{font-weight:700;color:var(--ball);background:var(--coal);display:table;padding-right:12px}
 .kz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--ball);color:var(--coal);padding:14px 10px}.kz div{padding:0 8px;line-height:1.2}.kz strong{display:block;font:800 italic 31px/1.1 Montserrat,sans-serif;letter-spacing:-.03em}.kz em{font-size:18px}.kz span{font-size:13px;font-weight:700}
 .kb{padding:6px 20px calc(34px + env(safe-area-inset-bottom,0px))}.kb h3{margin:28px 0 10px;font-size:23px}.kb .mute{margin-top:8px}.hebel{margin-top:6px}
-.form{display:flex;gap:4px;padding-left:4px}.form li{flex:0 1 62px;height:54px;display:grid;place-items:center;transform:skewX(-10deg);background:var(--soft);font:800 italic 24px/1 Montserrat,sans-serif}.form b{transform:skewX(10deg)}.form .f3{background:var(--ball);color:var(--coal)}.form .f2{background:var(--slab);color:var(--slabink)}
+.form{display:flex;gap:12px;padding-left:4px}.form li{flex:0 1 128px}.form p{display:flex;gap:3px}.form b{flex:1;height:48px;display:grid;place-items:center;transform:skewX(-10deg);background:var(--soft);color:var(--mute);font:800 italic 21px/1 Montserrat,sans-serif}.form b span{transform:skewX(10deg)}.form .s{background:var(--ball);color:var(--coal)}.form small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-top:6px}
 .auss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}.auss li{background:var(--soft);padding:12px 6px;text-align:center}.auss i{display:block;font:800 italic 30px/1.15 Montserrat,sans-serif;margin-top:2px}.auss .z1{background:var(--ball);color:var(--coal)}.auss .z2{background:var(--slab);color:var(--slabink)}.auss b{font-size:14px}
 .wer{display:grid;gap:6px}.wer div{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--soft);padding:10px 14px;align-items:baseline}.wer small{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--mute)}.wer strong{font:800 italic 20px/1.2 Montserrat,sans-serif;overflow-wrap:anywhere}.wer span{font-size:14px}
 .lauf{background:var(--coal);color:#fff;margin:0 -20px;padding:16px 20px 18px}
@@ -182,12 +182,14 @@ const okSet=([a,b])=>{const h=Math.max(a,b),l=Math.min(a,b);return h===6&&l<=4||
 const okTb=([a,b])=>{const h=Math.max(a,b),l=Math.min(a,b);return h===10&&l<=8||h>10&&h-l===2};
 // Bilanz einer Person ueber alle vollstaendigen Spieltage
 function bilanz(id,days,c){
-  const o={m:0,w:0,tb:0,tbw:0,mit:{},gegen:{}};
+  const o={m:0,w:0,tb:0,tbw:0,form:[],mit:{},gegen:{}};
   for(const d of days)for(const g of d.groups){const k=g.p.indexOf(id);if(k<0||!group(g,c))continue;
+    const f={t:d.date,e:[]};o.form.push(f);
     g.m.forEach((m,i)=>{const x=match(m,c),h=PAIRS[i][0].includes(k),w=h?x.sd>0:x.sd<0,[a,b]=h?PAIRS[i]:[PAIRS[i][1],PAIRS[i][0]];
       const add=(q,j)=>{const e=q[g.p[j]]??={id:g.p[j],n:0,w:0};e.n++;if(w)e.w++};
-      o.m++;if(w)o.w++;if(split(m)||only(m)){o.tb++;if(w)o.tbw++}
+      o.m++;if(w)o.w++;f.e.push(w);if(split(m)||only(m)){o.tb++;if(w)o.tbw++}
       a.filter(j=>j!==k).forEach(j=>add(o.mit,j));b.forEach(j=>add(o.gegen,j))})}
+  o.form.sort((x,y)=>x.t<y.t?-1:x.t>y.t?1:0);
   const l=(q,f)=>Object.values(q).filter(e=>e.n>1).sort(f);
   o.partner=l(o.mit,(x,y)=>y.w/y.n-x.w/x.n||y.n-x.n)[0]||null;
   o.angst=l(o.gegen,(x,y)=>x.w/x.n-y.w/y.n||y.n-x.n).filter(e=>e.w/e.n<.5)[0]||null;
@@ -349,7 +351,7 @@ function karte(){
   const wer=(t,e,leer)=>`<div><small>${t}</small>${e?`<strong>${esc(nm(e.id))}</strong><span>${e.w} von ${e.n} gewonnen</span>`:`<strong>–</strong><span>${leer}</span>`}</div>`;
   $('karteIn').innerHTML=`<div class="kopf"><svg aria-hidden="true"><use href="#ball"/></svg><button id="karteX" aria-label="Schließen">Schließen</button><p class="kpl">${r.rank?r.rank+'.':'–'}</p><h2 id="karteT">${esc(r.name)}</h2><p>${lage||(r.n?'':'Wartet auf den ersten Spieltag')}</p></div>
   ${r.n?`<div class="kz"><div><strong>${Math.round(100*b.w/b.m)}%</strong><span>Siegquote</span></div><div><strong>${b.w}<em>/${b.m}</em></strong><span>Matches gewonnen</span></div><div><strong>${b.tb?b.tbw+'<em>/'+b.tb+'</em>':'–'}</strong><span>Tiebreaks gewonnen</span></div></div>
-  <div class="kb"><h3>Form</h3><ul class="form">${chron.slice(-5).map(x=>`<li class="f${x.w}"><b>${x.w}</b></li>`).join('')}</ul><p class="mute">Siege an den letzten ${Math.min(5,r.n)} Spieltagen, rechts der jüngste</p>
+  <div class="kb"><h3>Form</h3><ul class="form">${b.form.slice(-3).map(x=>`<li><p>${x.e.map(w=>`<b class="${w?'s':''}"><span>${w?'S':'N'}</span></b>`).join('')}</p><small>${esc(String(x.t).split('-').reverse().slice(0,2).join('.'))}.</small></li>`).join('')}</ul><p class="mute">S = Sieg, N = Niederlage, ${r.n>1?`letzte ${Math.min(3,r.n)} Spieltage, rechts der neueste`:'erster Spieltag'}</p>
   <h3>So geht es weiter</h3>${ziel?`<p>${ziel}</p>`:''}<p class="hebel">${hebel}</p><ul class="auss">${auss}</ul><p class="mute">Möglicher Platz nach dem nächsten Spieltag, wenn die anderen nicht punkten. Es kommt auch auf Sätze und Spiele an.</p>
   <h3>Mit und gegen wen</h3><div class="wer">${wer('Lieblingspartner',b.partner,'ab 2 Matches zusammen')}${wer('Lieblingsgegner',b.lieb,'noch keiner')}${wer('Angstgegner',b.angst,'noch keiner')}</div>
   ${linie}<h3>Spieltage</h3><p class="mute">${Math.min(r.n,S.cfg.best)} von ${r.n} gewertet${r.n>S.cfg.best?', die orangen zählen nicht':''}</p><ul class="kt">${[...chron].reverse().map(x=>`<li class="${x.counts?'':'out'}"><span>${esc(String(x.date).split('-').reverse().join('.'))}</span><span>${x.w} ${x.w===1?'Sieg':'Siege'}, Sätze ${sg(x.sd)}, Spiele ${spiele(x.g)}</span></li>`).join('')}</ul></div>`:'<div class="kb"><p>Nach dem ersten vollständigen Spieltag stehen hier Siegquote, Form und Lieblingspartner.</p></div>'}`;
