@@ -87,7 +87,7 @@ dialog{border:0;padding:0;margin:auto;width:min(100%,520px);max-width:none;heigh
 .lauf{background:var(--coal);color:#fff;margin:0 -20px;padding:16px 20px 18px}
 #laufT{display:flex;gap:14px;align-items:center;min-height:48px;margin-bottom:12px}#laufT strong{font:800 italic 38px/1 Montserrat,sans-serif;color:var(--ball);letter-spacing:-.03em}#laufT span{font-size:14px;font-weight:700;line-height:1.35}
 #laufS{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y;cursor:pointer}
-.zf{fill:#4d452d}.zh{fill:#333331}.zt{fill:#fff;font:800 italic 13px Montserrat,sans-serif;paint-order:stroke;stroke:#262625;stroke-width:5px;stroke-linejoin:round}
+.zf{fill:#4d452d}.zh{fill:#333331}.zt{fill:#fff;font:800 italic 13px Montserrat,sans-serif;text-anchor:middle}
 .an{fill:none;stroke:#77756d;stroke-width:1.500}#laufW{fill:none;stroke:var(--ball);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}#laufL{stroke:#fff;stroke-width:1;stroke-dasharray:3 4;opacity:.6}
 #laufS>circle{fill:var(--ball);stroke:var(--coal);stroke-width:2}#laufS>circle.aus{fill:var(--coal);stroke:var(--ball)}#laufB{transition:transform .25s cubic-bezier(.2,.8,.2,1);--cr:#fff}#laufB>circle{fill:var(--coal)}
 .lz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;font-size:13px;font-weight:700}.lz strong{display:block;font:800 italic 26px/1.2 Montserrat,sans-serif;color:#fff}
@@ -308,17 +308,17 @@ function lauf(id,rows){
   const tage=[...new Set(S.days.filter(d=>d.groups.some(g=>group(g,S.cfg))).map(d=>d.date))].sort(),W=Math.min(innerWidth,520)-40,mx=Math.max(rows.filter(x=>x.rank).length,2),H=Math.max(190,Math.min(300,mx*22+56)),f=S.cfg.fin,h=f+S.cfg.semi;
   const alle=tage.map(t=>new Map(standings(S.players,S.days.filter(d=>d.date<=t),S.cfg).map(x=>[x.id,x.rank]))),erst=alle.findIndex(m=>m.get(id));
   L=null;if(erst<0||tage.length-erst<2)return'';
-  const n=tage.length-erst,X=i=>20+i*((W-44)/(n-1)),Y=v=>24+(v-1)*((H-48)/(mx-1)),ich=rows.find(x=>x.id===id);
+  const n=tage.length-erst,X=i=>42+i*((W-64)/(n-1)),Y=v=>24+(v-1)*((H-48)/(mx-1)),ich=rows.find(x=>x.id===id);
   const weg=q=>{const a=[];for(let i=0;i<n;i++){const v=alle[erst+i].get(q);if(v)a.push([X(i),Y(v)])}return a.map(([x,y],i)=>i?`C${(a[i-1][0]+x)/2} ${a[i-1][1]} ${(a[i-1][0]+x)/2} ${y} ${x} ${y}`:`M${x} ${y}`).join('')};
   const P=Array.from({length:n},(_,i)=>{const t=tage[erst+i],v=alle[erst+i].get(id),o=ich.list.filter(x=>x.date===t);return{t,v,x:X(i),y:Y(v),spielt:o.length>0,w:o.reduce((a,x)=>a+x.w,0)}});
   const grenze=v=>v<mx?(Y(v)+Y(v+1))/2:H,best=Math.min(...P.map(p=>p.v));let sprung=0,wann='';P.forEach((p,i)=>{const d=i?P[i-1].v-p.v:0;if(d>sprung){sprung=d;wann=p.t}});
   const datum=t=>String(t).split('-').reverse().slice(0,2).join('.')+'.';
   L={P,datum,i:n-1};
-  const zone=(a,b,k)=>b>a?`<rect class="${k}" x="0" y="${a}" width="${W}" height="${b-a}"/>`:'',name=(b,t)=>h?`<text class="zt" x="8" y="${b-7}">${t}</text>`:'';
+  const zone=(a,b,k)=>b>a?`<rect class="${k}" x="0" y="${a}" width="${W}" height="${b-a}"/>`:'',name=(a,b,t)=>h&&b-a>t.length*7.6?`<text class="zt" transform="translate(16 ${(a+b)/2}) rotate(-90)">${t}</text>`:'';
   return`<h3>Lauf durch die Saison</h3><div class="lauf"><p id="laufT" aria-live="polite"></p>
   <svg id="laufS" viewBox="0 0 ${W} ${H}" role="img" aria-label="Plätze nach jedem Spieltag: ${P.map(p=>p.v).join(', ')}">${h?zone(0,grenze(f),'zf')+(mx>f?zone(grenze(f),grenze(Math.min(h,mx)),'zh'):''):''}
   <line id="laufL" y1="0" y2="${H}"/>${rows.filter(x=>x.rank&&x.id!==id).map(x=>`<path class="an" d="${weg(x.id)}"/>`).join('')}<path id="laufW" pathLength="1" d="${weg(id)}"/>
-  ${name(grenze(f),'Finale')+(mx>f&&S.cfg.semi?name(grenze(Math.min(h,mx)),'Halbfinale'):'')}${P.map(p=>`<circle class="${p.spielt?'':'aus'}" cx="${p.x}" cy="${p.y}" r="5"/>`).join('')}<g id="laufB"><circle r="19"/><use href="#ball" x="-17" y="-14.6" width="34" height="29.2"/></g></svg>
+  ${name(0,grenze(f),'Finale')+(mx>f&&S.cfg.semi?name(grenze(f),grenze(Math.min(h,mx)),'Halbfinale'):'')}${P.map(p=>`<circle class="${p.spielt?'':'aus'}" cx="${p.x}" cy="${p.y}" r="5"/>`).join('')}<g id="laufB"><circle r="19"/><use href="#ball" x="-17" y="-14.6" width="34" height="29.2"/></g></svg>
   <div class="lz"><p><strong>${best}.</strong>bester Platz</p><p><strong>${sprung?'▲ '+sprung:'–'}</strong>${sprung?'größter Sprung, '+datum(wann):'noch kein Sprung'}</p></div></div>
   <p class="mute">Tippe auf einen Punkt. Grau sind die anderen Spieler, hohle Punkte heißen: nicht dabei.</p>`;
 }
