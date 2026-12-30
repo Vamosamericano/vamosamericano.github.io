@@ -285,21 +285,15 @@ function renderTable(){
   $('table').insertAdjacentHTML('beforeend',rennen(rows));
   gleiten(rows);if(S.karte)karte();
 }
-const siege=n=>n+(n===1?' Sieg':' Siege'),sp=x=>S.cfg.games==='diff'?sg(x):x;
-// kurz fuer den Balken: r jagt t
-const jagd=(t,r)=>t.w!==r.w?siege(t.w-r.w)+(t.w-r.w===1?' fehlt':' fehlen'):'Gleich viele Siege<br>'+(t.sd!==r.sd?`Sätze ${sg(r.sd)} gegen ${sg(t.sd)}`:`Spiele ${sp(r.g)} gegen ${sp(t.g)}`);
-// ganzer Satz: x verglichen mit y
-function vergleich(x,y){
-  const b=`${esc(y.name)} auf Platz ${y.rank}`,d=x.w-y.w,gut=cmp(x,y)<0;
-  if(d)return`${siege(Math.abs(d))} ${d>0?'mehr':'weniger'} als ${b}.`;
-  if(x.sd!==y.sd)return`Gleich viele Siege wie ${b}, ${gut?'aber die bessere':'aber die schlechtere'} Satzdifferenz (${sg(x.sd)} gegen ${sg(y.sd)}).`;
-  return`Siege und Sätze gleich mit ${b}, aber ${gut?'mehr':'weniger'} Spiele gewonnen (${sp(x.g)} gegen ${sp(y.g)}).`;
-}
+const siege=n=>n+(n===1?' Sieg':' Siege');
+// Siege, die r braucht, um an t vorbeizukommen (Saetze und Spiele wie bisher)
+const fehlt=(t,r)=>{const d=t.w-r.w;return d+(cmp({...r,w:t.w},t)<0?0:1)};
+const fehltText=n=>siege(n)+(n===1?' fehlt':' fehlen');
 function rennen(rows){
   const f=S.cfg.fin,h=f+S.cfg.semi,da=rows.filter(r=>r.rank);
   const teil=(cut,titel)=>{const t=cut&&da.filter(r=>r.rank<=cut).pop(),l=da.filter(r=>r.rank>cut).slice(0,3);if(!t||!l.length||da.filter(r=>r.rank<=cut).length<cut)return'';
-    const max=Math.max(...l.map(r=>t.w-r.w),1);
-    return`<div><h3>${titel}</h3><p class="mute">Zu schlagen: ${esc(t.name)} auf Platz ${t.rank}</p><ul>${l.map(r=>`<li><button data-open="${esc(r.id)}" aria-haspopup="dialog"><b>${esc(r.name)}</b><span>${jagd(t,r)}</span><i style="width:${Math.round(100-62*(t.w-r.w)/max)}%"></i></button></li>`).join('')}</ul></div>`};
+    const max=Math.max(...l.map(r=>fehlt(t,r)),2);
+    return`<div><h3>${titel}</h3><p class="mute">Zu schlagen: ${esc(t.name)} auf Platz ${t.rank}</p><ul>${l.map(r=>`<li><button data-open="${esc(r.id)}" aria-haspopup="dialog"><b>${esc(r.name)}</b><span>${fehltText(fehlt(t,r))}</span><i style="width:${Math.round(100-68*(fehlt(t,r)-1)/(max-1)*(max>3?1:max/4))}%"></i></button></li>`).join('')}</ul></div>`};
   const x=teil(f,'Rennen ums Finale')+(S.cfg.semi?teil(h,'Rennen ums Halbfinale'):'');return x?`<div class="race">${x}</div>`:'';
 }
 // Platzverlauf: alle Spieler als graue Linien, die Person in Gelb mit dem Ball vorn
@@ -346,10 +340,10 @@ function karte(){
   if(r.rank&&h){
     const z=r.rank<=f?0:r.rank<=h?1:2,vor=da.filter(x=>x.rank<=[0,f,h][z]).pop(),nach=da.find(x=>x.rank>[f,h][z]);
     lage=['Kurs aufs Finale','Kurs aufs Halbfinale','Noch nicht im Halbfinale'][z];
-    ziel=[vor&&vergleich(r,vor),nach&&vergleich(r,nach)].filter(Boolean).join('<br>');
+    ziel=[vor&&`${fehltText(fehlt(vor,r))} auf ${esc(vor.name)}, Platz ${vor.rank}.`,nach&&(r.w>nach.w?`${siege(r.w-nach.w)} Vorsprung auf ${esc(nach.name)}, Platz ${nach.rank}.`:`Gleich viele Siege wie ${esc(nach.name)}, Platz ${nach.rank}.`)].filter(Boolean).join('<br>');
   }
   const frei=S.cfg.best-r.n,schwach=r.list[S.cfg.best-1];
-  const hebel=frei>0?`Noch ${frei} ${frei===1?'freier Platz':'freie Plätze'} in der Wertung, der nächste Spieltag zählt also auf jeden Fall.`:`Schwächster gewerteter Spieltag: ${schwach.w} ${schwach.w===1?'Sieg':'Siege'}, Sätze ${sg(schwach.sd)}. Nur ein besserer bringt noch etwas.`;
+  const hebel=frei>0?`Noch ${frei} ${frei===1?'freier Platz':'freie Plätze'} in der Wertung, der nächste Spieltag zählt also auf jeden Fall.`:`Schwächster gewerteter Spieltag: ${schwach.w} ${schwach.w===1?'Sieg':'Siege'}. Nur ein besserer bringt noch etwas.`;
   const auss=r.n?[3,2,1].map(w=>{const[a,z]=aussicht(rows,r.id,w,S.cfg),k=a<=f?1:a<=h?2:3;return`<li class="z${h?k:3}"><b>${w} ${w===1?'Sieg':'Siege'}</b><i>${a===z?a:a+'–'+z}</i></li>`}).join(''):'';
   const linie=lauf(r.id,rows);
   const wer=(t,e,leer)=>`<div><small>${t}</small>${e?`<strong>${esc(nm(e.id))}</strong><span>${e.w} von ${e.n} gewonnen</span>`:`<strong>–</strong><span>${leer}</span>`}</div>`;
