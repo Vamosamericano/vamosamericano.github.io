@@ -79,6 +79,10 @@ tr.zone td{border:0;text-align:left;padding:22px 0 6px;font:800 italic 21px/1 Mo
 dialog{border:0;padding:0;margin:auto;width:min(100%,520px);max-width:none;height:100%;max-height:none;background:var(--bg);color:var(--ink);overscroll-behavior:contain}dialog::backdrop{background:#000a}dialog[open]{animation:karte .4s cubic-bezier(.2,.9,.3,1)}@keyframes karte{from{transform:translateY(40%);opacity:0}}body:has(dialog[open]){overflow:hidden}
 .kopf{background:var(--coal);color:#fff;position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top,0px)) 20px 22px}.kopf svg{position:absolute;width:290px;height:250px;right:-92px;top:-22px}.kopf>:not(svg){position:relative}.kopf button{background:#454541;color:#fff;font-size:14px}
 .kpl{font:800 italic 96px/.9 Montserrat,sans-serif;color:#fff;margin-top:16px;letter-spacing:-.05em}.kopf h2{font-size:40px;margin-top:8px;background:var(--coal);display:table;padding:4px 14px 4px 0}.kopf h2+p{font-weight:700;color:var(--ball);background:var(--coal);display:table;padding-right:12px}
+.buehne{position:relative;overflow:hidden;background:linear-gradient(100deg,var(--ball) 0 34%,#ffdc6b 34.200% 62%,var(--ball) 62.200%);color:var(--coal);height:clamp(330px,94vw,410px);padding:calc(18px + env(safe-area-inset-top,0px)) 20px 0}.buehne #karteX{background:var(--coal);color:#fff;font-size:14px;position:relative;z-index:3}
+.buehne .kpl{position:absolute;left:16px;bottom:16px;color:var(--coal);font-size:clamp(104px,34vw,150px);margin:0}
+#fig{position:absolute;right:max(-6px,calc(50% - 250px));bottom:8px;height:calc(100% - 26px);padding:0;background:none;border-radius:0;z-index:2;transform-origin:50% 96%}#fig img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;will-change:transform}#fig i{position:absolute;width:13%;height:3.500%;margin:-1.700% 0 0 -6.500%;border-radius:50%;background:#000c;filter:blur(3px)}#fig .ek{z-index:auto}
+.kname{background:var(--coal);color:#fff;padding:14px 20px 16px}.kname h2{font-size:40px}.kname p{font-weight:700;color:var(--ball);margin-top:4px}
 .kz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--ball);color:var(--coal);padding:14px 10px}.kz div{padding:0 8px;line-height:1.2}.kz strong{display:block;font:800 italic 31px/1.1 Montserrat,sans-serif;letter-spacing:-.03em}.kz em{font-size:18px}.kz span{font-size:13px;font-weight:700}
 .kb{padding:6px 20px calc(34px + env(safe-area-inset-bottom,0px))}.kb h3{margin:28px 0 10px;font-size:23px}.kb .mute{margin-top:8px}.hebel{margin-top:6px}
 .form{display:flex;gap:12px;padding-left:4px}.form li{flex:0 1 128px}.form p{display:flex;gap:3px}.form b{flex:1;height:48px;display:grid;place-items:center;transform:skewX(-10deg);background:var(--soft);color:var(--mute);font:800 italic 21px/1 Montserrat,sans-serif}.form b span{transform:skewX(10deg)}.form .s{background:var(--ball);color:var(--coal)}.form small{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-top:6px}
@@ -334,6 +338,24 @@ function laufStart(neu){
     $('laufB').animate(Array.from({length:61},(_,i)=>{const q=w.getPointAtLength(n*i/60);return{transform:`translate(${q.x}px,${q.y}px) rotate(${i*18}deg)`}}),t);
     v.querySelectorAll(':scope>circle').forEach((c,i,a)=>c.animate([{opacity:0},{opacity:1}],{duration:250,delay:t.duration*i/a.length,fill:'backwards'}))},{root:$('karte'),threshold:.6});io.observe(v);
 }
+function figurStart(F,neu){
+  const f=$('fig'),q=k=>f.querySelector('.e'+k),[arm,kopf,ball]=['a','h','b'].map(q),sch=f.querySelector('i');let bis=0;
+  const schlag=t0=>{const m=f.clientWidth/F.b,[bx,by]=F.ball,[sx,sy]=F.schlag,z=(x,y,g=1,d=0)=>`translate(${(x-bx)*m}px,${(y-by)*m}px) rotate(${d}deg) scale(${g})`,D=2100,o={duration:D,delay:t0,fill:'backwards'};
+    bis=performance.now()+t0+D;
+    // hoch vom Sockel, Treffer, auf die Kamera zu, neuer Ball faellt herunter
+    const k=[];for(let i=0;i<=10;i++){const t=i/10;k.push({offset:t*.33,transform:z(bx+(sx-bx)*t,by+(sy-by)*t-1500*t*(1-t)*.42,1,-360*t)})}
+    k.push({offset:.47,transform:z(sx-F.b*.12,sy+F.h*.1,7,300),opacity:1},{offset:.5,transform:z(sx-F.b*.16,sy+F.h*.13,9,360),opacity:0},{offset:.51,transform:z(bx,-120),opacity:0},{offset:.58,transform:z(bx,-120),opacity:1,easing:'ease-in'},{offset:.74,transform:z(bx,by),easing:'ease-out'},{offset:.82,transform:z(bx,by-95),easing:'ease-in'},{offset:.9,transform:z(bx,by),easing:'ease-out'},{offset:.94,transform:z(bx,by-26),easing:'ease-in'},{offset:1,transform:z(bx,by)});
+    ball.animate(k,o);
+    sch.animate([{offset:0,opacity:1},{offset:.05,opacity:.1},{offset:.6,opacity:.1},{offset:.74,opacity:1},{offset:.82,opacity:.4},{offset:.9,opacity:1},{offset:1,opacity:1}],o);
+    arm.animate([{offset:0,transform:'none',easing:'ease-in-out'},{offset:.23,transform:'rotate(-34deg)',easing:'cubic-bezier(.6,0,.9,.6)'},{offset:.33,transform:'rotate(8deg)'},{offset:.42,transform:'rotate(36deg)',easing:'ease-in-out'},{offset:.62,transform:'none'},{offset:1,transform:'none'}],o);
+    kopf.animate([{offset:0,transform:'none'},{offset:.2,transform:'rotate(-4deg)'},{offset:.36,transform:'rotate(5deg)'},{offset:.48,transform:'rotate(-3deg)'},{offset:.6,transform:'rotate(1.500deg)'},{offset:.7,transform:'none'},{offset:1,transform:'none'}],o)};
+  f.onclick=()=>{if(!calm()&&performance.now()>bis)schlag(0)};
+  if(!neu||calm())return;
+  bis=1e12;Promise.all([...f.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))).then(()=>{if(!f.isConnected)return;
+    f.animate([{transform:'translateY(-115%)',easing:'cubic-bezier(.5,0,.9,.6)'},{offset:.5,transform:'none',easing:'ease-out'},{offset:.62,transform:'scale(1.06,.93)'},{offset:.78,transform:'scale(.98,1.03)'},{transform:'none'}],{duration:760});
+    kopf.animate([{transform:'rotate(0)'},{offset:.2,transform:'rotate(5deg)'},{offset:.45,transform:'rotate(-4deg)'},{offset:.7,transform:'rotate(2deg)'},{transform:'none'}],{duration:620,delay:380});
+    schlag(950)});
+}
 function karte(){
   const rows=standings(S.players,S.days,S.cfg),r=rows.find(x=>x.id===S.karte),K=$('karte');if(!r){S.karte=null;if(K.open)K.close();return}
   const f=S.cfg.fin,h=f+S.cfg.semi,b=bilanz(r.id,S.days,S.cfg),da=rows.filter(x=>x.rank),chron=[...r.list].sort((x,y)=>x.date<y.date?-1:1);
@@ -349,13 +371,14 @@ function karte(){
   const auss=r.n?[3,2,1].map(w=>{const[a,z]=aussicht(rows,r.id,w,S.cfg),k=a<=f?1:a<=h?2:3;return`<li class="z${h?k:3}"><b>Mit ${w} ${w===1?'Sieg':'Siegen'}</b><small>Platz</small><i>${a===z?a:a+'–'+z}</i></li>`}).join(''):'';
   const linie=lauf(r.id,rows);
   const wer=(t,e,leer)=>`<div><small>${t}</small>${e?`<strong>${esc(nm(e.id))}</strong><span>${e.w} von ${e.n} gewonnen</span>`:`<strong>–</strong><span>${leer}</span>`}</div>`;
-  $('karteIn').innerHTML=`<div class="kopf"><svg aria-hidden="true"><use href="#ball"/></svg><button id="karteX" aria-label="Schließen">Schließen</button><p class="kpl">${r.rank?r.rank+'.':'–'}</p><h2 id="karteT">${esc(r.name)}</h2><p>${lage||(r.n?'':'Wartet auf den ersten Spieltag')}</p></div>
-  ${r.n?`<div class="kz"><div><strong>${Math.round(100*b.w/b.m)}%</strong><span>Siegquote</span></div><div><strong>${b.w}<em>/${b.m}</em></strong><span>Matches gewonnen</span></div><div><strong>${b.tb?b.tbw+'<em>/'+b.tb+'</em>':'–'}</strong><span>Tiebreaks gewonnen</span></div></div>
+  const F=S.players.find(x=>x.id===r.id)?.fig,pr=(q)=>`${q[0]/F.b*100}% ${q[1]/F.h*100}%`,bild=(k,o='')=>`<img class="e${k}" src="figuren/${F.id}-${k}.webp" alt="" ${o&&`style="transform-origin:${pr(o)}"`}>`;
+  $('karteIn').innerHTML=F?`<div class="buehne"><button id="karteX">Schließen</button><p class="kpl">${r.rank?r.rank+'.':'–'}</p><button id="fig" aria-label="Figur schlagen lassen" style="aspect-ratio:${F.b}/${F.h}"><i style="left:${F.ball[0]/F.b*100}%;top:${(F.ball[1]+18)/F.h*100}%"></i>${bild('a',F.arm)}${bild('k')}${bild('h',F.kopf)}${bild('b',F.ball)}</button></div><div class="kname"><h2 id="karteT">${esc(r.name)}</h2><p>${lage||(r.n?'':'Wartet auf den ersten Spieltag')}</p></div>`:`<div class="kopf"><svg aria-hidden="true"><use href="#ball"/></svg><button id="karteX" aria-label="Schließen">Schließen</button><p class="kpl">${r.rank?r.rank+'.':'–'}</p><h2 id="karteT">${esc(r.name)}</h2><p>${lage||(r.n?'':'Wartet auf den ersten Spieltag')}</p></div>`;
+  $('karteIn').innerHTML+=`${r.n?`<div class="kz"><div><strong>${Math.round(100*b.w/b.m)}%</strong><span>Siegquote</span></div><div><strong>${b.w}<em>/${b.m}</em></strong><span>Matches gewonnen</span></div><div><strong>${b.tb?b.tbw+'<em>/'+b.tb+'</em>':'–'}</strong><span>Tiebreaks gewonnen</span></div></div>
   <div class="kb"><h3>Form</h3><ul class="form">${b.form.slice(-3).map(x=>`<li><p>${x.e.map(w=>`<b class="${w?'s':''}"><span>${w?'S':'N'}</span></b>`).join('')}</p><small>${esc(String(x.t).split('-').reverse().slice(0,2).join('.'))}.</small></li>`).join('')}</ul><p class="mute">S = Sieg, N = Niederlage, ${r.n>1?`letzte ${Math.min(3,r.n)} Spieltage, rechts der neueste`:'erster Spieltag'}</p>
   <h3>So geht es weiter</h3>${ziel?`<p>${ziel}</p>`:''}<p class="hebel">${hebel}</p><ul class="auss">${auss}</ul><p class="mute">Möglicher Platz nach dem nächsten Spieltag, wenn die anderen nicht punkten. Es kommt auch auf Sätze und Spiele an.</p>
   <h3>Mit und gegen wen</h3><div class="wer">${wer('Lieblingspartner',b.partner,'ab 2 Matches zusammen')}${wer('Lieblingsgegner',b.lieb,'noch keiner')}${wer('Angstgegner',b.angst,'noch keiner')}</div>
   ${linie}<h3>Spieltage</h3><p class="mute">${Math.min(r.n,S.cfg.best)} von ${r.n} gewertet${r.n>S.cfg.best?', die orangen zählen nicht':''}</p><ul class="kt">${[...chron].reverse().map(x=>`<li class="${x.counts?'':'out'}"><span>${esc(String(x.date).split('-').reverse().join('.'))}</span><span>${x.w} ${x.w===1?'Sieg':'Siege'}, Sätze ${sg(x.sd)}, Spiele ${spiele(x.g)}</span></li>`).join('')}</ul></div>`:'<div class="kb"><p>Nach dem ersten vollständigen Spieltag stehen hier Siegquote, Form und Lieblingspartner.</p></div>'}`;
-  $('karteX').onclick=()=>K.close();const neu=!K.open;if(neu){K.showModal();K.scrollTop=0}laufStart(neu)
+  $('karteX').onclick=()=>K.close();const neu=!K.open;if(neu){K.showModal();K.scrollTop=0}laufStart(neu);if(F)figurStart(F,neu)
 }
 function renderDays(){
   const l=[...S.days].sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);
@@ -427,16 +450,16 @@ document.querySelector('main').addEventListener('click',async e=>{const b=e.targ
   else if('first'in x)$('newDay').click();
   else if('demo'in x)startDemo();
   else if(x.edit)openEditor(S.days.find(d=>d.id===x.edit));
-  else if(x.pause){const p=S.players.find(p=>p.id===x.pause);await write('players',p.id,{name:p.name,active:p.active===false})}
+  else if(x.pause){const p=S.players.find(p=>p.id===x.pause);await write('players',p.id,mit(p,{name:p.name,active:p.active===false}))}
   else if(x.rm){const p=S.players.find(p=>p.id===x.rm),n=S.days.filter(d=>d.groups.some(g=>g.p.includes(p.id))).length;
     if(!x.sure){x.sure=1;b.textContent='Wirklich?';setTimeout(()=>{if(b.isConnected){delete x.sure;b.textContent='Löschen'}},4000);return}
-    const old={name:p.name,active:p.active!==false};
+    const old=mit(p,{name:p.name,active:p.active!==false});
     if(await write('players',p.id,n?{...old,active:false,weg:true}:null))note(p.name+' gelöscht.'+(n?' Alte Ergebnisse bleiben bei den Spieltagen stehen.':''),'Rückgängig',async()=>{if(await write('players',p.id,old))base()},8000)}
   else if('copy'in x){const txt=S.cfg.name+'\n'+standings(S.players,S.days,S.cfg).filter(r=>r.n).map(r=>`${r.rank}. ${r.name}: ${r.w} ${r.w===1?'Sieg':'Siege'}, Sätze ${sg(r.sd)}, Spiele ${S.cfg.games==='diff'?sg(r.g):r.g}, ${r.n} ${r.n===1?'Spieltag':'Spieltage'}`).join('\n');
     try{await navigator.clipboard.writeText(txt);b.textContent='Kopiert'}catch{b.textContent='Kopieren nicht möglich'}setTimeout(()=>{if(b.isConnected)b.textContent='Tabelle kopieren'},2000)}});
-$('players').addEventListener('change',async e=>{const id=e.target.dataset.name;if(!id)return;const p=S.players.find(p=>p.id===id),v=e.target.value.trim();if(!v||S.players.some(q=>q.id!==id&&!q.weg&&q.name.toLowerCase()===v.toLowerCase())){e.target.value=p.name;note(v?'Diesen Namen gibt es schon.':'Der Name darf nicht leer sein.','Schließen',base);return}await write('players',id,{name:v,active:p.active!==false})});
+$('players').addEventListener('change',async e=>{const id=e.target.dataset.name;if(!id)return;const p=S.players.find(p=>p.id===id),v=e.target.value.trim();if(!v||S.players.some(q=>q.id!==id&&!q.weg&&q.name.toLowerCase()===v.toLowerCase())){e.target.value=p.name;note(v?'Diesen Namen gibt es schon.':'Der Name darf nicht leer sein.','Schließen',base);return}await write('players',id,mit(p,{name:v,active:p.active!==false}))});
 $('addForm').onsubmit=async e=>{e.preventDefault();const have=new Set(S.players.filter(p=>!p.weg).map(p=>p.name.toLowerCase())),l=$('names').value.split(/[,;\n]/).map(s=>s.trim().slice(0,30)).filter(Boolean),left=[];
-  for(const n of l){if(have.has(n.toLowerCase()))continue;have.add(n.toLowerCase());const alt=S.players.find(p=>p.weg&&p.name.toLowerCase()===n.toLowerCase());if(!await write('players',alt?alt.id:uid(),{name:n,active:true}))left.push(n)}
+  for(const n of l){if(have.has(n.toLowerCase()))continue;have.add(n.toLowerCase());const alt=S.players.find(p=>p.weg&&p.name.toLowerCase()===n.toLowerCase());if(!await write('players',alt?alt.id:uid(),mit(alt||{},{name:n,active:true})))left.push(n)}
   $('names').value=left.join(', ')};
 $('cfgForm').onsubmit=async e=>{e.preventDefault();const n=parseInt($('c-best').value,10);if(!(n>0)){note('Bitte eine Zahl ab 1 für die besten Spieltage eingeben.','Schließen',base);return}
   document.activeElement?.blur();if(await write('config','main',{name:$('c-name').value.trim()||DEF.name,best:n,fin:parseInt($('c-fin').value,10)||0,semi:parseInt($('c-semi').value,10)||0,games:$('c-games').value,tb:$('c-tb').value}))note('Wertung gespeichert.','Schließen',base,5000)};
@@ -459,11 +482,15 @@ async function rpc(f,b){
   try{const r=await fetch(API+f,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b||{}),signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}
   finally{clearTimeout(t)}
 }
+// Figur: {id, b, h, arm:[x,y], kopf:[x,y], ball:[x,y], schlag:[x,y]} in Bildpunkten der Ebenen figuren/<id>-k|a|h|b.webp
+const punkt=q=>Array.isArray(q)&&q.length===2&&q.every(Number.isFinite);
+const figur=f=>f&&/^[a-z0-9]{1,24}$/.test(f.id)&&f.b>0&&f.h>0&&['arm','kopf','ball','schlag'].every(k=>punkt(f[k]))?f:null;
+const mit=(p,x)=>p.fig?{...x,fig:p.fig}:x; // beim Speichern behalten
 function take(x){
   const into=S.demo?real:S;ver={};
   for(const k of['players','days'])for(const d of x[k])ver[k+'/'+d.id]=d.v;
   ver['config/main']=x.config?.v||0;
-  into.players=x.players.map(p=>({id:String(p.id),name:String(p.name||'Ohne Namen'),active:p.active!==false,weg:p.weg===true}));
+  into.players=x.players.map(p=>({id:String(p.id),name:String(p.name||'Ohne Namen'),active:p.active!==false,weg:p.weg===true,fig:figur(p.fig)}));
   into.days=x.days.map(clean);
   const c={...DEF,...x.config};delete c.v;c.best=Number.isInteger(c.best)&&c.best>0?c.best:DEF.best;for(const k of['fin','semi'])if(!Number.isInteger(c[k])||c[k]<0)c[k]=DEF[k];
   into.cfg=c;into.ready=true;if(!S.demo){fillCfg();render()}
