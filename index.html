@@ -702,7 +702,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
         <div id="f-ptsw"><label for="f-pts">Punkte pro Spiel</label><select id="f-pts"><option>16</option><option>21</option><option>24</option><option>32</option></select></div>
         <div style="grid-column:1/-1;order:-1"><label>Zählweise</label><div class="seg" id="f-fixed"><button type="button" data-v="set">Satz bis 6</button><button type="button" data-v="sum">Feste Summe</button><button type="button" data-v="time">Auf Zeit</button></div><p class="help" id="f-khelp"></p></div>
         <div id="f-tw" style="grid-column:1/-1"><label for="f-timer">Minuten pro Runde</label><input id="f-timer" type="number" min="1" max="90" inputmode="numeric"></div>
-        <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="f-comp"><span>Pausen-Ausgleich: Wer aussetzt, bekommt seinen eigenen Schnitt gutgeschrieben</span></label>
+        <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="f-comp"><span>Pausen-Ausgleich: Wer aussetzt, bekommt seinen Schnitt gutgeschrieben. Nicht nötig, wenn alle gleich oft spielen.</span></label>
       </div>
       </div>
     </div>
@@ -791,7 +791,7 @@ const PAL=['#e4f25a','#ff8a5c','#5cc8ff','#c59bff','#5fe0a8','#ff7fb0','#ffd05c'
 const RING=339.3;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tkLast='';
-const base=()=>({st:0,name:'Vamos Americano',players:[],courts:2,pts:24,fixed:true,mode:'americano',rounds:8,want:6,per:0,g:0,rest:0,set:true,race:false,next:null,timer:0,comp:true,list:[],sample:false,club:'',created:Date.now()});
+const base=()=>({st:0,name:'Vamos Americano',players:[],courts:2,pts:24,fixed:true,mode:'americano',rounds:8,want:6,per:0,g:0,rest:0,set:true,race:false,next:null,timer:0,comp:false,cv:0,list:[],sample:false,club:'',created:Date.now()});
 let S=null,popAt=null,sh=null,dlgFn=null,tt=0,ac=null;
 const view={tab:'round',ri:0,story:{kind:'winner',theme:'night',pid:null}};
 const tm={left:0,run:false,end:0,id:0};
@@ -898,7 +898,8 @@ function genRound(){
   const sitN=act.length-courts*4,sit=order.slice(0,sitN),play=order.slice(sitN);
   let arr=play;
   if(S.mode==='mexicano'&&S.list.some(rDone)){
-    const st=stats(),rk=play.slice().sort((x,y)=>st[y].total-st[x].total||st[y].diff-st[x].diff);
+    const cm=S.comp;S.comp=true;const st=stats();S.comp=cm; // wer gerade ausgesetzt hat, darf dadurch nicht schwaecher wirken
+    const rk=play.slice().sort((x,y)=>st[y].total-st[x].total||st[y].diff-st[x].diff);
     arr=[];for(let i=0;i<rk.length;i+=4)arr.push(rk[i],rk[i+3],rk[i+1],rk[i+2]);
   }else{
     const cost=a=>{let t=0;for(let i=0;i<a.length;i+=4){const[p,q,r,s]=a.slice(i,i+4);t+=40*((c.P[key(p,q)]||0)**2+(c.P[key(r,s)]||0)**2);for(const[x,y] of [[p,r],[p,s],[q,r],[q,s]])t+=3*(c.O[key(x,y)]||0)**2}return t};
@@ -1279,7 +1280,7 @@ async function liveStart(){
 async function turnierZu(){
   if(!CL()||!S.list.length&&!S.players.length)return;
   const art=eK(),o=S;if(E.on)await liveStop();
-  S=base();['name','courts','pts','fixed','mode','want','set','race','timer','comp'].forEach(k=>S[k]=o[k]);S.tid=mkid();if(o.next)applyKind(o.next);
+  S=base();['name','courts','pts','fixed','mode','want','set','race','timer','comp','cv'].forEach(k=>S[k]=o[k]);S.tid=mkid();if(o.next)applyKind(o.next);
   view.ri=0;view.story={kind:'winner',theme:'night',pid:null};eKind=art;tReset();save();fillSetup();render();cDraw();
 }
 async function liveStop(){
@@ -1328,7 +1329,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='32.6';
+const VER='32.7';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1647,6 +1648,7 @@ function segs(){
 }
 function chips(){$('#f-chips').innerHTML=S.players.map(p=>`<button type="button" class="chip${p.off?' off':''}" data-id="${esc(p.id)}" aria-pressed="${!p.off}">${AV(p.id)}${esc(p.name)}</button>`).join('')}
 function fillSetup(){
+  if(!S.cv&&!S.list.length)S.comp=false; // frueher war der Ausgleich voreingestellt
   $('#f-name').value=S.name;
   S.courts=Math.min(4,Math.max(1,S.courts));$('#f-courts').value=String(S.courts);
   if(![...$('#f-pts').options].some(o=>+o.value===S.pts))$('#f-pts').insertAdjacentHTML('beforeend',`<option>${+S.pts}</option>`);
@@ -1749,7 +1751,7 @@ $('#f-per').addEventListener('change',e=>{
 });
 $('#f-pts').addEventListener('change',e=>{S.pts=+e.target.value;fSum();render()});
 $('#f-timer').addEventListener('change',e=>{S.timer=Math.max(1,Math.min(90,Math.round(+e.target.value)||12));e.target.value=S.timer;tReset();fSum();render()});
-['comp'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{S[k]=e.target.checked;render()}));
+['comp'].forEach(k=>$('#f-'+k).addEventListener('change',e=>{S[k]=e.target.checked;S.cv=1;render()}));
 $('#f-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.v;segs();render()});
 $('#f-fixed').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pickKind(b.dataset.v);segs();render()});
 $('#f-zu').addEventListener('click',zuFrage);
@@ -1758,7 +1760,7 @@ $('#f-new').addEventListener('click',()=>{
   const names=parseNames();if(names.length<4){toast('Mindestens 4 Spieler antippen');return}
   confirmDlg(S.list.length&&!S.sample?(S.set||CL()&&S.fixed)&&!S.noEw?'Das laufende Turnier wird ersetzt. Seine fertigen Ergebnisse bleiben in der ewigen Tabelle.':'Das laufende Turnier wird dabei ersetzt.':`${names.length} Spieler, jeder spielt ${perPick(names.length,Math.min(S.courts,names.length>>2),S.want).g} Mal.`,()=>{
     const t=Date.now().toString(36);
-    S.players=names.map((n,i)=>({id:'p'+t+i,name:n,off:false,c:Math.max(0,K.names.indexOf(n))}));S.list=[];if(S.next)applyKind(S.next);S.created=Date.now();S.sample=false;S.tid=mkid();S.noEw=false;delete S.left;fAuf=false;eKind='';S.st=VT()?2:0;
+    S.players=names.map((n,i)=>({id:'p'+t+i,name:n,off:false,c:Math.max(0,K.names.indexOf(n))}));S.list=[];if(S.next)applyKind(S.next);S.created=Date.now();S.sample=false;S.tid=mkid();S.noEw=false;delete S.left;fAuf=false;if(!S.cv){S.comp=false;S.cv=1}eKind='';S.st=VT()?2:0;
     const b=perPick(names.length,Math.min(S.courts,names.length>>2),S.want);S.per=S.g=b.g;S.rounds=b.r;S.rest=0;
     const R=genRound();if(R)S.list.push(R);view.ri=0;tReset();setTab('round');render();window.scrollTo(0,0);wipe('Runde 1');deal();rollNames();
   });
