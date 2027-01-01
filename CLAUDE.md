@@ -42,7 +42,7 @@ Sehr lange Zeilen (Schrift, Logo) nicht komplett ausgeben, lieber gezielt mit `g
 
 - Alle Spieler haben am Ende gleich viele Spiele. Deshalb ist der Pausen-Ausgleich (`comp`) aus und nur auf Wunsch an.
 - „Satz bis 6“: 1 Punkt pro gewonnenem Satz, bei Gleichstand entscheidet das Spielverhältnis. Nur diese Turniere zählen für die ewige Tabelle. „Feste Summe“ zählt nur im Club (`CL()`, jedes andere Team mit Code) für eine eigene Rangliste, im eigenen Team nicht.
-- Punkte-Rangliste im Club: jeder erspielte Punkt, 10 fürs Mitspielen, 15/10/5 für die ersten drei. Level gehen nie verloren.
+- Punkte-Rangliste im Club: jeder erspielte Punkt, 10 fürs Mitspielen, 15/10/5 für die ersten drei. Level gehen nie verloren. Gespielt wird im Club auf Summe 15 (voreingestellt).
 - „Aus Playtomic übernehmen“ (nur im Club, in `club.js`): liest Datei oder kopierte Liste, ins Team kommen nur Kurznamen wie „Lukas B.“. Volle Namen merkt sich nur das Gerät, E-Mails und Telefonnummern werden nie gespeichert oder verschickt.
 - Club-Wertung der Rangliste: 3 Punkte pro Sieg, 2 fürs Mitspielen, 5/3/1 für die ersten drei.
 - Ohne Team-Code kann jeder eigene Turniere spielen und live teilen, sieht aber nichts vom Team.
@@ -96,7 +96,7 @@ Mindestens prüfen:
 3. 1 bis 2 Minuten warten, dann `https://vamosamericano.github.io/tv` öffnen. Unten rechts am Code-Feld muss die neue Version stehen.
 4. Bei Problemen den letzten Commit mit `git revert` zurücknehmen und wieder pushen.
 
-Aktueller Stand beim Schreiben dieser Anleitung: Version 32.7.
+Aktueller Stand beim Schreiben dieser Anleitung: Version 32.8.
 
 ## Ideen für später
 

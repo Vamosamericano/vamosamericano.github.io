@@ -699,7 +699,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
         <div style="grid-column:1/-1"><label for="f-per">Spiele pro Spieler</label><select id="f-per"></select><p class="help" id="f-ph"></p></div>
       </div>
       <div class="row2">
-        <div id="f-ptsw"><label for="f-pts">Punkte pro Spiel</label><select id="f-pts"><option>16</option><option>21</option><option>24</option><option>32</option></select></div>
+        <div id="f-ptsw"><label for="f-pts">Punkte pro Spiel</label><select id="f-pts"><option>15</option><option>16</option><option>21</option><option>24</option><option>32</option></select></div>
         <div style="grid-column:1/-1;order:-1"><label>Zählweise</label><div class="seg" id="f-fixed"><button type="button" data-v="set">Satz bis 6</button><button type="button" data-v="sum">Feste Summe</button><button type="button" data-v="time">Auf Zeit</button></div><p class="help" id="f-khelp"></p></div>
         <div id="f-tw" style="grid-column:1/-1"><label for="f-timer">Minuten pro Runde</label><input id="f-timer" type="number" min="1" max="90" inputmode="numeric"></div>
         <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="f-comp"><span>Pausen-Ausgleich: Wer aussetzt, bekommt seinen Schnitt gutgeschrieben. Nicht nötig, wenn alle gleich oft spielen.</span></label>
@@ -1241,7 +1241,7 @@ async function connect(){
     const drin=S.tid&&(r0&&r0.turniere||[]).some(p=>p.id===S.tid),gast=S.list.length&&!S.sample&&!drin;
     if(!E.code)gastSave({t:E.t,names:K.names,here:K.here});
     if(gast){S.noEw=true;save()}
-    E.code=code.toUpperCase();E.pend=[];E.t={};K={names:[],here:[]};$('#c-code').value='';if(CL()&&!S.list.length)S.pts=21;merge(r0||{});if(CL())fillSetup();
+    E.code=code.toUpperCase();E.pend=[];E.t={};K={names:[],here:[]};$('#c-code').value='';if(CL()&&!S.list.length)S.pts=15;merge(r0||{});if(CL())fillSetup();
     toast(gast?'Verbunden. Das offene Turnier zählt nicht fürs Team, starte dafür ein neues':'Verbunden');await sync();
   }catch(e){toast(e.message==='CODE_FALSCH'?'Der Code stimmt nicht':'Keine Verbindung, versuch es gleich nochmal')}
   b.disabled=false;cDraw();
@@ -1329,7 +1329,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='32.7';
+const VER='32.8';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
