@@ -538,6 +538,9 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 .tv .hoch .half{grid-template-rows:1fr;grid-template-columns:1fr 1fr;padding:0 0 calc(var(--sf)*1.16)}.tv .hoch .half+.half{padding:calc(var(--sf)*1.16) 0 0}
 .tv .hoch .half .pl:first-child,.tv .hoch .half .pl:last-child{margin:0;transform:none}.tv .hoch .half .pl>span:last-child{white-space:normal}
 .tv .hoch .half .sc,.tv .hoch .half+.half .sc{left:50%;right:auto;margin:0 0 0 calc(var(--sf)*-.66);top:auto;bottom:9px}.tv .hoch .half+.half .sc{bottom:auto;top:9px}
+.rpil{display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -4px 14px;padding:4px}.rpil::-webkit-scrollbar{display:none}.rpil[hidden]{display:none}.rpil button{position:relative;flex:none;width:46px;height:46px;margin-right:8px;padding:0;border:0;border-radius:15px;background:var(--card2);color:var(--ink);font:800 18px Montserrat,system-ui,sans-serif;cursor:pointer}.rpil .ft{opacity:.62}.rpil .ko{background:none;box-shadow:inset 0 0 0 2px rgba(243,230,217,.34)}.rpil .jz:after{content:'';position:absolute;right:5px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--pop)}.rpil [aria-pressed=true]{background:var(--ball);color:var(--ballink);opacity:1;box-shadow:none}.rpil button:disabled{opacity:.3;cursor:default}
+.phint{margin:14px 0 2px;text-align:center;font-size:15px;color:var(--mut)}.rph{margin:12px 2px 0}.tv .phint,.tv .rph{display:none}
+.tv #v-round{position:relative}.tv .rpil{position:absolute;right:0;top:-3px;z-index:3;margin:0;overflow:visible}.tv .rpil button{width:54px;height:54px;margin:0 0 0 8px;font-size:24px}.tv .rpil .jz:after{right:6px;top:6px;width:11px;height:11px}
 .vorb{display:block;width:100%;margin-top:12px}.tv .vorb{display:none}
 .vm{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--edge);margin-top:10px}.vm b{display:block;font-size:14px;color:var(--mut);font-weight:700}
 .dlg .vm p{margin:5px 0;font-size:17px;font-weight:750;line-height:1.4;color:var(--ink)}.vm p span{display:block}.vm p i{font-style:normal;color:var(--mut);font-weight:500;margin-right:6px}.vm small{display:block;font-size:14px;color:var(--mut)}.vm small.ok{color:var(--pop);font-weight:700}
@@ -631,9 +634,10 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
   <div class="cn" id="c-note" hidden><span>Hast du einen Team-Code? Ohne Code bleibt alles auf diesem Handy, außer du gehst live.</span><button type="button" class="btn sm" id="c-open">Code eingeben</button><button type="button" class="btn sm" id="c-skip">Ohne Code weiter</button></div>
   <section class="view" id="v-round">
     <button type="button" class="tvc" id="tvc" hidden><span class="ld"></span><b>TV-Code</b><strong id="tvc-c"></strong><small id="tvc-u"></small></button>
+    <div class="rpil" id="r-pil" role="group" aria-label="Runden" hidden></div>
     <div class="rnav"><button class="ib" id="r-prev" aria-label="Vorige Runde">‹</button><h2 id="r-title">Runde 1</h2><button class="ib" id="r-next" aria-label="Nächste Runde">›</button></div>
     <div class="courts" id="courts"></div><div class="tvw" id="tv-win" hidden></div>
-    <div class="sit" id="sitrow"></div>
+    <div class="sit" id="sitrow"></div><p class="help rph" id="r-ph" hidden>Vorschau: Die Paarungen ändern sich nur, wenn jemand dazukommt oder ausfällt, sich die Courts ändern oder neu ausgelost wird.</p>
     <div class="act">
       <button class="btn pri" id="r-adv">Nächste Runde</button>
       <button class="btn" id="r-shuf" hidden>Neu auslosen</button>
@@ -748,10 +752,6 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
   <div style="margin-top:16px"><label for="ren-i">Name</label><input id="ren-i" maxlength="30" autocomplete="off" enterkeyhint="done"></div>
   <p id="ren-m" style="margin:10px 0 0">Der neue Name gilt überall, auch in alten Turnieren.</p>
   <div class="act"><button class="btn pri" id="ren-ok">Speichern</button><button class="btn" id="ren-no">Abbrechen</button><button class="btn" id="ren-del" style="border-color:var(--red)">Aus dem Kader löschen</button></div>
-</div></div>
-<div class="back mid" id="vor"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="vor-h" style="max-height:86vh;overflow:auto">
-  <h3 id="vor-h">Nächste Runde</h3><p class="help" id="vor-p"></p><div id="vor-l"></div>
-  <div class="tact"><button class="btn pri" id="vor-x">Schließen</button></div>
 </div></div>
 <div class="back mid" id="prof"><div class="dlg pfd" role="dialog" aria-modal="true" aria-labelledby="pf-n"><div id="pf-b"></div>
   <div class="tact"><button class="btn pri" id="pf-x">Schließen</button></div>
@@ -945,16 +945,16 @@ function tToggle(){
   tm.run=true;tm.end=Date.now()+tm.left*1000;tm.id=setInterval(tick,250);drawT();
 }
 
-function courtHTML(m,i){
+function courtHTML(m,i,pl){
   const done=isDone(m),wa=done&&m.sa>m.sb,wb=done&&m.sb>m.sa;
-  const sc=(t,v,lose)=>`<button class="sc${v==null?(ST()?' start':' empty'):''}${lose?' lose':''}${v>9?' zwei':''}" data-m="${i}" data-t="${t}" aria-label="${unit()} für ${t==='a'?'Team links':'Team rechts'} eintragen">${v==null?ST()||'–':v}</button>`;
-  const pl=id=>{const n=nm(id),w=Math.max(...n.split(" ").map(x=>x.length));return `<span class="pl" style="--k:${w>8?Math.max(.5,8.4/w).toFixed(2):1}">${AV(id)}<span>${N(id)}</span></span>`};
-  const half=(t,team,v,win,lose)=>`<div class="half${win?' win':''}">${pl(team[0])}${sc(t,v,lose)}${pl(team[1])}</div>`;
+  const sc=(t,v,lose)=>pl?'<span class="sc" style="visibility:hidden"></span>':`<button class="sc${v==null?(ST()?' start':' empty'):''}${lose?' lose':''}${v>9?' zwei':''}" data-m="${i}" data-t="${t}" aria-label="${unit()} für ${t==='a'?'Team links':'Team rechts'} eintragen">${v==null?ST()||'–':v}</button>`;
+  const pn=id=>{const n=nm(id),w=Math.max(...n.split(" ").map(x=>x.length));return `<span class="pl" style="--k:${w>8?Math.max(.5,8.4/w).toFixed(2):1}">${AV(id)}<span>${N(id)}</span></span>`};
+  const half=(t,team,v,win,lose)=>`<div class="half${win?' win':''}">${pn(team[0])}${sc(t,v,lose)}${pn(team[1])}</div>`;
   const st=(t,d,l)=>`<button class="stp" data-m="${i}" data-s="${t}" data-d="${d}" aria-label="${l}">${d>0?'+':'−'}</button>`;
-  const tag=done?`<span class="st ok">${IC.check}${m.sa===m.sb?'Unentschieden':'Fertig'}</span>`:'<span class="st"><i></i>Läuft</span>';
+  const tag=pl?'<span class="st">Kommt noch</span>':done?`<span class="st ok">${IC.check}${m.sa===m.sb?'Unentschieden':'Fertig'}</span>`:'<span class="st"><i></i>Läuft</span>';
   return `<article class="match${isDone(m)?' fertig':''}"><div class="mh"><b>Court ${i+1}</b>${tag}</div>
-<div class="court"><svg class="cage" aria-hidden="true"><use href="#cage"/></svg><div class="turf">${half('a',m.a,m.sa,wa,wb)}${half('b',m.b,m.sb,wb,wa)}</div><i class="net"></i>${m.sa==null&&m.sb==null&&!ST()?'<i class="vs" aria-hidden="true">VS</i>':''}</div>
-<div class="steps"><div class="pair">${st('a',-1,'Team links minus 1')}${st('a',1,'Team links plus 1')}</div><span class="hint">${S.set?(done?(S.race?'Spiel beendet':'Satz beendet'):S.race?'Bis 21 Punkte':m.sa===6&&m.sb===6?'Tie-Break':ST()?`Satz bis 6, ab ${ST()}:${ST()}`:'Satz bis 6'):S.fixed?'Summe '+S.pts:'Auf Zeit'}</span><div class="pair">${st('b',-1,'Team rechts minus 1')}${st('b',1,'Team rechts plus 1')}</div></div></article>`;
+<div class="court"><svg class="cage" aria-hidden="true"><use href="#cage"/></svg><div class="turf">${half('a',m.a,m.sa,wa,wb)}${half('b',m.b,m.sb,wb,wa)}</div><i class="net"></i>${pl||m.sa==null&&m.sb==null&&!ST()?'<i class="vs" aria-hidden="true">VS</i>':''}</div>
+${pl?(freiT(m,i)?`<p class="phint">${freiT(m,i)}</p>`:'')+'</article>':`<div class="steps"><div class="pair">${st('a',-1,'Team links minus 1')}${st('a',1,'Team links plus 1')}</div><span class="hint">${S.set?(done?(S.race?'Spiel beendet':'Satz beendet'):S.race?'Bis 21 Punkte':m.sa===6&&m.sb===6?'Tie-Break':ST()?`Satz bis 6, ab ${ST()}:${ST()}`:'Satz bis 6'):S.fixed?'Summe '+S.pts:'Auf Zeit'}</span><div class="pair">${st('b',-1,'Team rechts minus 1')}${st('b',1,'Team rechts plus 1')}</div></div></article>`}`;
 }
 function renderHead(){
   $('#h-name').textContent=S.name||'Americano';
@@ -965,42 +965,55 @@ function renderHead(){
   $('#tl').textContent=finished()?'Turnier beendet':L.length?`Runde ${L.length} von ${total}`:'Noch nicht gestartet';
   drawT();
 }
-// Naechste Runde vorab: wird einmal ausgelost und beim Weiterschalten genau so uebernommen.
-// Aendern sich Spieler, Courts oder die laufende Runde, passt der Schluessel nicht mehr und es wird neu gelost.
+// Alle kommenden Runden vorab: werden einmal ausgelost und beim Weiterschalten genau so uebernommen.
+// Aendern sich Spieler, Courts oder die laufende Runde, passt der Schluessel nicht mehr und der Rest wird neu gelost.
 const vorKey=()=>JSON.stringify([S.tid,S.mode,S.courts,S.g,S.per,S.rounds,S.players.filter(p=>!p.off).map(p=>[p.id,p.cr||0]),S.list.map(r=>[r.m.map(m=>[m.a,m.b]),r.s])]);
 const vorOk=()=>S.mode!=='mexicano'&&S.list.length>0&&S.list.length<S.rounds;
-function vorGet(neu){
-  if(!vorOk())return S.vor=null;
-  if(LV)return S.vor||null;
-  const k=vorKey();if(S.vor&&S.vor.k!==k)S.vor=null;
-  if(!S.vor&&neu){const R=genRound();if(R)S.vor={k,m:R.m.map(m=>({a:m.a,b:m.b})),s:R.s}}
-  return S.vor;
-}
+const neuR=q=>({m:q.m.map(m=>({a:m.a,b:m.b,sa:null,sb:null})),s:q.s});
+function planGet(){
+  if(!vorOk()){S.plan=null;return []}
+  if(LV)return S.plan?S.plan.r:[];
+  const k=vorKey();if(S.plan&&S.plan.k===k)return S.plan.r;
+  const L=S.list,o=[],alt=S.vor&&S.vor.k===k?S.vor:null;
+  S.list=L.slice();
+  try{while(S.list.length<S.rounds){const q=!o.length&&alt?alt:genRound();if(!q)break;o.push({m:q.m.map(m=>({a:m.a,b:m.b})),s:q.s});S.list.push(neuR(q))}}finally{S.list=L}
+  S.vor=null;S.plan={k,r:o};return o}
+const vorGet=()=>planGet()[0]||null;
+// view.pv: Nummer einer kommenden Runde, die gerade angesehen wird, sonst null
+const planR=()=>view.pv==null?null:planGet()[view.pv-S.list.length]||null;
+const aktR=()=>planR()||S.list[view.ri];
+let heimT=0;
+function zurRunde(i){
+  const n=S.list.length;if(i<0)return;
+  if(i<n){view.ri=i;view.pv=null}else if(planGet()[i-n])view.pv=i;else return;
+  render();clearTimeout(heimT);if(TV){tvDraw();if(view.pv!=null||view.ri<n-1)heimT=setTimeout(()=>zurRunde(S.list.length-1),45000)}}
+// Zahlen zum Durchtippen; am Fernseher hoechstens neun auf einmal
+let pilA=-1;
+function pillen(){
+  const L=S.list,P=planGet(),n=Math.max(S.rounds,L.length),a=view.pv!=null?view.pv:view.ri,e=$('#r-pil');e.hidden=!L.length||n<2||TV&&finished();if(e.hidden)return;
+  const v=TV?Math.max(0,Math.min(a-4,n-9)):0,b=TV?Math.min(n,v+9):n,x=e.scrollLeft;
+  e.innerHTML=Array.from({length:b-v},(_,k)=>{const i=v+k,da=i<L.length,ok=da||!!P[i-L.length],ft=da&&rDone(L[i]),j=i===L.length-1&&!ft;
+    return `<button type="button" data-i="${i}"${ok?'':' disabled'} class="${ft?'ft':''}${j?' jz':''}${da?'':' ko'}" aria-pressed="${i===a}" aria-label="Runde ${i+1}${ft?', fertig':j?', läuft':', kommt noch'}">${i+1}</button>`}).join('');
+  if(!TV){if(pilA===a)e.scrollLeft=x;else{const q=e.querySelector('[aria-pressed=true]');e.scrollLeft=q?q.offsetLeft-e.offsetLeft-(e.clientWidth-q.offsetWidth)/2:0}}pilA=a}
 function vorDraw(){
-  const L=S.list,r=L[L.length-1],b=$('#r-vor');
-  const v=vorGet(!!r&&r.m.some(isDone)),on=!!r&&view.ri===L.length-1&&!rDone(r)&&vorOk()&&(!LV||!!v);
-  b.hidden=!on;b.textContent=`Paarungen für Runde ${L.length+1} ansehen`;if(on)$('#r-next').disabled=false;
-  if($('#vor').classList.contains('show')){if(on)vorList();else $('#vor').classList.remove('show')}
-}
-function vorList(){
-  const v=vorGet(true),L=S.list,r=L[L.length-1];if(!v)return false;
-  const busy={};r.m.forEach(m=>{if(!isDone(m))[...m.a,...m.b].forEach(id=>busy[id]=1)});
-  $('#vor-h').textContent=`Runde ${L.length+1}`;
-  $('#vor-p').textContent=LV?'Diese Paarungen kommen als Nächstes.':`Diese Paarungen kommen als Nächstes. Die offenen Ergebnisse von Runde ${L.length} tragt ihr einfach danach ein.`;
-  $('#vor-l').innerHTML=v.m.map((m,i)=>{const w=[...m.a,...m.b].filter(id=>busy[id]),c=r.m[i]&&!isDone(r.m[i]);
-    return `<div class="vm"><b>Court ${i+1}</b><p><span>${N(m.a[0])} &amp; ${N(m.a[1])}</span><span><i>gegen</i>${N(m.b[0])} &amp; ${N(m.b[1])}</span></p>${w.length?`<small>Spielt noch: ${w.map(N).join(', ')}</small>`:c?'<small>Alle vier sind frei, der Court ist noch belegt</small>':'<small class="ok">Kann schon losgehen</small>'}</div>`}).join('')+(v.s.length?`<div class="vm"><b>Setzen aus</b><p>${v.s.map(N).join(', ')}</p></div>`:'');
-  return true;
-}
-function vorShow(){if(vorList()){save();liveQ();$('#vor').classList.add('show')}else toast('Die nächste Runde steht noch nicht fest')}
+  const L=S.list,b=$('#r-vor');b.hidden=!(L.length&&view.pv==null&&view.ri===L.length-1&&!rDone(L[L.length-1])&&vorGet());
+  b.textContent=`Paarungen für Runde ${L.length+1} ansehen`}
+// Unter einem Court der naechsten Runde: kann es dort schon losgehen?
+function freiT(m,i){
+  const r=S.list[S.list.length-1];if(view.pv!==S.list.length||rDone(r))return '';
+  const w=[...m.a,...m.b].filter(id=>r.m.some(q=>!isDone(q)&&[...q.a,...q.b].includes(id)));
+  return w.length?`Spielt noch: ${w.map(N).join(', ')}`:r.m[i]&&!isDone(r.m[i])?'Alle vier sind frei, der Court ist noch belegt':'Kann schon losgehen'}
 function renderRound(){
-  const L=S.list,r=L[view.ri];$('.rnav').hidden=!r;
-  $('#r-title').innerHTML=r?`Runde ${view.ri+1}<small>${r.m.length} Court${r.m.length===1?'':'s'} · ${r.s.length?(r.s.length===1?'1 setzt aus':r.s.length+' setzen aus'):'alle spielen'}</small>`:'Noch keine Runde';
-  $('#r-prev').disabled=view.ri<=0;$('#r-next').disabled=view.ri>=L.length-1;
-  $('#courts').innerHTML=r?r.m.map(courtHTML).join(''):'<div class="start"><h2>Bereit für den ersten Aufschlag?</h2><ol><li><i>1</i><span><b>Wer ist da?</b>Im Setup antippen</span></li><li><i>2</i><span><b>Spielen</b>Paarungen und Pausen lost die App aus</span></li><li><i>3</i><span><b>Eintragen</b>Tabelle und Story sind sofort fertig</span></li></ol></div>';
+  const L=S.list,P=planGet();if(view.pv!=null&&!P[view.pv-L.length])view.pv=null;
+  const pl=planR(),r=pl||L[view.ri],ai=pl?view.pv:view.ri;$('.rnav').hidden=!r;pillen();
+  $('#r-title').innerHTML=r?`Runde ${ai+1}<small>${pl&&TV?'kommt noch · ':''}${pl&&TV?'':`${r.m.length} Court${r.m.length===1?'':'s'} · `}${r.s.length?(r.s.length===1?'1 setzt aus':r.s.length+' setzen aus'):'alle spielen'}</small>`:'Noch keine Runde';
+  $('#r-prev').disabled=ai<=0;$('#r-next').disabled=ai>=L.length+P.length-1;$('#r-ph').hidden=!pl;
+  $('#courts').innerHTML=r?r.m.map((m,i)=>courtHTML(m,i,!!pl)).join(''):'<div class="start"><h2>Bereit für den ersten Aufschlag?</h2><ol><li><i>1</i><span><b>Wer ist da?</b>Im Setup antippen</span></li><li><i>2</i><span><b>Spielen</b>Paarungen und Pausen lost die App aus</span></li><li><i>3</i><span><b>Eintragen</b>Tabelle und Story sind sofort fertig</span></li></ol></div>';
   $('#sitrow').hidden=!r;
-  if(r)$('#sitrow').innerHTML=r.s.length?`<span class="lab">Setzen aus</span>${r.s.map(id=>`<span class="who">${AV(id)}${N(id)}</span>`).join('')}${S.comp&&!S.set?'<span class="note">bekommen ihren Schnitt gutgeschrieben</span>':''}`:'<span class="lab">In dieser Runde spielen alle.</span>';
-  const last=view.ri===L.length-1,adv=$('#r-adv');let lab,dis=false;
+  if(r)$('#sitrow').innerHTML=r.s.length?`<span class="lab">Setzen aus</span>${r.s.map(id=>`<span class="who">${AV(id)}${N(id)}</span>`).join('')}${S.comp&&!S.set&&!pl?'<span class="note">bekommen ihren Schnitt gutgeschrieben</span>':''}`:'<span class="lab">In dieser Runde spielen alle.</span>';
+  const last=!pl&&view.ri===L.length-1,adv=$('#r-adv');let lab,dis=false;
   if(!r)lab='Spieler auswählen'
+  else if(pl)lab='Zur laufenden Runde';
   else if(!last)lab='Zur aktuellen Runde';
   else if(!rDone(r)){const o=r.m.filter(m=>!isDone(m)).length;lab=six()?(o===1?'Noch 1 Satz offen':`Noch ${o} Sätze offen`):o===1?'Noch 1 Spiel offen':`Noch ${o} Spiele offen`;dis=true}
   else if(finished())lab='Endstand zeigen';
@@ -1045,7 +1058,7 @@ function renderTicker(){
   S.list.forEach((r,ri)=>r.m.forEach((m,ci)=>{if(isDone(m))res.push({ri,ci,m})}));
   res.slice(-4).reverse().forEach(({ri,ci,m})=>items.push(`R${ri+1} · Court ${ci+1}: ${esc(T2(m.a))} <b>${m.sa}:${m.sb}</b> ${esc(T2(m.b))}`));
   awards().filter(a=>['flame','bolt','up','pulse'].includes(a.ic)).forEach(a=>items.push(`${esc(a.lab)}: <b>${esc(a.who)}</b> · ${esc(a.det)}`));
-  {const q=S.list[S.list.length-1],v=q&&!rDone(q)&&q.m.some(isDone)&&vorGet(true);if(v)items.unshift(...v.m.map((m,i)=>`Als Nächstes · Court ${i+1}: <b>${esc(T2(m.a))}</b> gegen <b>${esc(T2(m.b))}</b>`))}
+  {const q=S.list[S.list.length-1],v=q&&!rDone(q)&&q.m.some(isDone)&&vorGet();if(v)items.unshift(...v.m.map((m,i)=>`Als Nächstes · Court ${i+1}: <b>${esc(T2(m.a))}</b> gegen <b>${esc(T2(m.b))}</b>`))}
   $('.ticker').hidden=!items.length;$('.track').hidden=!S.list.length;if(!items.length)return;
   const html=items.map(t=>`<span class="tk-item">${t}</span>`).join('');
   if(html===tkLast)return;tkLast=html;
@@ -1093,7 +1106,7 @@ function unAuf(m,vor,immer){
   if(LV)return;const neu=[m.sa,m.sb];if(un&&un.m===m)vor=un.vor;
   if(vor[0]===neu[0]&&vor[1]===neu[1]||!immer&&!isDone(m)&&!(un&&un.m===m)){if(un&&un.m===m)unZu();return}
   un={m,vor,ri:view.ri,tid:S.tid};$('#un-t').textContent=m.sa==null?'Ergebnis gelöscht':`${m.sa}:${m.sb} eingetragen`;$('#undo').hidden=false;clearTimeout(unT);unT=setTimeout(unZu,9000)}
-const unGilt=()=>un&&un.tid===S.tid&&view.ri===un.ri&&view.tab==='round'&&S.list[un.ri]&&S.list[un.ri].m.includes(un.m);
+const unGilt=()=>un&&view.pv==null&&un.tid===S.tid&&view.ri===un.ri&&view.tab==='round'&&S.list[un.ri]&&S.list[un.ri].m.includes(un.m);
 function unTun(){
   if(!unGilt()){unZu();return}const u=un,i=S.list[u.ri].m.indexOf(u.m);unZu();[u.m.sa,u.m.sb]=u.vor;popAt={m:i,t:'a'};render();toast(u.vor[0]==null?'Ergebnis zurückgenommen':`Wieder ${u.vor[0]}:${u.vor[1]}`)}
 function setScore(mi,t,v){
@@ -1258,7 +1271,7 @@ const lvOut=(code,d)=>code?rpc('live_senden',{p_code:code,p_data:d}):rpc('gast_l
 const lvEnd=code=>code?rpc('live_ende',{p_code:code}):rpc('gast_live_ende',{p_schluessel:gKey()});
 const liveUrl=id=>location.origin+location.pathname+'#live='+id;
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR-Code zur Live-Ansicht" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16253a"/></svg>`}
-function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const v=vorGet(false);if(v)o.vor={m:v.m,s:v.s}}if(VT()){o.ein=1;const z=abzNeu();if(z.length)o.abz=z}if(ST())o.st=ST();o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
+function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const P=planGet();if(P.length){o.vor=P[0];o.plan=P}}o.ein=1;if(VT()){const z=abzNeu();if(z.length)o.abz=z}if(ST())o.st=ST();o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
 function liveQ(){
   if(LV||!E.on||!S||!S.list.length)return;
   clearTimeout(liveT);liveT=setTimeout(liveSend,400);
@@ -1301,18 +1314,19 @@ function lvClean(d){
   S2.list=d.list.slice(0,60).map(r=>({m:r.m.map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])],sa:pts(m.sa),sb:pts(m.sb)})),s:r.s.map(id)}));
   if(Array.isArray(d.abz))try{S2.abz=d.abz.slice(0,200).map(x=>[id(x[0]),int(x[1],0,ABZ.length-1)])}catch(e){}
   S2.ein=!!d.ein;S2.st=d.st?int(d.st,0,5):0;
-  if(d.vor)try{S2.vor={m:d.vor.m.slice(0,8).map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])]})),s:d.vor.s.slice(0,60).map(id)}}catch(e){}
+  const pr=v=>({m:v.m.slice(0,8).map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])]})),s:v.s.slice(0,60).map(id)});
+  try{const P=Array.isArray(d.plan)?d.plan.slice(0,40):d.vor?[d.vor]:[];if(P.length)S2.plan={r:P.map(pr)}}catch(e){}
   return S2;
 }
 function lvApply(d,u){
   const N=lvClean(d),old=S,first=!old.tid,same=old.tid===N.tid,wasFin=!first&&same&&finished(),n=old.list.length,at=view.ri>=n-1;
   const was=same&&old.list[view.ri]?old.list[view.ri].m.map(isDone):[];
-  S=N;const neu=first||!same||N.list.length>n;if(neu||at)view.ri=Math.max(0,N.list.length-1);
+  S=N;const neu=first||!same||N.list.length>n;if(neu){view.pv=null;clearTimeout(heimT)}if(neu||at)view.ri=Math.max(0,N.list.length-1);
   const t=d.tm||{};clearInterval(tm.id);tm.run=!!t.run&&+t.end>Date.now();tm.end=+t.end||0;tm.left=tm.run?(tm.end-Date.now())/1000:t.run?0:Math.max(0,+t.left||0);if(tm.run)tm.id=setInterval(tick,250);
   if(LVM&&first&&(finished()||tvAlter(u)>108e5))tvEnde=(finished()?'f':'a')+N.tid;else if(tvEnde&&(tvEnde[0]==='a'||tvEnde.slice(1)!==N.tid||!finished()))tvEnde='';
   if(tvEnde)tvIdle();else if(!tvPick)document.body.classList.remove('lvoff');render();tvDraw();
   if(neu){tvPg=0;if(!tvEin()&&!first)wipe(`Runde ${N.list.length}`);deal()}
-  else S.list[view.ri].m.forEach((m,i)=>{if(isDone(m)&&!was[i])celebrate(i,m)});
+  else if(view.pv==null)S.list[view.ri].m.forEach((m,i)=>{if(isDone(m)&&!was[i])celebrate(i,m)});
   if(!first&&!wasFin&&finished())finale();
 }
 async function lvPoll(){
@@ -1329,15 +1343,15 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='32.8';
+const VER='32.9';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
   const d=document.createElement('div');d.style.cssText='display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden';d.appendChild(document.createElement('i'));d.appendChild(document.createElement('i'));document.body.appendChild(d);if(d.scrollHeight!==1)b.add('nogap');d.remove()}
 function tvDraw(){
-  if(!TV)return;const r=S.list[view.ri];if(!r)return;
+  if(!TV)return;const r=aktR();if(!r)return;
   const n=r.m.length,c=n<2?1:n===3?3:n<5?2:n<7?3:4,rows=Math.ceil(n/c),W=1120,H=590,g=20,rh=(H-g*(rows-1))/rows,cw=Math.min((W-g*(c-1))/c,820),iw=cw-28,st=n===3||n>4,ho=n===3,ih=Math.min(rh-78,ho?iw*1.6:iw/(st?.86:1.3)),qh=ih*.417,qw=iw*.4545,f=ho?iw*.093:st?Math.min(qh*.19,qw*.165):Math.min(qh*.28,qw*.15),pa=st?f*2.3:Math.min(f*2.05,qh*.52);
-  $('#courts').style.cssText=`grid-template-columns:repeat(${c},${Math.floor(cw)}px);grid-gap:${g}px;gap:${g}px;--ar:${iw/ih};--ch:${ih}px;--cb:${iw}px;--pf:${f}px;--pa:${pa}px;--sf:${ho?iw*.17:Math.min(qh*.46,qw*.36)}px`;$('#courts').classList.toggle('hoch',ho);$('#courts').classList.toggle('stapel',st);$('#courts').classList.toggle('offen',!rDone(r));tvNamen(f,st,(ho?iw*.8333/2:qw)-12,pa);document.body.classList.toggle('tvbig',cw>470);
+  $('#courts').style.cssText=`grid-template-columns:repeat(${c},${Math.floor(cw)}px);grid-gap:${g}px;gap:${g}px;--ar:${iw/ih};--ch:${ih}px;--cb:${iw}px;--pf:${f}px;--pa:${pa}px;--sf:${ho?iw*.17:Math.min(qh*.46,qw*.36)}px`;$('#courts').classList.toggle('hoch',ho);$('#courts').classList.toggle('stapel',st);$('#courts').classList.toggle('offen',!!planR()||!rDone(r));tvNamen(f,st,(ho?iw*.8333/2:qw)-12,pa);document.body.classList.toggle('tvbig',cw>470);
   const R=ranked(stats()).filter(x=>x.g),fin=finished()&&R[0];$('#tv-win').hidden=!fin;$('#courts').hidden=!!fin;
   document.body.classList.toggle('tvfin',!!fin);if(fin){$('#t-pod').hidden=true;$('#t-body').classList.remove('pod');tvSieg(R)}
   if(fin){$('#r-title').innerHTML='Endstand';$('#sitrow').hidden=true}
@@ -1670,23 +1684,24 @@ $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.clos
 $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')closeDlg()});
 $('#dlg-no').addEventListener('click',closeDlg);
 $('#dlg-ok').addEventListener('click',()=>{const f=dlgFn;closeDlg();if(f)f()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#abz').classList.contains('show')){$('#abz').classList.remove('show');return}closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show');$('#vor').classList.remove('show');$('#prof').classList.remove('show')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#abz').classList.contains('show')){$('#abz').classList.remove('show');return}closeSheet();closeDlg();$('#live').classList.remove('show');$('#rang').classList.remove('show');$('#prof').classList.remove('show')}});
 {const go=e=>{const x=e.target.closest('[data-pf]');if(x&&(e.type==='click'||e.key==='Enter'||e.key===' ')){e.preventDefault();profShow(x.dataset.pf)}};['#t-ew','#t-heute'].forEach(x=>{$(x).addEventListener('click',go);$(x).addEventListener('keydown',go)});$('#pf-x').addEventListener('click',()=>{const d=$('#prof');if(d.dataset.du)profShow(d.dataset.n);else d.classList.remove('show')});$('#pf-b').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=$('#prof').dataset;if(b.dataset.du)duellShow(d.n,b.dataset.du);else if(b.dataset.duAlle)duellShow(...d.du.split('\n'),true)});$('#abz').addEventListener('click',e=>{if(e.target.id==='abz'||e.target.id==='abz-x')$('#abz').classList.remove('show')});$('#prof').addEventListener('click',e=>{const x=e.target.closest('[data-abz]');if(x)return abzShow(+x.dataset.abz);if(e.target.id==='prof')$('#prof').classList.remove('show')})}
 $('#e-teil').addEventListener('click',()=>{$('#rg-m').textContent='';rgDraw();$('#rang').classList.add('show');rgLoad()});
 $('#rg-x').addEventListener('click',()=>$('#rang').classList.remove('show'));$('#rang').addEventListener('click',e=>{if(e.target.id==='rang')$('#rang').classList.remove('show')});
 ['#rg-s','#rg-b','#rg-a'].forEach(q=>$(q).addEventListener('change',rgSend));
 $('#rg-sh').addEventListener('click',()=>{const url=rgUrl(),cp=()=>{try{navigator.clipboard.writeText(url).then(()=>toast('Link kopiert'),()=>toast('Kopieren geht hier nicht'))}catch(e){toast('Kopieren geht hier nicht')}};if(navigator.share)navigator.share({title:'Rangliste '+G.name,text:'Unsere Padel-Rangliste:',url}).catch(e=>{if(e&&e.name!=='AbortError')cp()});else cp()});
-$('#r-prev').addEventListener('click',()=>{if(view.ri>0){view.ri--;render()}});
-$('#r-next').addEventListener('click',()=>{if(view.ri<S.list.length-1){view.ri++;render()}else vorShow()});
-$('#r-vor').addEventListener('click',vorShow);$('#vor-x').addEventListener('click',()=>$('#vor').classList.remove('show'));$('#vor').addEventListener('click',e=>{if(e.target.id==='vor')$('#vor').classList.remove('show')});
+$('#r-prev').addEventListener('click',()=>zurRunde((view.pv!=null?view.pv:view.ri)-1));
+$('#r-next').addEventListener('click',()=>zurRunde((view.pv!=null?view.pv:view.ri)+1));
+$('#r-pil').addEventListener('click',e=>{const b=e.target.closest('button');e.stopPropagation();if(b&&!b.disabled)zurRunde(+b.dataset.i)});
+if(TV)document.addEventListener('keydown',e=>{const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;if(d&&S.list.length&&!document.body.classList.contains('lvoff')&&!finished()){e.preventDefault();zurRunde((view.pv!=null?view.pv:view.ri)+d)}});
+$('#r-vor').addEventListener('click',()=>{zurRunde(S.list.length);scrollRound()});
 $('#r-adv').addEventListener('click',()=>{
   const L=S.list;
   if(!L.length){setTab('setup');$('#k-chips').scrollIntoView({block:'center'});return}
-  if(view.ri<L.length-1){view.ri=L.length-1;render();return}
+  if(view.pv!=null||view.ri<L.length-1){zurRunde(L.length-1);return}
   if(finished()){showTable();return}
-  const v=vorGet(false),R=v?{m:v.m.map(m=>({a:m.a,b:m.b,sa:null,sb:null})),s:v.s}:genRound();if(!R){toast('Zu wenige aktive Spieler, mindestens 4');return}
-  S.vor=null;
-  L.push(R);view.ri=L.length-1;wipe(`Runde ${L.length}`);tReset();render();deal();rollNames();
+  const P=planGet(),R=P.length?neuR(P[0]):genRound();if(!R){toast('Zu wenige aktive Spieler, mindestens 4');return}
+  L.push(R);S.vor=null;S.plan=P.length>1?{k:vorKey(),r:P.slice(1)}:null;view.ri=L.length-1;wipe(`Runde ${L.length}`);tReset();render();deal();rollNames();
   scrollRound();
 });
 $('#r-shuf').addEventListener('click',()=>{const L=S.list,old=L.pop(),R=genRound();L.push(R||old);render();deal();rollNames();toast('Neu ausgelost')});
@@ -1762,7 +1777,7 @@ $('#f-new').addEventListener('click',()=>{
     const t=Date.now().toString(36);
     S.players=names.map((n,i)=>({id:'p'+t+i,name:n,off:false,c:Math.max(0,K.names.indexOf(n))}));S.list=[];if(S.next)applyKind(S.next);S.created=Date.now();S.sample=false;S.tid=mkid();S.noEw=false;delete S.left;fAuf=false;if(!S.cv){S.comp=false;S.cv=1}eKind='';S.st=VT()?2:0;
     const b=perPick(names.length,Math.min(S.courts,names.length>>2),S.want);S.per=S.g=b.g;S.rounds=b.r;S.rest=0;
-    const R=genRound();if(R)S.list.push(R);view.ri=0;tReset();setTab('round');render();window.scrollTo(0,0);wipe('Runde 1');deal();rollNames();
+    const R=genRound();if(R)S.list.push(R);view.ri=0;view.pv=null;tReset();setTab('round');render();window.scrollTo(0,0);wipe('Runde 1');deal();rollNames();
   });
 });
 const addLate=n=>{const v=rein(typeof n==='string'?n:$('#f-add').value).slice(0,30);if(!v)return;if(S.players.some(p=>same(p.name,v))){toast(`${v} ist schon dabei`);return}const np={id:'p'+Date.now().toString(36),name:v,off:false,c:K.names.findIndex(n=>same(n,v))},fin=finished();if(np.c<0)np.c=Math.max(K.names.length,...S.players.map(p=>pCol(p)+1));S.players.push(np);const rt=fin?'':replan(np);$('#f-add').value='';if(!S.sample)kAdd(v.replace(/[,;]/g,' '));chips();render();toast(`${v} spielt ab der nächsten Runde mit${rt?'. '+rt:''}`)};
@@ -1961,7 +1976,7 @@ function start(d){
   if(LV){lvStart();return}
   S=d&&d.S?migrate(d.S):load();
   if(!S)S=base();
-  if(d&&d.view)Object.assign(view,d.view);else view.ri=Math.max(0,S.list.length-1);
+  if(d&&d.view)Object.assign(view,d.view,{pv:null});else view.ri=Math.max(0,S.list.length-1);
   view.ri=Math.min(Math.max(0,view.ri),Math.max(0,S.list.length-1));
   if(S.race||S.next==='race'){S.pts=21;if(S.race&&!S.list.some(r=>r.m.some(m=>m.sa!=null)))Object.assign(S,{set:false,race:false,fixed:true,next:null});else S.next='sum'}
   if(kind()!=='time')S.timer=0;

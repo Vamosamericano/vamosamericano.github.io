@@ -30,7 +30,7 @@ Sehr lange Zeilen (Schrift, Logo) nicht komplett ausgeben, lieber gezielt mit `g
 
 - `S`: das laufende Turnier (`base()` zeigt die Felder). `S.list` sind die Runden: `m` = Spiele mit `a`, `b`, `sa`, `sb`, `s` = wer aussetzt.
 - `genRound`, `planG`, `replan`, `runs`: Auslosung und gleich viele Spiele für alle.
-- `vorGet`, `vorKey`: nächste Runde vorab. Die angekündigte Paarung muss später genau so übernommen werden.
+- `planGet`, `vorKey`, `zurRunde`: alle kommenden Runden vorab (`S.plan`), durchtippbar am Handy und Fernseher (`view.pv`). Die angekündigten Paarungen müssen später genau so übernommen werden.
 - `stats`, `ranked`, `renderTable`, `podium`, `awards`: Tabelle und Highlights.
 - `liveData`, `lvClean`: was an Zuschauer geschickt und dort geprüft wird. Neue Felder in beiden ergänzen, alte Versionen müssen damit klarkommen.
 - `tvStart`, `tvFit`, `tvDraw`, `tvRows`, `tvSieg`, `tvAlt`: Fernseher. Die Bühne ist immer 1920 × 1080 und wird passend verkleinert.
@@ -96,7 +96,7 @@ Mindestens prüfen:
 3. 1 bis 2 Minuten warten, dann `https://vamosamericano.github.io/tv` öffnen. Unten rechts am Code-Feld muss die neue Version stehen.
 4. Bei Problemen den letzten Commit mit `git revert` zurücknehmen und wieder pushen.
 
-Aktueller Stand beim Schreiben dieser Anleitung: Version 32.8.
+Aktueller Stand beim Schreiben dieser Anleitung: Version 32.9.
 
 ## Ideen für später
 
