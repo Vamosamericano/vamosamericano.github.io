@@ -217,6 +217,10 @@ input::placeholder,textarea::placeholder{color:#a3b0bf}
 .nums button.wide{grid-column:1/-1;font-size:16px;margin-top:6px}
 .nums button.cur{background:var(--ball);color:var(--ballink);border-color:transparent}
 .dlg{background:var(--sheet);border:1px solid var(--edge);border-radius:20px;padding:22px;width:min(420px,calc(100% - 32px))}
+/* Lange Fenster scrollen in sich, die Seite dahinter bleibt stehen */
+.sheet{overscroll-behavior:contain}
+.dlg{max-height:calc(100% - 32px);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+html:has(.back.show),html:has(.q-dlg.q-an){overflow:hidden}
 .dlg p{margin:8px 0 18px;color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:30;max-width:calc(100% - 32px);background:var(--ball);color:var(--ballink);padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
@@ -1732,6 +1736,11 @@ $('#c-leave').addEventListener('click',()=>confirmDlg(`Kader, ewige Tabelle und 
 $('#c-copy').addEventListener('click',()=>{try{navigator.clipboard.writeText(E.code).then(()=>toast('Code kopiert'),()=>toast(E.code))}catch(e){toast(E.code)}});
 addEventListener('online',()=>{sync();liveQ();if(LV)lvPoll()});
 addEventListener('hashchange',()=>location.reload());
+// Offenes Fenster: Wischen daneben oder in kurzen Fenstern bewegt nicht die Seite dahinter (aeltere iPhones)
+document.addEventListener('touchmove',e=>{
+  const b=e.touches.length===1&&e.target.closest&&e.target.closest('.back.show,.q-dlg.q-an');if(!b)return;
+  for(let x=e.target;x&&x!==b;x=x.parentElement)if((x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1)&&/auto|scroll/.test(getComputedStyle(x).overflow+getComputedStyle(x).overflowY+getComputedStyle(x).overflowX))return;
+  if(e.cancelable)e.preventDefault()},{passive:false});
 setInterval(()=>{if(liveErr)liveQ()},15000);
 ['#r-live','#tvc'].forEach(q=>$(q).addEventListener('click',()=>{liveDraw();$('#live').classList.add('show')}));
 $('#live-x').addEventListener('click',()=>$('#live').classList.remove('show'));
