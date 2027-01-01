@@ -608,7 +608,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
 @keyframes einl{0%{opacity:0}5%{opacity:1}93%{opacity:1}100%{opacity:0}}@keyframes einL{from{opacity:0;transform:translateX(-260px)}}@keyframes einR{from{opacity:0;transform:translateX(260px)}}@keyframes einP{from{opacity:0;transform:scale(.4)}}
 </style>
 <style id="glas">
-/* Entwurf: ruhiger Kopf, weniger Kaesten, Glas nur fuer schwebende Teile. Nie am Fernseher. */
+/* Handy-Look: ruhiger Kopf, weniger Kaesten, Glas nur fuer schwebende Teile. Nie am Fernseher. */
 body:not(.tv){background:#1b2b43}
 body:not(.tv)::before{content:"";position:fixed;z-index:-1;top:0;right:0;bottom:0;left:0;background:radial-gradient(90% 42% at 88% 8%,rgba(64,118,186,.55),transparent 70%),radial-gradient(80% 45% at 0% 62%,rgba(44,92,152,.42),transparent 72%),radial-gradient(70% 34% at 100% 100%,rgba(216,178,110,.16),transparent 70%),#1b2b43}
 @media(max-width:640px){
@@ -1419,7 +1419,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='33.0';
+const VER='34.0';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');

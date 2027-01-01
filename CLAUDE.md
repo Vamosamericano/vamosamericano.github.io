@@ -57,6 +57,7 @@ Sehr lange Zeilen (Schrift, Logo) nicht komplett ausgeben, lieber gezielt mit `g
 - Ballgelb `#e4f25a` nur für das, was gerade zählt, z. B. das Siegerergebnis.
 - Spielerkürzel: dunkelblau mit Goldring, Platz 1 als gefüllte Goldmünze, am Fernseher Platz 2 Silber und Platz 3 Bronze. Kein Neon.
 - Padel, nicht Tischtennis oder Tennis: Court mit Glas und Gitter, länger als breit.
+- Glas-Look am Handy (`<style id="glas">`, bis 640 px, nie am Fernseher): Glas nur für Schwebendes, also Menü unten, Fenster und Meldungen. Plus und Minus bleiben einzelne runde Knöpfe.
 - Am Handy darf nichts seitlich überstehen, Tasten groß genug zum Tippen.
 
 ## Alte Fernseher
@@ -96,7 +97,7 @@ Mindestens prüfen:
 3. 1 bis 2 Minuten warten, dann `https://vamosamericano.github.io/tv` öffnen. Unten rechts am Code-Feld muss die neue Version stehen.
 4. Bei Problemen den letzten Commit mit `git revert` zurücknehmen und wieder pushen.
 
-Aktueller Stand beim Schreiben dieser Anleitung: Version 33.0.
+Aktueller Stand beim Schreiben dieser Anleitung: Version 34.0.
 
 ## Ideen für später
 
