@@ -435,6 +435,7 @@ body:not(.tv){--mut:#d3dae3;--card:#304b70;--card2:#3c5a82}
 .lv .lvonly{display:flex}
 .lv .cn small{display:block;color:var(--mut);font-size:14px}
 .lv .cn .btn{text-decoration:none;color:var(--ink)}
+.lv .cn .btn.pri{color:#1f324c}.lv .cn .btn[hidden]{display:none}
 .lv .steps .pair,.lv .tab[data-t=setup],.lv #v-round .act,.lv #c-note,.lv #t-mode,.lv .tb,.lv .foot,.lv.lvoff .views .view,.lv.lvoff .tabs,.lv.lvoff .chips2{display:none!important}
 .lv .steps{justify-content:center}
 .lv .sc{pointer-events:none}
@@ -630,7 +631,7 @@ button,.chip,.court,.steps,.match,.tab,.seg,.nums{-webkit-user-select:none;user-
   <button class="tab" data-t="setup" role="tab"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Setup</span></button>
 </div></div></nav>
 <main class="views wrap" id="views" data-tab="round">
-  <div class="cn lvonly" id="lv-bar"><span><b id="lv-st">Live-Ansicht</b><small id="lv-sub">Du schaust zu, die Ergebnisse kommen von selbst.</small></span><a class="btn sm" id="lv-own" href="./">Eigenes Americano starten</a></div>
+  <div class="cn lvonly" id="lv-bar"><span><b id="lv-st">Live-Ansicht</b><small id="lv-sub">Du schaust zu, die Ergebnisse kommen von selbst.</small></span><a class="btn sm pri" id="lv-rl" hidden>Ewige Rangliste</a><a class="btn sm" id="lv-own" href="./">Eigenes Americano starten</a></div>
   <div class="cn" id="c-note" hidden><span>Hast du einen Team-Code? Ohne Code bleibt alles auf diesem Handy, außer du gehst live.</span><button type="button" class="btn sm" id="c-open">Code eingeben</button><button type="button" class="btn sm" id="c-skip">Ohne Code weiter</button></div>
   <section class="view" id="v-round">
     <button type="button" class="tvc" id="tvc" hidden><span class="ld"></span><b>TV-Code</b><strong id="tvc-c"></strong><small id="tvc-u"></small></button>
@@ -1271,7 +1272,7 @@ const lvOut=(code,d)=>code?rpc('live_senden',{p_code:code,p_data:d}):rpc('gast_l
 const lvEnd=code=>code?rpc('live_ende',{p_code:code}):rpc('gast_live_ende',{p_schluessel:gKey()});
 const liveUrl=id=>location.origin+location.pathname+'#live='+id;
 function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModuleCount();let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+=`M${x+4} ${y+4}h1v1h-1z`;return `<svg viewBox="0 0 ${n+8} ${n+8}" role="img" aria-label="QR-Code zur Live-Ansicht" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#16253a"/></svg>`}
-function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const P=planGet();if(P.length){o.vor=P[0];o.plan=P}}o.ein=1;if(VT()){const z=abzNeu();if(z.length)o.abz=z}if(ST())o.st=ST();o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
+function liveData(){const o={};['tid','name','rounds','set','race','fixed','pts','mode','comp','courts','timer','created','club','list'].forEach(k=>o[k]=S[k]);o.players=S.players.map(p=>({id:p.id,name:p.name,off:!!p.off,c:pCol(p),k:pKz(p)}));{const P=planGet();if(P.length){o.vor=P[0];o.plan=P}}o.ein=1;if(CL()&&G.an&&G.id)o.rl=G.id;if(VT()){const z=abzNeu();if(z.length)o.abz=z}if(ST())o.st=ST();o.tm={run:tm.run,end:tm.run?Math.round(tm.end):0,left:tm.run?0:Math.round(tm.left)};return o}
 function liveQ(){
   if(LV||!E.on||!S||!S.list.length)return;
   clearTimeout(liveT);liveT=setTimeout(liveSend,400);
@@ -1313,15 +1314,19 @@ function lvClean(d){
   S2.players=d.players.slice(0,60).map(p=>({id:id(p.id),name:(rein(p.name)||'?').slice(0,30),off:!!p.off,c:p.c==null?undefined:int(p.c,0,999),k:p.k?String(p.k).slice(0,3):''}));
   S2.list=d.list.slice(0,60).map(r=>({m:r.m.map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])],sa:pts(m.sa),sb:pts(m.sb)})),s:r.s.map(id)}));
   if(Array.isArray(d.abz))try{S2.abz=d.abz.slice(0,200).map(x=>[id(x[0]),int(x[1],0,ABZ.length-1)])}catch(e){}
-  S2.ein=!!d.ein;S2.st=d.st?int(d.st,0,5):0;
+  S2.rl=/^\d{6}$/.test(d.rl)?String(d.rl):'';S2.ein=!!d.ein;S2.st=d.st?int(d.st,0,5):0;
   const pr=v=>({m:v.m.slice(0,8).map(m=>({a:[id(m.a[0]),id(m.a[1])],b:[id(m.b[0]),id(m.b[1])]})),s:v.s.slice(0,60).map(id)});
   try{const P=Array.isArray(d.plan)?d.plan.slice(0,40):d.vor?[d.vor]:[];if(P.length)S2.plan={r:P.map(pr)}}catch(e){}
   return S2;
 }
+// Zuschauer: Knopf zur oeffentlichen Rangliste. Das Handy merkt sie sich, damit sie auch da ist, wenn gerade nichts live laeuft
+const RLK='americano-rl-'+LV;
+function lvRang(x){if(!LV||TV)return;try{if(x==null)x=localStorage.getItem(RLK)||'';else if(x)localStorage.setItem(RLK,x);else localStorage.removeItem(RLK)}catch(e){x=x||''}
+  const a=$('#lv-rl');a.hidden=!/^\d{6}$/.test(x);if(!a.hidden)a.href='rangliste/?'+x}
 function lvApply(d,u){
   const N=lvClean(d),old=S,first=!old.tid,same=old.tid===N.tid,wasFin=!first&&same&&finished(),n=old.list.length,at=view.ri>=n-1;
   const was=same&&old.list[view.ri]?old.list[view.ri].m.map(isDone):[];
-  S=N;const neu=first||!same||N.list.length>n;if(neu){view.pv=null;clearTimeout(heimT)}if(neu||at)view.ri=Math.max(0,N.list.length-1);
+  S=N;lvRang(N.rl);const neu=first||!same||N.list.length>n;if(neu){view.pv=null;clearTimeout(heimT)}if(neu||at)view.ri=Math.max(0,N.list.length-1);
   const t=d.tm||{};clearInterval(tm.id);tm.run=!!t.run&&+t.end>Date.now();tm.end=+t.end||0;tm.left=tm.run?(tm.end-Date.now())/1000:t.run?0:Math.max(0,+t.left||0);if(tm.run)tm.id=setInterval(tick,250);
   if(LVM&&first&&(finished()||tvAlter(u)>108e5))tvEnde=(finished()?'f':'a')+N.tid;else if(tvEnde&&(tvEnde[0]==='a'||tvEnde.slice(1)!==N.tid||!finished()))tvEnde='';
   if(tvEnde)tvIdle();else if(!tvPick)document.body.classList.remove('lvoff');render();tvDraw();
@@ -1343,7 +1348,7 @@ let tvPg=0;
 const LVM=TV&&!/=/.test(location.hash)&&LV!=='------';let tvEnde='';
 const tvAlter=u=>{const t=Date.parse(String(u||'').replace(' ','T').replace(/([+-]\d\d)$/,'$1:00'));return t?Date.now()-t:0};
 // Fernseher: nur der wirklich sichtbare Bereich zaehlt (Fire TV meldet sonst 1920 statt 960 Bildpunkte Breite)
-const VER='32.9';
+const VER='33.0';
 function tvFit(){const v=window.visualViewport,e=document.documentElement,z=v&&v.width<e.clientWidth-1,W=Math.min(innerWidth,e.clientWidth||9e9,v?v.width:9e9),H=Math.min(innerHeight,e.clientHeight||9e9,v?v.height:9e9),x=z?v.offsetLeft:0,y=z?v.offsetTop:0,k=Math.min(W/1920,H/1080);if(!(k>0))return;document.body.style.transform=`translate(${x+(W-1920*k)/2}px,${y+(H-1080*k)/2}px) scale(${k})`;$('#tv-v').textContent=`Version ${VER} · ${Math.round(W)} × ${Math.round(H)}`}
 // Alte Fernseher-Browser kennen aspect-ratio, inset und Abstaende in Flexboxen nicht
 function tvAlt(){const c=window.CSS&&CSS.supports,b=document.body.classList;if(!c||!CSS.supports('aspect-ratio','1')||!CSS.supports('inset','0'))b.add('altb');
@@ -1418,14 +1423,14 @@ function tvIdle(r){const no=LV==='------'||!!(r&&r.falsch),h=$('#tv-h'),p=$('#tv
 function tvWechsel(){if(document.body.classList.contains('lvoff'))return;clearTimeout(tvPick);tvPick=setTimeout(()=>{tvPick=0;$('#tv-c').value='';if(S.list.length)document.body.classList.remove('lvoff');tvIdle()},60000);document.body.classList.add('lvoff');tvIdle()}
 const rgUrl=()=>location.origin+location.pathname.replace(/index\.html$/,'')+'rangliste/?'+G.id;
 function rgDraw(){$('#rg-s').value=G.saison;$('#rg-b').value=G.wertung;$('#rg-w').textContent=wText(G.wertung==='club')+'.'+(CL()?' Saison und Punkte hier gelten nur für „Satz bis 6“. Punkte-Turniere haben ihre eigene Regel.':'');$('#rg-a').checked=G.an;const on=G.an&&!!G.id;$('#rg-on').hidden=$('#rg-sh').hidden=!on;if(on){$('#rg-u').textContent=rgUrl();$('#rg-qr').innerHTML=qrSvg(rgUrl())}}
-async function rgLoad(){if(!E.code)return;const c=E.code;try{const r=await rpc('rang_info',{p_code:c});if(E.code!==c)return;gSet(r);gSave();rgDraw();renderEwig()}catch(e){}}
+async function rgLoad(){if(!E.code)return;const c=E.code;try{const r=await rpc('rang_info',{p_code:c});if(E.code!==c)return;gSet(r);gSave();rgDraw();renderEwig();liveQ()}catch(e){}}
 async function rgSend(){
   const c=E.code,b={p_code:c,p_an:$('#rg-a').checked,p_wertung:$('#rg-b').value,p_saison:$('#rg-s').value};if(!c)return;$('#rg-m').textContent='Wird gespeichert …';$$('#rang select,#rang input').forEach(x=>x.disabled=true);
-  try{const r=await rpc('rang_setzen',b);if(E.code===c){gSet(r);eZeit='';gSave();$('#rg-m').textContent='Gespeichert, gilt für alle im Team.'}}catch(e){$('#rg-m').textContent='Keine Verbindung, nichts geändert.'}
+  try{const r=await rpc('rang_setzen',b);if(E.code===c){gSet(r);eZeit='';gSave();liveQ();$('#rg-m').textContent='Gespeichert, gilt für alle im Team.'}}catch(e){$('#rg-m').textContent='Keine Verbindung, nichts geändert.'}
   $$('#rang select,#rang input').forEach(x=>x.disabled=false);rgDraw();renderEwig()}
 function lvStart(){
   S=base();tm.left=0;view.ri=0;view.tab='round';document.body.classList.add('lv','lvoff');document.title='Live: Vamos Americano';
-  $('#lv-st').textContent='Verbinde …';$('#lv-own').href=location.pathname;$('#lv-qr').hidden=false;$('#lv-qr .qr').innerHTML=qrSvg(liveUrl(LV));
+  $('#lv-st').textContent='Verbinde …';$('#lv-own').href=location.pathname;lvRang(null);$('#lv-qr').hidden=false;$('#lv-qr .qr').innerHTML=qrSvg(liveUrl(LV));
   setTab('round');render();tabBall(false);if(TV){tvStart();tvIdle()}lvPoll();
 }
 const cmpE=(a,b)=>b.p-a.p||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf||a.n.localeCompare(b.n,'de');
